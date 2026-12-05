@@ -13,6 +13,6 @@ test = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "engine/tests"]
 pythonpath = ["."]
 addopts = "-ra"

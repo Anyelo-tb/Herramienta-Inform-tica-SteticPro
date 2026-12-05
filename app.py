@@ -32,7 +32,10 @@ def main() -> None:
         """
     )
 
-    st.info("Fase 1 · Módulo de configuración en construcción funcional.")
+    st.info(
+        "Configuración disponible. Motor de planeación de la Fase 2 implementado; "
+        "la pantalla de Agenda se desarrollará en la Fase 3."
+    )
     st.caption("Horario en formato de 24 horas (HH:mm) · Zona horaria de referencia: America/Bogota")
 
 

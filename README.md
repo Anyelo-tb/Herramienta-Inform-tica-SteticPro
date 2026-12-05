@@ -4,9 +4,9 @@ Aplicación interna para programar citas y evaluar agendas de Punto Láser Cente
 
 ## Estado actual
 
-**Fase 1 — Configuración.** La aplicación incluye una pantalla Streamlit para editar los parámetros generales, los bloques buffer, el catálogo de procedimientos y las cabinas. El panel de completitud distingue los requisitos de agendamiento de los requisitos de evaluación.
+**Fase 2 — Motor de planeación.** La aplicación conserva el módulo de configuración de la Fase 1 y `engine/` ya incluye el cálculo del bloque reservado, los calendarios de cabinas y máquina, Best-Fit, Least-Loaded, alternativas factibles y búsqueda de fechas posteriores. El motor es código puro e inmutable, separado de Streamlit y SQLite.
 
-El motor matemático de planeación, ejecución, evaluación y simulación todavía no está implementado; corresponde a las fases posteriores.
+La interfaz de Agenda, la persistencia de citas y los módulos de ejecución, evaluación y simulación corresponden a fases posteriores.
 
 ## Requisitos
 
@@ -49,7 +49,7 @@ Streamlit mostrará la dirección local en la terminal y abrirá la aplicación 
 python -m pytest
 ```
 
-Las pruebas usan una base de datos temporal; no modifican la base de datos local de la aplicación.
+La suite incluye pruebas de configuración/base de datos y pruebas puras del motor en `engine/tests/`. Las fixtures numéricas del motor están marcadas como **solo de prueba**; no son parámetros aprobados del negocio. Las pruebas de base de datos usan una base temporal y no modifican la base de datos local de la aplicación.
 
 ## Base de datos
 
