@@ -68,12 +68,6 @@ parameters = snapshot.get("parameters") or {}
 procedures = [item for item in snapshot.get("procedures", []) if bool(item.get("activo", 0))]
 procedure_by_id = {int(item["id"]): item for item in procedures}
 
-if day_agenda["uses_snapshot"]:
-    with st.expander("Ajustes de esta jornada"):
-        st.write(
-            "Esta jornada utiliza los ajustes guardados al confirmar su primera cita. "
-            "Los cambios posteriores en Configuración no modifican esta agenda."
-        )
 if day_agenda.get("jornada"):
     state_label = {
         "abierta": "Abierta",

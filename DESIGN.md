@@ -69,9 +69,9 @@ El menú agrupa atención diaria, resultados y administración. La marca se comp
 
 Los cronogramas y tablas presentan datos reales guardados. Las transiciones de controles son breves y se desactivan con la preferencia de movimiento reducido.
 
-El cronograma ofrece una rejilla temporal con cabeceras fijas, líneas horarias finas y bloques de fondo suave. Los bloques separan la hora y el tratamiento. La máquina láser usa un tono cálido y las pausas gris neutro. La rejilla tiene desplazamiento vertical interno hasta 680px de altura. Los bloques pequeños mantienen su duración proporcional y se consultan mediante la lista.
+El cronograma ofrece una rejilla temporal con cabeceras fijas, líneas horarias finas y bloques de fondo suave. Los bloques separan la hora y el tratamiento. La máquina láser usa un tono cálido y las pausas gris neutro. La rejilla tiene desplazamiento vertical interno hasta 680px de altura. Los bloques pequeños mantienen su duración proporcional y muestran su contenido completo al recibir foco de teclado.
 
-Horarios por recurso agrupa cabinas y máquina láser en desplegables con conteo de citas. Las filas separan inicio y fin del tratamiento y del cliente, cuando está disponible. Los recursos se distribuyen en dos columnas y pasan a una columna por debajo de 700px. En ese ancho la lista sustituye la rejilla. Los enlaces conservan el acceso a los detalles de las citas.
+En móvil el cronograma permite desplazarse horizontalmente entre las cabinas y la máquina láser, conservando la columna horaria visible. La altura del visor se limita a 560px. Los enlaces de los bloques conservan el acceso a los detalles de las citas.
 
 ## Elevation & Depth
 

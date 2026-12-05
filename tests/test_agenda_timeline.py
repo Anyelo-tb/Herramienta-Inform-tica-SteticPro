@@ -4,7 +4,7 @@ import pytest
 from components.agenda.linea_tiempo import render_agenda_timeline
 
 
-@pytest.mark.parametrize("duration,end,links", [(45, "09:45", 4), (5, "09:05", 2)])
+@pytest.mark.parametrize("duration,end,links", [(45, "09:45", 2), (5, "09:05", 0)])
 def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch, duration, end, links):
     from components.agenda import linea_tiempo, rejilla
 
@@ -34,3 +34,5 @@ def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch, d
     assert f"09:00–{end} · Tratamiento láser" in grid
     assert grid.count('class="bloque pausa"') == 3
     assert "12:00–13:00 · Almuerzo" in grid
+    assert "Horarios por recurso" not in grid
+    assert 'aria-label="09:00–' in grid
