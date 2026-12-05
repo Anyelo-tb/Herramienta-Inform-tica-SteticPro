@@ -20,6 +20,11 @@
 .nav-icon { font-family: 'Material Symbols Rounded'; font-size: 22px; flex-shrink: 0; }
 [data-testid='stCaptionContainer'] p { color: var(--muted); }
 [data-testid='stSidebar'] [data-testid='stExpander'] { background: white; }
+[data-testid='stSidebar'] .firma { color: var(--nav-text); }
+[data-testid='stSidebar'] .firma small,
+[data-testid='stSidebar'] [data-testid='stCaptionContainer'] p { color: var(--nav-muted); }
+[data-testid='stSidebar'] [data-testid='stExpander'] [data-testid='stCaptionContainer'] p { color: var(--muted); }
+[data-testid='stSidebar'] [data-testid='stSidebarCollapseButton'] button { color: var(--nav-text); }
 .stApp :is(button,a,input,textarea,summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 [data-testid='stForm'] { background: var(--surface); border-radius: 12px; padding: 1.5rem; }
 .st-key-agenda_booking { background: var(--surface-warm); border-radius: 16px; }
