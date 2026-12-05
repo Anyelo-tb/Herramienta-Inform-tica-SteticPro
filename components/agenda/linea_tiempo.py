@@ -82,9 +82,25 @@ def render_agenda_timeline(
 ) -> None:
     """Dibuja tres calendarios de cabina y el calendario global de láser."""
     from components.agenda.rejilla import render_rejilla
-    from services.escena_service import construir_payload_escena
-
-    p = construir_payload_escena(agenda, modo="agenda")
+    parameters = (agenda.get("snapshot") or {}).get("parameters") or {}
+    opening = parameters.get("apertura")
+    closing = parameters.get("cierre")
+    if not opening or not closing:
+        st.info("Completa el horario del centro para ver el cronograma.")
+        return
+    p = {
+        "reloj_apertura": opening,
+        "cierre_min": minute_offset_to_clock(0, opening) and (
+            int(closing[:2]) * 60 + int(closing[3:5])
+            - int(opening[:2]) * 60 - int(opening[3:5])
+        ),
+        "cabinas": (agenda["snapshot"].get("cabins") or [
+            {"id": i, "nombre": f"Cabina {i}"} for i in range(1, 4)
+        ]),
+        "citas": [],
+        "pausas": [],
+        "propuesta": None,
+    }
     render_rejilla(p)
     citas = agenda["appointments"]
     if citas:
