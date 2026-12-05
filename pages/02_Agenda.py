@@ -45,8 +45,6 @@ def _show_block_breakdown(block) -> None:
     st.write(f"{block.rho_minutes:g} min de alistamiento + {block.mu_minutes:g} de servicio + "
              f"{block.k_sigma_minutes:g} de margen + {block.machine_margin_minutes:g} de limpieza. "
              f"Tiempo reservado: {block.reserved_minutes} min.")
-    with st.expander("Detalle técnico"):
-        st.write(f"Δ = {block.raw_minutes:g} min antes de ajustar al intervalo entre inicios.")
 
 
 render_page_header("Agenda")
@@ -174,7 +172,6 @@ if pending and pending.get("day") == selected_day.isoformat():
     result = pending["result"]
     opening = pending["opening"]
     st.divider()
-    st.subheader("Tu propuesta")
     if result.recommendation is None:
         st.warning("Sin disponibilidad para la fecha y ventana solicitadas.")
         st.caption(
@@ -220,12 +217,6 @@ if pending and pending.get("day") == selected_day.isoformat():
         st.markdown(
             f"### {_clock_range(recommendation, opening)}"
         )
-        with st.expander("Por qué se sugirió este horario"):
-            st.write(
-                f"Regla aplicada: **{result.decision_rule or 'Best-Fit / Least-Loaded'}**. "
-                f"Sobrante del hueco: **{recommendation.gap_slack_minutes} minutos**. "
-                f"Carga reservada de la cabina: **{recommendation.cabin_load_minutes} minutos**."
-            )
         _show_block_breakdown(result.block)
         st.caption(
             f"Revisamos {result.feasible_slots_count} combinaciones factibles. "
