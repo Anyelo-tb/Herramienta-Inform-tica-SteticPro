@@ -29,7 +29,7 @@ function stop() {
   clearInterval(timer);
   timer = null;
   live = false;
-  el("play").textContent = "▶";
+  el("play").textContent = "▶︎";
   el("play").setAttribute("aria-label", "Reproducir recorrido");
   el("play").setAttribute("aria-pressed", "false");
   el("live").textContent = "Ahora";

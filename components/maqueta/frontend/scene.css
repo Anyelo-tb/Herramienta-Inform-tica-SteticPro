@@ -111,9 +111,15 @@ footer {
   padding-block: 8px;
 }
 #play {
-  background: var(--primary);
-  color: white;
+  background: #1a4be0;
+  border: 1px solid #1a4be0;
+  color: #ffffff;
+  min-width: 48px;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
 }
+#play:hover, #play:active { background: #153bb3; border-color: #153bb3; }
+#play:disabled { background: #68768d; border-color: #68768d; color: #ffffff; opacity: 1; }
 #reset {
   border: 1px solid var(--button-secondary, #33496b);
   background: var(--button-secondary, #33496b);
