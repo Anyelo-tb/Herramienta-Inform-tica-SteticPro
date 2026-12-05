@@ -1,4 +1,4 @@
-"""Conexión y creación del esquema SQLite de SteticPro."""
+"""Conexión, migraciones y creación del esquema SQLite de SteticPro."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from typing import Iterator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE_PATH = PROJECT_ROOT / "data" / "steticpro.sqlite3"
+CURRENT_SCHEMA_VERSION = 2
 
 
 def get_database_path() -> Path:
@@ -32,18 +33,6 @@ def connect(database_path: str | Path | None = None) -> sqlite3.Connection:
     return connection
 
 
-def initialize_database(database_path: str | Path | None = None) -> None:
-    """Crea las tablas iniciales si todavía no existen."""
-    schema_path = PROJECT_ROOT / "database" / "schema.sql"
-    if not schema_path.is_file():
-        raise FileNotFoundError(f"No se encontró el esquema SQLite: {schema_path}")
-
-    schema = schema_path.read_text(encoding="utf-8")
-    with database_connection(database_path) as connection:
-        connection.executescript(schema)
-        connection.execute("PRAGMA user_version = 1")
-
-
 @contextmanager
 def database_connection(
     database_path: str | Path | None = None,
@@ -58,3 +47,37 @@ def database_connection(
         raise
     finally:
         connection.close()
+
+
+def initialize_database(database_path: str | Path | None = None) -> None:
+    """Crea el esquema base y aplica migraciones pendientes de forma idempotente."""
+    schema_path = PROJECT_ROOT / "database" / "schema.sql"
+    if not schema_path.is_file():
+        raise FileNotFoundError(f"No se encontró el esquema SQLite: {schema_path}")
+
+    with database_connection(database_path) as connection:
+        schema = schema_path.read_text(encoding="utf-8")
+        connection.executescript(schema)
+
+        current_version = int(connection.execute("PRAGMA user_version").fetchone()[0])
+        if current_version < 1:
+            connection.execute("PRAGMA user_version = 1")
+            current_version = 1
+
+        migrations = (
+            (2, PROJECT_ROOT / "database" / "migrations" / "002_bloques_buffer.sql"),
+        )
+        for target_version, migration_path in migrations:
+            if current_version >= target_version:
+                continue
+            if not migration_path.is_file():
+                raise FileNotFoundError(f"No se encontró la migración: {migration_path}")
+            connection.executescript(migration_path.read_text(encoding="utf-8"))
+            connection.execute(f"PRAGMA user_version = {target_version}")
+            current_version = target_version
+
+        if current_version != CURRENT_SCHEMA_VERSION:
+            raise RuntimeError(
+                "La versión del esquema SQLite no coincide con la versión soportada: "
+                f"{current_version} != {CURRENT_SCHEMA_VERSION}"
+            )

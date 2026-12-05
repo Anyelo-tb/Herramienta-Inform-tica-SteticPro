@@ -100,4 +100,18 @@ def test_initialize_database_can_be_repeated(tmp_path):
 
     with database_connection(path) as connection:
         version = connection.execute("PRAGMA user_version").fetchone()[0]
-    assert version == 1
+    assert version == 2
+
+
+def test_fase_one_migration_creates_buffer_table(database_path):
+    with database_connection(database_path) as connection:
+        table_names = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )
+        }
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+
+    assert "bloques_buffer" in table_names
+    assert version == 2
