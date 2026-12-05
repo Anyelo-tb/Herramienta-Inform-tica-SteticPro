@@ -1,0 +1,18 @@
+[project]
+name = "steticpro"
+version = "0.1.0"
+description = "Aplicación interna para programación y evaluación de agendas de un centro estético."
+requires-python = ">=3.11,<3.16"
+dependencies = [
+    "streamlit>=1.40,<2",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "engine/tests"]
+pythonpath = ["."]
+addopts = "-ra"
