@@ -1,33 +1,5 @@
-from pathlib import Path
+"""Acceso compatible a la navegación compartida de SteticPro."""
 
-import streamlit as st
+from components.navigation import NAV, configure_page, render_page_header
 
-
-NAV = [
-    ("app.py", "Recepción", "home"),
-    ("pages/02_Agenda.py", "Agenda", "calendar_month"),
-    ("pages/03_Ejecucion.py", "Jornada de hoy", "schedule"),
-    ("pages/04_Evaluacion.py", "Cierre del día", "insights"),
-    ("pages/05_Simulacion.py", "Comparación de políticas de asignación", "compare_arrows"),
-    ("pages/06_Historial.py", "Jornadas anteriores", "history"),
-    ("pages/01_Configuracion.py", "Ajustes del centro", "tune"),
-]
-
-
-def configure_page(title):
-    st.set_page_config(page_title=f"{title} · Punto Láser", page_icon=str(Path(__file__).resolve().parents[1] / "static/icono.png"), layout="wide")
-    css = (Path(__file__).resolve().parents[1] / "static/tema.css").read_text()
-    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
-    with st.sidebar:
-        st.html('<div class="firma">Punto Láser<small>CENTER · STETICPRO</small></div>')
-        for path, label, icon in NAV:
-            st.page_link(path, label=label, icon=f":material/{icon}:")
-        st.divider()
-        for key, label in [("tecnica", "Notación técnica"), ("anonimo", "Ocultar nombres en la maqueta")]:
-            st.session_state[key] = st.toggle(label, value=st.session_state.get(key, False), key=f"_{key}")
-        with st.expander("Acerca de"):
-            st.caption("SteticPro · Punto Láser Center. Hora de Bogotá. Datos locales en SQLite.")
-
-
-def render_page_header(title):
-    st.title(title)
+__all__ = ["NAV", "configure_page", "render_page_header"]

@@ -7,7 +7,7 @@ from math import ceil
 from zoneinfo import ZoneInfo
 
 import streamlit as st
-from components.ui import configure_page, render_page_header
+from components.navigation import configure_page, render_page_header
 from components.lenguaje import termino, pendiente
 
 from database.connection import initialize_database

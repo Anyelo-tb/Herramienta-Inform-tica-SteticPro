@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
-from components.ui import configure_page, render_page_header
+from components.navigation import configure_page, render_page_header
 from components.lenguaje import termino, pendiente
 
 from components.configuracion.bloques_buffer import render_buffers

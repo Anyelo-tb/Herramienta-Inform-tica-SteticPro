@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 from components.maqueta import mostrar_centro
-from components.ui import configure_page, render_page_header, NAV
+from components.navigation import configure_page, render_page_header, NAV
 from database.connection import initialize_database
 from database.seed import seed_initial_data
 from services.completitud_service import get_completion_status

@@ -3,7 +3,7 @@ from dataclasses import asdict
 
 from engine.executor import build_real_execution, simulate_execution
 from engine.models import PreferredWindow, ScheduledAppointment
-from engine.planner import recommend_slots
+from engine.assignment_slots import recommend_slots
 from engine.simulation import SimulationMetrics
 
 POLICIES = {

@@ -6,7 +6,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import streamlit as st
-from components.ui import configure_page, render_page_header
+from components.navigation import configure_page, render_page_header
 from components.lenguaje import termino, pendiente
 
 from components.agenda.linea_tiempo import render_agenda_timeline

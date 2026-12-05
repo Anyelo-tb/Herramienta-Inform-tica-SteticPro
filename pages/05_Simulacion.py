@@ -2,7 +2,7 @@
 from datetime import date
 import pandas as pd
 import streamlit as st
-from components.ui import configure_page, render_page_header
+from components.navigation import POLICY_COMPARISON_TITLE, configure_page, render_page_header
 from components.agenda.rejilla import render_rejilla
 from database.connection import initialize_database
 from database.seed import seed_initial_data
@@ -10,11 +10,10 @@ from services.evaluacion_service import list_closed_jornadas
 from services.comparacion_politicas_service import comparar_jornada, listar_comparaciones
 from services.export_politicas_service import resumen, asignaciones, METRICS, csv_resultado, excel_resultado
 
-TITLE='Comparación de políticas de asignación'
-configure_page(TITLE)
+configure_page(POLICY_COMPARISON_TITLE)
 initialize_database()
 seed_initial_data()
-render_page_header(TITLE)
+render_page_header(POLICY_COMPARISON_TITLE)
 st.caption('Compara cinco políticas con las mismas citas, ventanas horarias y datos reales de atención.')
 days=[d['fecha'] for d in list_closed_jornadas() if d.get('evaluacion_id') is not None]
 if not days:

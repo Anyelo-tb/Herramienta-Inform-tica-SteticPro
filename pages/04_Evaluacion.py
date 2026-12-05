@@ -6,7 +6,7 @@ from datetime import date
 import json
 
 import streamlit as st
-from components.ui import configure_page, render_page_header
+from components.navigation import configure_page, render_page_header
 from components.lenguaje import termino, pendiente
 
 from database.connection import database_connection, initialize_database
