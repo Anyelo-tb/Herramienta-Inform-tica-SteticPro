@@ -1,5 +1,15 @@
 # SteticPro
 
+## Comparación de políticas de asignación
+
+El módulo sustituye la pantalla Escenarios por una comparación de Best-Fit + Least-Loaded, First-Fit, Earliest-Fit, Least-Loaded y Worst-Fit. Selecciona una jornada cerrada y evaluada y pulsa **Comparar políticas**. Cada política procesa las mismas citas por ID de confirmación ascendente, con los tiempos reservados y ventanas aceptadas originales. Las cancelaciones previas se excluyen y se informa su cantidad. Las inasistencias y cancelaciones por tolerancia conservan su estado.
+
+Se reutilizan el simulador de ejecución y la función objetivo con los pesos de la evaluación guardada. Las agendas incompletas muestran asignaciones y pendientes, y se excluyen de los gráficos de Z. La ejecución real se muestra como referencia independiente. Cada comparación conserva sus insumos y agendas en SQLite y puede descargarse en Excel o CSV. Los minutos de las asignaciones exportadas son relativos a la apertura.
+
+Si falta `preferred_window` en el registro histórico de una cita, la comparación se bloquea. Una ventana con extremos explícitamente nulos significa ausencia de restricción. Una ventana desconocida debe recuperarse de una fuente original verificable antes de comparar esa jornada. El orden de confirmación representa el orden registrado disponible, pues no existe un registro separado del momento de solicitud.
+
+El esquema SQLite es la versión 7. La migración agrega `comparaciones_politicas`; las antiguas corridas de simulación se conservan para el historial. Este módulo no solicita semillas ni réplicas.
+
 Aplicación interna para programar citas y evaluar agendas de Punto Láser Center S.A.S.
 
 ## Estado actual
@@ -141,7 +151,9 @@ La matemática de la función objetivo está implementada en `engine/objective.p
 - La evaluación guarda los pesos utilizados, la fuente de esos pesos, los insumos relativos a la apertura, resultados por cita y cabina y advertencias.
 - Si una jornada evaluada se reabre, se elimina el resultado vigente. Se vuelve a calcular al cerrarla otra vez.
 
-## Simulación y comparación (Fase 6)
+## Simulación y comparación histórica (Fase 6, sustituida en la interfaz)
+
+La descripción siguiente documenta las corridas antiguas conservadas en el historial. La pantalla actual utiliza la comparación de cinco políticas descrita al inicio de este documento.
 
 La página `05_Simulacion.py` permite ejecutar simulaciones sobre jornadas cerradas que ya tengan evaluación guardada. La colaboradora introduce explícitamente el número de réplicas y una seed entera; ambos campos empiezan vacíos y no se asignan valores automáticos.
 

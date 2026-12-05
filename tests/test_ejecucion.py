@@ -108,7 +108,7 @@ def test_fase_four_migration_creates_execution_table_and_audit_fields(database_p
         jornada_columns = {
             row[1] for row in connection.execute("PRAGMA table_info(jornadas)").fetchall()
         }
-    assert version == 6
+    assert version == 7
     assert {
         "cita_id", "llegada_real", "inicio_real", "fin_real", "cabina_real",
         "estado_final", "notas",

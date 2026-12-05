@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS comparaciones_politicas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    jornada_id INTEGER NOT NULL REFERENCES jornadas(id) ON DELETE RESTRICT,
+    resultado_json TEXT NOT NULL,
+    insumos_json TEXT NOT NULL,
+    creada_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

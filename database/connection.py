@@ -10,7 +10,7 @@ from typing import Iterator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATABASE_PATH = PROJECT_ROOT / "data" / "steticpro.sqlite3"
-CURRENT_SCHEMA_VERSION = 6
+CURRENT_SCHEMA_VERSION = 7
 
 
 def get_database_path() -> Path:
@@ -70,6 +70,7 @@ def initialize_database(database_path: str | Path | None = None) -> None:
             (4, PROJECT_ROOT / "database" / "migrations" / "004_ejecucion.sql"),
             (5, PROJECT_ROOT / "database" / "migrations" / "005_evaluacion.sql"),
             (6, PROJECT_ROOT / "database" / "migrations" / "006_simulaciones.sql"),
+            (7, PROJECT_ROOT / "database" / "migrations" / "007_politicas.sql"),
         )
         for target_version, migration_path in migrations:
             if current_version >= target_version:

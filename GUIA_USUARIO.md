@@ -1,5 +1,11 @@
 # Recorrer la jornada
 
+## Comparar políticas de asignación
+
+Abre **Comparación de políticas de asignación**, elige una jornada cerrada y evaluada y pulsa **Comparar políticas**. Consulta la referencia real, la tabla de las cinco políticas y los gráficos. Elige una política para ver su agenda y las citas que no pudo ubicar. Descarga Excel o CSV para conservar el resumen y las asignaciones. Las comparaciones guardadas se pueden consultar de nuevo.
+
+Si se informa que falta una ventana original, recupera ese dato del registro original de la solicitud. Los tiempos pendientes no se completan automáticamente. Las cancelaciones previas se cuentan aparte.
+
 1. Abre **Ajustes del centro** y define el horario y los tiempos de los tratamientos.
 2. En **Agenda**, elige fecha y tratamiento. Compara la propuesta con la rejilla. Confirma la cita cuando hayas elegido el horario.
 3. Arrastra la barra de la maqueta para recorrer el día. Usa las flechas para avanzar o retroceder cinco minutos y Re Pág o Av Pág para saltar una hora. **Ahora** sigue el reloj de Bogotá.

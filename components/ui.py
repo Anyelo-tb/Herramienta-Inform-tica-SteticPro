@@ -8,7 +8,7 @@ NAV = [
     ("pages/02_Agenda.py", "Agenda", "calendar_month"),
     ("pages/03_Ejecucion.py", "Jornada de hoy", "schedule"),
     ("pages/04_Evaluacion.py", "Cierre del día", "insights"),
-    ("pages/05_Simulacion.py", "Escenarios", "compare_arrows"),
+    ("pages/05_Simulacion.py", "Comparación de políticas de asignación", "compare_arrows"),
     ("pages/06_Historial.py", "Jornadas anteriores", "history"),
     ("pages/01_Configuracion.py", "Ajustes del centro", "tune"),
 ]

@@ -80,6 +80,8 @@ def recommend_slots(
     appointments: Sequence[ScheduledAppointment],
     buffers: Sequence[BufferBlock] = (),
     preferred_window: PreferredWindow | None = None,
+    policy: str = "best_fit",
+    reserved_minutes: int | None = None,
 ) -> PlanningResult:
     """Devuelve la recomendación Best-Fit/Least-Loaded y alternativas factibles.
 
@@ -109,7 +111,9 @@ def recommend_slots(
     }
 
     evaluated: list[CandidateSlot] = []
-    duration = block.reserved_minutes
+    duration = block.reserved_minutes if reserved_minutes is None else reserved_minutes
+    if isinstance(duration, bool) or not isinstance(duration, int) or duration <= 0:
+        raise EngineValidationError("La duración reservada debe ser un entero positivo.")
 
     for cabin_id in CABIN_IDS:
         gaps = free_gaps(
@@ -143,14 +147,21 @@ def recommend_slots(
                     )
                 start += grid
 
-    evaluated.sort(
-        key=lambda candidate: (
+    keys = {
+        "best_fit": lambda candidate: (
             candidate.gap_slack_minutes,
             candidate.cabin_load_minutes,
             candidate.start_minute,
             candidate.cabin_id,
-        )
-    )
+        ),
+        "first_fit": lambda c: (c.cabin_id, c.start_minute),
+        "earliest_fit": lambda c: (c.start_minute, c.cabin_id),
+        "least_loaded": lambda c: (c.cabin_load_minutes, c.cabin_id, c.start_minute),
+        "worst_fit": lambda c: (-c.gap_slack_minutes, c.start_minute, c.cabin_id),
+    }
+    if policy not in keys:
+        raise EngineValidationError("Política de asignación desconocida.")
+    evaluated.sort(key=keys[policy])
 
     # La especificación pide que las alternativas tengan horas de inicio distintas.
     # Para cada hora se conserva la mejor cabina según el mismo orden de prioridad.
@@ -163,7 +174,7 @@ def recommend_slots(
         seen_starts.add(candidate.start_minute)
 
     options = tuple(unique_by_start)
-    rule = _selection_rule(evaluated) if evaluated else None
+    rule = (_selection_rule(evaluated) if policy == "best_fit" else policy) if evaluated else None
     return PlanningResult(
         block=block,
         feasible_slots_count=len(evaluated),

@@ -240,9 +240,9 @@ def test_restore_migrates_older_supported_backup(tmp_path, database_path):
     target = tmp_path / "restored.sqlite3"
     metadata = restore_database_backup(source.read_bytes(), target)
     assert metadata["version_origen"] == 5
-    assert metadata["version_restaurada"] == 6
+    assert metadata["version_restaurada"] == 7
     with database_connection(target) as restored:
-        assert restored.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert restored.execute("PRAGMA user_version").fetchone()[0] == 7
         assert restored.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='corridas_simulacion'"
         ).fetchone() is not None
