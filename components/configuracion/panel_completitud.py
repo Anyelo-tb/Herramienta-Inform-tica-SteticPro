@@ -11,7 +11,7 @@ def render_completion_panel() -> None:
     status = get_completion_status()
     st.subheader("Estado de completitud")
     st.caption(
-        "Este panel anticipa los requisitos que utilizarán Agenda y Evaluación. "
+        "Este panel anticipa los requisitos de Agenda, Ejecución y Evaluación. "
         "La configuración puede guardarse aunque todavía esté incompleta."
     )
 
@@ -52,6 +52,6 @@ def render_completion_panel() -> None:
             st.markdown(f"- {missing}")
 
     st.caption(
-        "Regla: para agendar también se comprobarán los datos del procedimiento elegido. "
-        "Para evaluar se exigirán τ y los tres pesos."
+        "Regla: τ se exige antes de agendar para congelar la regla de puntualidad en el snapshot. "
+        "También se exigirán los datos del procedimiento elegido; para evaluar se exigirán τ y los tres pesos."
     )

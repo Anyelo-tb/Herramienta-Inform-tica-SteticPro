@@ -12,6 +12,8 @@ GLOBAL_SCHEDULING_FIELDS = {
     "cierre": "Hora de cierre",
     "k": "Factor de seguridad k",
     "grilla_g": "Grilla de tiempo g",
+    # τ también es necesario para clasificar la puntualidad en la ejecución real.
+    "tau": "Tolerancia de impuntualidad τ (necesaria para ejecutar la jornada)",
 }
 EVALUATION_FIELDS = {
     "tau": "Tolerancia de impuntualidad τ",

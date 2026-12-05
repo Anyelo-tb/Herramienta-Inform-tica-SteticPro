@@ -19,8 +19,9 @@ El paquete `engine/` contiene lógica pura: recibe datos y parámetros y devuelv
 - `calculate_reserved_block(procedure, parameters)` calcula y desglosa `Δ`.
 - `recommend_slots(...)` devuelve la recomendación y todas las horas alternativas factibles sin repetir inicios.
 - `suggest_next_available_days(...)` revisa explícitamente las fechas y calendarios entregados por el llamador; no consulta servicios externos ni el reloj del sistema.
+- `calculate_objective(...)` calcula `Z1`, `Z2`, `Z3` y `Z` a partir de citas ejecutadas, horizonte y pesos explícitos. Las entradas y salidas son dataclasses inmutables y el motor no realiza conversiones de reloj ni persistencia.
 
-Los parámetros incompletos se representan con `None`. El motor lanza `MissingPlanningParameters` en lugar de sustituirlos por valores supuestos.
+Los parámetros incompletos se representan con `None`. El motor lanza `MissingPlanningParameters` en lugar de sustituirlos por valores supuestos. Para la función objetivo, si no hubo citas atendidas, `Z1` y `Z` son `None`; `Z2` y `Z3` siguen calculándose. Una cabina sin servicios aporta `F_c = 0` y `U_c = 0`.
 
 ## Pruebas
 

@@ -4,9 +4,15 @@ Aplicación interna para programar citas y evaluar agendas de Punto Láser Cente
 
 ## Estado actual
 
-**Fase 2 — Motor de planeación.** La aplicación conserva el módulo de configuración de la Fase 1 y `engine/` ya incluye el cálculo del bloque reservado, los calendarios de cabinas y máquina, Best-Fit, Least-Loaded, alternativas factibles y búsqueda de fechas posteriores. El motor es código puro e inmutable, separado de Streamlit y SQLite.
+**Fases 0–5 completadas.** La aplicación local integra Configuración, motor de planeación, Agenda, Ejecución y Evaluación.
 
-La interfaz de Agenda, la persistencia de citas y los módulos de ejecución, evaluación y simulación corresponden a fases posteriores.
+**Fase 3 — Agenda integrada.** La aplicación integra Configuración, el motor de planeación puro y la pantalla Agenda. Agenda muestra la recomendación Best-Fit/Least-Loaded, alternativas factibles, vista previa, línea de tiempo de las tres cabinas y la máquina láser, confirmación y cancelación.
+
+**Fase 4 — Ejecución real.** La pantalla Ejecución del día registra y corrige llegadas, inicios y fines reales; clasifica inasistencias y cancelaciones por tolerancia; detecta solapamientos reales como advertencias y permite cerrar o reabrir jornadas con confirmación.
+
+**Fase 5 — Evaluación matemática.** El motor puro calcula `Z1` (espera promedio), `Z2` (tiempo extra promedio), `Z3` (inactividad promedio) y `Z` ponderado. La pantalla Evaluación muestra componentes crudos, contribuciones ponderadas, detalle por cita y por cabina, advertencias e insumos guardados para reproducibilidad.
+
+Las jornadas congelan un snapshot JSON de parámetros, procedimientos, buffers y cabinas al confirmar la primera cita. Las confirmaciones revalidan la disponibilidad dentro de una transacción SQLite. La simulación simplificada corresponde a la Fase 6.
 
 ## Requisitos
 
@@ -41,7 +47,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Streamlit mostrará la dirección local en la terminal y abrirá la aplicación en el navegador. La navegación lateral incluye la página **Configuración**.
+Streamlit mostrará la dirección local en la terminal y abrirá la aplicación en el navegador. La navegación lateral incluye Configuración, Agenda, Ejecución y Evaluación.
 
 ## Ejecutar pruebas
 
@@ -57,7 +63,7 @@ La primera ejecución crea `data/steticpro.sqlite3`. La carpeta `data/` está ex
 
 Para utilizar otra ruta local, define `STETICPRO_DB_PATH` antes de iniciar la aplicación.
 
-El esquema actual es la versión 2. La migración agrega la tabla `bloques_buffer` y se aplica automáticamente sobre una base Fase 0 existente.
+El esquema actual es la versión 5. Las migraciones agregan `bloques_buffer` (Fase 1), las tablas `clientes`, `jornadas` y `citas` (Fase 3), los registros `ejecuciones` y metadatos de cierre/reapertura (Fase 4), y `evaluaciones_jornada` (Fase 5). Se aplican automáticamente sobre bases de fases anteriores.
 
 Tablas:
 
@@ -65,6 +71,11 @@ Tablas:
 - `procedimientos`: catálogo inicial de la sección 5.2. Se precargan únicamente nombre, categoría, `μ` y el indicador de uso de máquina; `σ` y `ρ` permanecen en `NULL`.
 - `cabinas`: cabinas 1, 2 y 3; el nombre de la colaboradora queda vacío.
 - `bloques_buffer`: bloques de tiempo configurados por el usuario para el horario general. No se precargan buffers.
+- `clientes`: nombre obligatorio y teléfono opcional.
+- `jornadas`: fecha, estado y snapshot de configuración del día.
+- `citas`: cliente, procedimiento, inicio relativo a la apertura, cabina, duración reservada, estado, origen y registro de decisión.
+- `ejecuciones`: llegada, inicio y fin reales, estado final, notas y cabina asignada registrada para el servicio.
+- `evaluaciones_jornada`: componentes `Z1`, `Z2`, `Z3`, total `Z`, pesos utilizados, advertencias, insumos y resultado detallado en JSON.
 
 Los procedimientos se pueden editar, crear y desactivar. La desactivación conserva el registro; no se elimina físicamente del catálogo. En los procedimientos nuevos, el uso de la máquina debe definirse explícitamente.
 
@@ -76,9 +87,9 @@ Los procedimientos se pueden editar, crear y desactivar. La desactivación conse
 - Un cambio de apertura o cierre se rechaza si deja un buffer existente fuera del horario.
 - Los parámetros numéricos vacíos se guardan como `NULL`; no se sustituyen por valores supuestos.
 - Los valores numéricos aceptan punto o coma como separador decimal.
-- `ρ` se configura por procedimiento. La vista previa de `Δ` aparece solo cuando están definidos todos sus componentes. Cuando `g` está definido, la pantalla muestra también el bloque ajustado hacia arriba al siguiente múltiplo de la grilla; la planeación efectiva se implementará en la Fase 2.
+- `ρ` se configura por procedimiento. La vista previa de `Δ` aparece solo cuando están definidos todos sus componentes. Cuando `g` está definido, la pantalla muestra también el bloque ajustado hacia arriba al siguiente múltiplo de la grilla; la planeación efectiva se realiza desde el motor de la Fase 2.
 - Los buffers tienen una configuración general común a todos los días; no se implementaron calendarios por día de la semana.
-- Para agendar se requieren apertura, cierre, `k`, grilla `g`, `δ` cuando hay procedimientos activos con máquina, y `μ`, `σ`, `ρ` del procedimiento seleccionado.
+- Para agendar se requieren apertura, cierre, `k`, grilla `g`, `τ` (se congela para clasificar puntualidad durante la ejecución), `δ` cuando hay procedimientos activos con máquina, y `μ`, `σ`, `ρ` del procedimiento seleccionado.
 - Para evaluar se requieren `τ` y los pesos `w1`, `w2`, `w3`.
 
 ## Decisiones de arquitectura
@@ -86,7 +97,7 @@ Los procedimientos se pueden editar, crear y desactivar. La desactivación conse
 - Streamlit constituye la interfaz; no se incorpora una API separada en esta versión.
 - SQLite se utiliza mediante la biblioteca estándar `sqlite3`.
 - La lógica de persistencia está separada en `repositories/`; las validaciones y reglas de configuración viven en `services/`.
-- `engine/` permanece separado de Streamlit y de SQLite. Todavía no contiene cálculos matemáticos de las fases posteriores.
+- `engine/` permanece separado de Streamlit y SQLite; recibe datos y parámetros y devuelve resultados deterministas.
 - Los archivos de base de datos quedan fuera del repositorio Git.
 - La referencia horaria de la aplicación es `America/Bogota`.
 
@@ -95,3 +106,36 @@ Los procedimientos se pueden editar, crear y desactivar. La desactivación conse
 Esta versión está pensada para ejecución local en el computador de la sede. No subas a GitHub la base de datos real ni información identificable de clientes. El repositorio debería mantenerse privado si contiene documentación interna del negocio.
 
 El despliegue en un servicio alojado no se configura en esta fase: antes de usar información operativa en la nube habrá que definir persistencia y acceso. GitHub es el repositorio del código, no el lugar donde se ejecuta la aplicación.
+
+
+## Reglas del módulo Agenda (Fase 3)
+
+- La fecha de la jornada se selecciona desde la interfaz; las horas de preferencia y de agenda se muestran en `HH:mm`.
+- Una cita corresponde a un solo procedimiento. El cliente se registra con nombre obligatorio y teléfono opcional.
+- La Agenda no permite buscar disponibilidad cuando faltan parámetros globales o del procedimiento seleccionado.
+- Se muestra una recomendación y hasta el número de alternativas elegido por la colaboradora. El control de alternativas propone 3 como valor de interfaz indicado en la especificación; no es un parámetro matemático.
+- Los días futuros solo se consultan cuando la colaboradora introduce explícitamente cuántos días desea revisar; no se fija un horizonte oculto.
+- La confirmación vuelve a ejecutar la heurística dentro de una transacción SQLite para rechazar una franja que haya quedado ocupada desde la búsqueda.
+- La primera cita confirmada de una fecha crea la jornada y congela un snapshot JSON de parámetros, procedimientos, buffers y cabinas. Las citas siguientes de esa jornada utilizan el mismo snapshot.
+- Cancelar una cita conserva el registro histórico y libera su bloque para nuevas recomendaciones. No se permite cancelar desde Agenda una jornada que ya no esté abierta.
+- Los registros de citas son datos operativos. La base SQLite local no debe subirse a GitHub.
+
+
+## Ejecución del día (Fase 4)
+
+La página `03_Ejecucion.py` permite registrar las horas reales en formato `HH:mm`, ya sea con la hora actual de `America/Bogota` o mediante corrección manual. Una cita se considera atendida cuando tiene llegada, inicio y fin coherentes. Si `llegada_real - s_n > τ`, se clasifica como `cancelada_tolerancia` y no se registra servicio; el límite exacto `d_n = τ` todavía está dentro de la tolerancia.
+
+La cabina permanece fija a la asignada en Agenda. Los solapamientos observados en cabina y máquina láser se muestran como advertencias no bloqueantes. Las citas canceladas previamente desde Agenda se materializan como `cancelada_previa` al cerrar. El cierre requiere un estado final para cada cita; una jornada cerrada queda protegida y solo puede reabrirse mediante confirmación explícita.
+
+La Fase 4 registra y congela la ejecución. Al cerrar la jornada, la Fase 5 calcula automáticamente la función objetivo si `w1`, `w2` y `w3` están presentes en el snapshot. Si el snapshot histórico no contiene los pesos, la jornada puede cerrarse y la pantalla Evaluación permite usar la configuración vigente únicamente con autorización explícita; los pesos usados quedan guardados junto al resultado y no se altera el snapshot original.
+
+## Evaluación matemática (Fase 5)
+
+La matemática de la función objetivo está implementada en `engine/objective.py` como código puro. Recibe una duración de jornada `T`, citas ejecutadas y pesos explícitos; no consulta base de datos, interfaz ni reloj del sistema.
+
+- `Z1` es el promedio de `I_n - max(a_n, s_n)` únicamente para citas atendidas. Las inasistencias y cancelaciones no entran en el promedio.
+- `Z2` es el promedio de `max(0, F_c - T)` entre las tres cabinas. Una cabina sin servicios tiene `F_c = 0`.
+- `Z3` es el promedio de `T - U_c` entre las tres cabinas. No se recorta a cero; si resulta negativo se conserva y se muestra una advertencia.
+- `Z = w1·Z1 + w2·Z2 + w3·Z3`. Si no hubo citas atendidas, `Z1` y `Z` se muestran como no calculables; `Z2` y `Z3` siguen disponibles.
+- La evaluación guarda los pesos utilizados, la fuente de esos pesos, los insumos relativos a la apertura, resultados por cita y cabina y advertencias.
+- Si una jornada evaluada se reabre, se elimina el resultado vigente. Se vuelve a calcular al cerrarla otra vez.

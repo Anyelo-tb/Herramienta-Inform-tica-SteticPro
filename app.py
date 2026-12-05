@@ -28,13 +28,13 @@ def main() -> None:
         tres cabinas, los tiempos de alistamiento y el uso de la máquina láser compartida.
 
         **Comienza por Configuración.** Completa los parámetros del modelo y revisa el
-        estado de completitud antes de habilitar el agendamiento.
+        estado de completitud. Después utiliza Agenda para recomendar y confirmar citas.
         """
     )
 
     st.info(
-        "Configuración disponible. Motor de planeación de la Fase 2 implementado; "
-        "la pantalla de Agenda se desarrollará en la Fase 3."
+        "Configuración, motor de planeación, Agenda, Ejecución y Evaluación disponibles. "
+        "Puedes registrar la operación real, cerrar jornadas y consultar Z1, Z2, Z3 y Z."
     )
     st.caption("Horario en formato de 24 horas (HH:mm) · Zona horaria de referencia: America/Bogota")
 

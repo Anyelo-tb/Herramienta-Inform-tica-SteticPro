@@ -19,9 +19,23 @@ from engine.models import (
     TimeInterval,
 )
 from engine.planner import recommend_slots, suggest_next_available_days
+from engine.objective import (
+    AppointmentObjectiveDetail,
+    CabinObjectiveDetail,
+    ExecutedAppointment,
+    ObjectiveResult,
+    ObjectiveWeights,
+    calculate_objective,
+)
 
 __all__ = [
     "AvailableDateSuggestion",
+    "AppointmentObjectiveDetail",
+    "CabinObjectiveDetail",
+    "ExecutedAppointment",
+    "ObjectiveResult",
+    "ObjectiveWeights",
+    "calculate_objective",
     "BlockCalculation",
     "BufferBlock",
     "CandidateSlot",

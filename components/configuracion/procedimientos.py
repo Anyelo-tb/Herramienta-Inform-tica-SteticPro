@@ -98,7 +98,11 @@ def render_procedures() -> None:
             None if machine_choice == "Sin definir" else machine_choice == "Sí",
             configuration,
         )
-        if st.button("Crear procedimiento", type="primary", key=new_key("submit")):
+        if st.button(
+            "Crear procedimiento", type="primary", key=new_key("submit"),
+            disabled=(st.session_state.get("has_open_snapshot_journeys", False)
+                      and not st.session_state.get("confirm_snapshot_config_change", False)),
+        ):
             try:
                 create_procedure(
                     {
@@ -169,7 +173,11 @@ def render_procedures() -> None:
                         active = st.checkbox("Activo", key=active_key)
 
                     _render_delta_preview(name, mu, sigma, rho, machine, configuration)
-                    if st.button("Guardar procedimiento", key=f"save_{procedure_id}"):
+                    if st.button(
+                        "Guardar procedimiento", key=f"save_{procedure_id}",
+                        disabled=(st.session_state.get("has_open_snapshot_journeys", False)
+                                  and not st.session_state.get("confirm_snapshot_config_change", False)),
+                    ):
                         try:
                             update_procedure(
                                 procedure_id,

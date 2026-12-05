@@ -202,7 +202,7 @@ def test_completion_panel_distinguishes_scheduling_and_evaluation_requirements(d
     assert reasons
 
 
-def test_existing_version_one_database_migrates_to_version_two(tmp_path):
+def test_existing_version_one_database_migrates_to_version_five(tmp_path):
     old_path = tmp_path / "old.sqlite3"
     from database.connection import PROJECT_ROOT
     import sqlite3
@@ -216,11 +216,13 @@ def test_existing_version_one_database_migrates_to_version_two(tmp_path):
     initialize_database(old_path)
     with database_connection(old_path) as migrated:
         version = migrated.execute("PRAGMA user_version").fetchone()[0]
-        table = migrated.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='bloques_buffer'"
-        ).fetchone()
-    assert version == 2
-    assert table is not None
+        tables = {
+            row[0] for row in migrated.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+    assert version == 5
+    assert {"bloques_buffer", "clientes", "jornadas", "citas", "ejecuciones", "evaluaciones_jornada"}.issubset(tables)
 
 
 def test_working_hours_cannot_be_narrowed_past_existing_buffer(database_path):
@@ -257,7 +259,7 @@ def test_active_procedure_completeness_and_machine_delta_dependency(database_pat
             database_path,
         )
     save_parameters(
-        {"apertura": "08:00", "cierre": "17:00", "k": "1", "delta": "0", "grilla_g": "5"},
+        {"apertura": "08:00", "cierre": "17:00", "k": "1", "delta": "0", "tau": "10", "grilla_g": "5"},
         database_path,
     )
     status = get_completion_status(database_path)

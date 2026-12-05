@@ -96,7 +96,11 @@ def render_global_parameters() -> None:
                 help="Peso del componente Z3: tiempo inactivo promedio.",
             )
 
-        submitted = st.form_submit_button("Guardar parámetros", type="primary")
+        submitted = st.form_submit_button(
+            "Guardar parámetros", type="primary",
+            disabled=(st.session_state.get("has_open_snapshot_journeys", False)
+                      and not st.session_state.get("confirm_snapshot_config_change", False)),
+        )
 
     if submitted:
         try:

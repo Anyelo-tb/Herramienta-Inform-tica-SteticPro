@@ -421,3 +421,33 @@ Resumen de lo que aún debe definir el autor (cada una tiene una propuesta por d
 13. ¿Se necesita algún tipo de acceso con clave (PIN) para la colaboradora?
 14. ¿Importar/exportar datos desde EstetiCloud o solo CSV propio?
 15. ¿Se debe sugerir automáticamente la **siguiente sesión** (20–30 días después, según el proceso del informe)? Por ahora fuera de alcance.
+
+
+## 14. Decisiones confirmadas durante el desarrollo (actualización del usuario)
+
+Esta sección registra decisiones confirmadas durante la implementación de las fases 0–5. En caso de diferencia, estas decisiones complementan o sustituyen los puntos `[CONFIRMAR]` correspondientes.
+
+- **Tecnología:** Python + Streamlit + SQLite local. GitHub es el repositorio de código; la aplicación se ejecuta inicialmente en el computador de la sede. Sin login, sin integración con EstetiCloud y sin importación CSV en esta etapa.
+- **Procedimientos y citas:** `ρ` se configura por procedimiento y se mantiene la regla de una cita por procedimiento.
+- **Agenda:** la heurística presenta una recomendación y otras franjas factibles no recomendadas. Best-Fit se calcula sobre el hueco de cabina; el inicio más temprano se utiliza como desempate antes del menor número de cabina. Los bloques se redondean hacia arriba al siguiente múltiplo de `g`.
+- **Calendario:** se mantiene un horario general y los buffers son editables por el usuario.
+- **Tolerancia:** si `d_n > τ`, la cita se cancela y no se atiende; `d_n = τ` permanece dentro de la tolerancia. La `τ` vigente debe estar definida antes de agendar para quedar incluida en el snapshot de la jornada y hacer reproducible la clasificación.
+- **Cabina:** la cabina asignada en Agenda no cambia durante la ejecución; no se permite editarla en la pantalla de ejecución.
+- **Recursos reales:** la cabina se considera ocupada durante el servicio real. La máquina láser se considera ocupada desde el inicio hasta el fin real más `δ`. Los solapamientos reales se reportan como advertencias no bloqueantes.
+- **Ejecución:** se registran o corrigen horas en formato `HH:mm`. Una jornada requiere estado final para todas sus citas antes de cerrar; una jornada cerrada solo se edita después de una reapertura confirmada.
+- **Simulación:** se prioriza replicar órdenes alternativas de las mismas citas y comparar agendas factibles. No se requieren, en la primera implementación de simulación, los indicadores estadísticos avanzados enumerados originalmente en 9.5.
+
+
+## 15. Implementación de la Fase 5 — Evaluación matemática
+
+- `engine/objective.py` implementa `Z1`, `Z2`, `Z3` y `Z` en código puro, determinista y sin acceso a persistencia, Streamlit ni reloj del sistema.
+- Todos los tiempos que recibe el motor están expresados en minutos relativos a la apertura. La conversión desde `HH:mm` se realiza en `services/evaluacion_service.py`.
+- `Z1` se calcula únicamente sobre citas atendidas. Las inasistencias y cancelaciones se conservan en el detalle, pero no tienen espera de servicio.
+- Si no hubo citas atendidas, `Z1` y `Z` son `NULL`/no calculables; no se sustituye el promedio indefinido por cero. `Z2` y `Z3` sí se calculan.
+- `Z2` y `Z3` se promedian entre las tres cabinas. Si una cabina no tuvo citas, `F_c = 0` y `U_c = 0`.
+- `Z3` se calcula como `T - U_c` sin truncamiento. Un resultado negativo se conserva y genera advertencia.
+- El cierre calcula automáticamente la evaluación con `w1`, `w2` y `w3` del snapshot, si están disponibles. Si faltan en jornadas históricas, la pantalla Evaluación requiere autorización expresa para usar los pesos vigentes; la fuente y valores quedan persistidos sin modificar el snapshot original.
+- `evaluaciones_jornada` conserva pesos, fuente, insumos, resultados detallados y advertencias. Al reabrir una jornada se elimina la evaluación vigente para recalcularla después del siguiente cierre.
+- La pantalla `04_Evaluacion.py` muestra componentes crudos, contribuciones ponderadas, resumen por cabina, detalle por cita, comparación de horas programadas y reales y advertencias.
+- La migración `005_evaluacion.sql` eleva el esquema SQLite a versión 5.
+- Las cifras numéricas de las pruebas de esta fase son fixtures exclusivamente sintéticos, no parámetros recomendados ni valores de operación.

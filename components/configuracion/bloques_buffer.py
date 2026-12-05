@@ -24,7 +24,11 @@ def render_buffers() -> None:
                 start = st.text_input("Hora inicial (HH:mm)", placeholder="HH:mm")
             with end_col:
                 end = st.text_input("Hora final (HH:mm)", placeholder="HH:mm")
-            submitted = st.form_submit_button("Agregar buffer", type="primary")
+            submitted = st.form_submit_button(
+                "Agregar buffer", type="primary",
+                disabled=(st.session_state.get("has_open_snapshot_journeys", False)
+                          and not st.session_state.get("confirm_snapshot_config_change", False)),
+            )
         if submitted:
             try:
                 create_buffer({"etiqueta": label, "inicio_hora": start, "fin_hora": end})
@@ -61,10 +65,18 @@ def render_buffers() -> None:
                         "Hora final (HH:mm)", value=buffer["fin_hora"],
                         key=f"buffer_end_{buffer['id']}",
                     )
-                save = st.form_submit_button("Guardar cambios")
+                save = st.form_submit_button(
+                    "Guardar cambios",
+                    disabled=(st.session_state.get("has_open_snapshot_journeys", False)
+                              and not st.session_state.get("confirm_snapshot_config_change", False)),
+                )
             delete_col, _ = st.columns([1, 4])
             with delete_col:
-                delete = st.button("Eliminar", key=f"delete_buffer_{buffer['id']}")
+                delete = st.button(
+                    "Eliminar", key=f"delete_buffer_{buffer['id']}",
+                    disabled=(st.session_state.get("has_open_snapshot_journeys", False)
+                              and not st.session_state.get("confirm_snapshot_config_change", False)),
+                )
 
             if save:
                 try:

@@ -1,0 +1,344 @@
+"""Registro de ejecución real y cierre de jornada."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from math import ceil
+from zoneinfo import ZoneInfo
+
+import streamlit as st
+
+from components.ejecucion.linea_tiempo import render_execution_timeline
+from database.connection import initialize_database
+from database.seed import seed_initial_data
+from services.ejecucion_service import (
+    ExecutionValidationError,
+    close_jornada,
+    get_day_execution,
+    mark_no_show,
+    mark_tolerance_cancellation,
+    record_current_event,
+    reopen_jornada,
+    save_execution_times,
+)
+from services.validation import clock_to_minutes
+
+
+st.set_page_config(page_title="Ejecución · SteticPro", page_icon="⏱️", layout="wide")
+initialize_database()
+seed_initial_data()
+
+
+def _now_clock() -> str:
+    return datetime.now(ZoneInfo("America/Bogota")).strftime("%H:%M")
+
+
+def _status_label(status: str | None, visual: str | None = None) -> str:
+    value = visual or status or "pendiente"
+    return {
+        "pendiente": "Pendiente de registro",
+        "registro_parcial": "Registro parcial",
+        "atendida": "Atendida",
+        "no_asistio": "No asistió",
+        "cancelada_tolerancia": "Cancelada por tolerancia",
+        "cancelada_previa": "Cancelada previamente desde Agenda",
+    }.get(value, str(value))
+
+
+def _sync_time_widgets(day: object, appointment_id: int) -> None:
+    refreshed = get_day_execution(day)
+    record = next(
+        item for item in refreshed["appointments"] if int(item["cita_id"]) == appointment_id
+    )
+    for field, db_field in (
+        ("arrival", "llegada_real"),
+        ("start", "inicio_real"),
+        ("finish", "fin_real"),
+        ("notes", "notas"),
+    ):
+        st.session_state[f"execution_{field}_{appointment_id}"] = record.get(db_field) or ""
+
+
+st.title("Ejecución del día")
+st.caption(
+    "Registra lo que ocurrió durante la jornada. Las horas se guardan en formato HH:mm "
+    "y pueden corregirse manualmente."
+)
+
+local_today = datetime.now(ZoneInfo("America/Bogota")).date()
+selected_day = st.date_input(
+    "Fecha de la jornada", value=local_today, format="DD/MM/YYYY", key="execution_selected_day"
+)
+
+try:
+    execution = get_day_execution(selected_day)
+except (ExecutionValidationError, ValueError) as exc:
+    st.error(f"No se pudo cargar la ejecución: {exc}")
+    st.stop()
+
+jornada = execution.get("jornada")
+appointments = execution.get("appointments", [])
+snapshot = execution["snapshot"]
+parameters = snapshot.get("parameters") or {}
+
+if jornada is None:
+    st.info("Todavía no existe una jornada para esta fecha. Primero agenda al menos una cita.")
+    st.page_link("pages/02_Agenda.py", label="Ir a Agenda", icon="🗓️")
+    st.stop()
+
+state_label = {
+    "abierta": "Abierta",
+    "en_ejecucion": "En ejecución",
+    "cerrada": "Cerrada",
+}.get(jornada["estado"], jornada["estado"])
+st.markdown(f"**Jornada {selected_day.strftime('%d/%m/%Y')} · Estado: {state_label}**")
+
+if execution["tau_missing"]:
+    st.warning(
+        "La tolerancia de impuntualidad τ todavía está vacía en el snapshot de esta jornada. "
+        "Puedes registrar inasistencias, pero para registrar horas de llegada/inicio/fin o "
+        "cancelar por tolerancia debes definir τ antes de crear la jornada. "
+        "Los snapshots existentes no se modifican al cambiar Configuración."
+    )
+
+if jornada["estado"] == "cerrada":
+    st.success("La jornada está cerrada. Sus registros están protegidos contra modificaciones.")
+    st.page_link("pages/04_Evaluacion.py", label="Consultar evaluación de esta jornada", icon="📊")
+    confirm_reopen = st.checkbox(
+        "Confirmo que deseo reabrir esta jornada para corregir sus registros.",
+        key=f"confirm_reopen_{jornada['id']}_{jornada.get('reaperturas', 0)}",
+    )
+    if st.button(
+        "Reabrir jornada",
+        disabled=not confirm_reopen,
+        type="secondary",
+        key=f"reopen_jornada_{jornada['id']}",
+    ):
+        try:
+            reopen_jornada(selected_day, confirmed=True)
+            st.session_state["execution_flash"] = "Jornada reabierta. Ya puedes corregir los registros."
+            st.rerun()
+        except ExecutionValidationError as exc:
+            st.error(str(exc))
+
+flash_message = st.session_state.pop("execution_flash", None)
+if flash_message:
+    st.success(flash_message)
+close_warnings_flash = st.session_state.pop("execution_close_warnings", [])
+for flash_warning in close_warnings_flash:
+    st.warning(flash_warning)
+
+st.divider()
+st.subheader("Línea de tiempo de la jornada")
+render_execution_timeline(execution)
+
+st.divider()
+st.subheader("Registro por cita")
+if not appointments:
+    st.info("No hay citas registradas en esta jornada.")
+else:
+    current_clock = _now_clock()
+    now_minutes = clock_to_minutes(current_clock)
+    tau = float(parameters["tau"]) if parameters.get("tau") is not None else None
+    opening = parameters.get("apertura")
+    opening_minutes = clock_to_minutes(opening) if opening else None
+    procedures = {int(item["id"]): item for item in snapshot.get("procedures", [])}
+
+    for item in appointments:
+        appointment_id = int(item["cita_id"])
+        procedure = procedures.get(int(item["procedimiento_id"]), {})
+        planned_start = (opening_minutes + int(item["s_n"])) if opening_minutes is not None else None
+        late_deadline = planned_start + tau if planned_start is not None and tau is not None else None
+        has_arrival = bool(item.get("llegada_real"))
+        visual_status = item["estado_visual"]
+        with st.expander(
+            f"Cita #{appointment_id} · {item['cliente_nombre']} · "
+            f"{procedure.get('nombre', 'Procedimiento')} · {_status_label(item.get('estado_final'), visual_status)}",
+            expanded=visual_status in {"pendiente", "registro_parcial"},
+        ):
+            scheduled_clock = "—"
+            if opening is not None:
+                total = clock_to_minutes(opening) + int(item["s_n"])
+                scheduled_clock = f"{total // 60:02d}:{total % 60:02d}"
+            st.write(
+                f"**Inicio programado:** {scheduled_clock} · "
+                f"**Cabina asignada:** {int(item['c_n'])} · "
+                f"**Bloque reservado:** {int(item['delta_reservado'])} min"
+            )
+            st.caption(
+                f"Estado: {_status_label(item.get('estado_final'), visual_status)} · "
+                f"Origen de la cita: {item['origen']}"
+            )
+            if item["cita_estado"] == "cancelada":
+                st.info("Esta cita fue cancelada previamente desde Agenda. No ocupa recursos.")
+                continue
+            if jornada["estado"] == "cerrada":
+                st.caption("Reabre la jornada para editar este registro.")
+                continue
+
+            # Eventos rápidos guardan la hora local actual, sin exigir anotarla manualmente.
+            event_columns = st.columns(3)
+            event_specs = (
+                ("arrival", "Registrar llegada ahora", True),
+                ("start", "Registrar inicio ahora", has_arrival and not execution["tau_missing"]),
+                ("finish", "Registrar fin ahora", bool(item.get("inicio_real")) and not execution["tau_missing"]),
+            )
+            for column, (event, label, enabled) in zip(event_columns, event_specs):
+                with column:
+                    if st.button(
+                        label,
+                        key=f"execution_now_{event}_{appointment_id}",
+                        disabled=(not enabled or execution["tau_missing"]),
+                        use_container_width=True,
+                    ):
+                        try:
+                            result = record_current_event(appointment_id, event, _now_clock())
+                            _sync_time_widgets(selected_day, appointment_id)
+                            st.session_state["execution_flash"] = result["mensaje"]
+                            st.rerun()
+                        except ExecutionValidationError as exc:
+                            st.error(str(exc))
+
+            if (
+                late_deadline is not None
+                and not has_arrival
+                and visual_status in {"pendiente", "registro_parcial"}
+                and now_minutes > late_deadline
+            ):
+                deadline_display_minute = ceil(late_deadline)
+                deadline_clock = (
+                    f"{deadline_display_minute // 60:02d}:"
+                    f"{deadline_display_minute % 60:02d}"
+                )
+                st.warning(
+                    f"La hora actual ({current_clock}) supera el límite de tolerancia "
+                    f"(aproximadamente {deadline_clock}). Confirma si no hubo llegada registrada."
+                )
+                tolerance_confirmation = st.checkbox(
+                    "Confirmo cancelar esta cita por tolerancia vencida.",
+                    key=f"confirm_tolerance_{appointment_id}",
+                )
+                if st.button(
+                    "Confirmar cancelación por tolerancia",
+                    key=f"cancel_tolerance_{appointment_id}",
+                    disabled=not tolerance_confirmation or execution["tau_missing"],
+                ):
+                    try:
+                        mark_tolerance_cancellation(
+                            appointment_id, current_time=current_clock
+                        )
+                        st.session_state["execution_flash"] = (
+                            "La cita quedó cancelada por tolerancia y liberó sus recursos."
+                        )
+                        st.rerun()
+                    except ExecutionValidationError as exc:
+                        st.error(str(exc))
+
+            if visual_status in {"pendiente", "registro_parcial"}:
+                absent_confirmation = st.checkbox(
+                    "Confirmo que el cliente no asistió.",
+                    key=f"confirm_no_show_{appointment_id}",
+                )
+                if st.button(
+                    "Marcar como no asistió",
+                    key=f"no_show_{appointment_id}",
+                    disabled=not absent_confirmation or has_arrival,
+                ):
+                    try:
+                        mark_no_show(appointment_id)
+                        _sync_time_widgets(selected_day, appointment_id)
+                        st.session_state["execution_flash"] = "Inasistencia registrada."
+                        st.rerun()
+                    except ExecutionValidationError as exc:
+                        st.error(str(exc))
+
+            st.markdown("**Registrar o corregir horas manualmente**")
+            with st.form(key=f"execution_edit_form_{appointment_id}"):
+                arrival_value = st.text_input(
+                    "Llegada real (HH:mm)",
+                    value=item.get("llegada_real") or "",
+                    placeholder="HH:mm",
+                    key=f"execution_arrival_{appointment_id}",
+                    disabled=execution["tau_missing"],
+                )
+                start_value = st.text_input(
+                    "Inicio real (HH:mm)",
+                    value=item.get("inicio_real") or "",
+                    placeholder="HH:mm",
+                    key=f"execution_start_{appointment_id}",
+                    disabled=execution["tau_missing"],
+                )
+                finish_value = st.text_input(
+                    "Fin real (HH:mm)",
+                    value=item.get("fin_real") or "",
+                    placeholder="HH:mm",
+                    key=f"execution_finish_{appointment_id}",
+                    disabled=execution["tau_missing"],
+                )
+                notes_value = st.text_area(
+                    "Notas (opcional)",
+                    value=item.get("notas") or "",
+                    key=f"execution_notes_{appointment_id}",
+                )
+                save_clicked = st.form_submit_button(
+                    "Guardar horas y correcciones",
+                    disabled=execution["tau_missing"],
+                    use_container_width=True,
+                )
+            if save_clicked:
+                try:
+                    result = save_execution_times(
+                        appointment_id,
+                        arrival=arrival_value or None,
+                        start=start_value or None,
+                        finish=finish_value or None,
+                        notes=notes_value or None,
+                    )
+                    st.session_state["execution_flash"] = result["mensaje"]
+                    st.rerun()
+                except ExecutionValidationError as exc:
+                    st.error(str(exc))
+
+    st.divider()
+    st.subheader("Validación de la jornada")
+    warnings = execution.get("warnings", [])
+    if warnings:
+        for warning in warnings:
+            st.warning(warning)
+        st.caption("Los solapamientos describen lo ocurrido: se registran como advertencias y no impiden el cierre.")
+    else:
+        st.success("No se detectan solapamientos en los servicios reales registrados.")
+
+    if jornada["estado"] != "cerrada":
+        unfinished = [
+            item for item in appointments
+            if item["cita_estado"] == "confirmada"
+            and item.get("estado_final") not in {
+                "atendida", "no_asistio", "cancelada_tolerancia", "cancelada_previa"
+            }
+        ]
+        if unfinished:
+            st.info(
+                f"Quedan {len(unfinished)} cita(s) sin estado final. Todas deben resolverse "
+                "antes de cerrar la jornada."
+            )
+        close_confirmation = st.checkbox(
+            "Confirmo que revisé los registros y deseo cerrar la jornada.",
+            key=f"confirm_close_{jornada['id']}_{jornada.get('reaperturas', 0)}",
+        )
+        if st.button(
+            "Cerrar jornada",
+            type="primary",
+            disabled=bool(unfinished) or not close_confirmation,
+            key=f"close_jornada_{jornada['id']}",
+        ):
+            try:
+                closing_warnings = close_jornada(selected_day)
+                st.session_state["execution_flash"] = (
+                    "Jornada cerrada correctamente. Los registros quedaron congelados. "
+                    "La evaluación matemática de Z quedó disponible en Evaluación."
+                )
+                st.session_state["execution_close_warnings"] = closing_warnings
+                st.rerun()
+            except ExecutionValidationError as exc:
+                st.error(str(exc))
