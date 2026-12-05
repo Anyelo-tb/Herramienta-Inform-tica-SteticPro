@@ -2,6 +2,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import streamlit as st
+from html import escape
 from components.maqueta import mostrar_centro
 from components.navigation import configure_page, render_page_header, NAV
 from database.connection import initialize_database
@@ -18,21 +19,28 @@ st.caption(f"{now.strftime('%d/%m/%Y')} · Recepción")
 a, b = st.columns(2)
 a.page_link(NAV[1][0], label="Agendar una cita", icon=":material/calendar_month:")
 b.page_link(NAV[2][0], label="Ver la jornada de hoy", icon=":material/schedule:")
-payload, event = mostrar_centro(now.date(), "inicio")
 agenda = get_day_agenda(now.date())
 appointments = [item for item in agenda["appointments"] if item["estado"] == "confirmada"]
-st.subheader("Citas de hoy")
-if appointments:
-    procedures = {int(p["id"]): p["nombre"] for p in agenda["snapshot"].get("procedures", [])}
-    opening = agenda["snapshot"]["parameters"]["apertura"]
-    st.dataframe([
-        {"Cita": item["numero_dia"], "Hora": minute_offset_to_clock(item["s_n"], opening),
-         "Cliente": item["cliente_nombre"], "Tratamiento": procedures.get(item["procedimiento_id"], ""),
-         "Cabina": item["c_n"]}
-        for item in appointments
-    ], hide_index=True, use_container_width=True)
-else:
-    st.info("Aún no hay citas para hoy. Selecciona «Agendar una cita» para preparar la jornada.")
+center, daily = st.columns([2.1, 1], gap="large")
+with center:
+    payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
+with daily:
+    st.subheader("Citas de hoy")
+    if appointments:
+        st.caption(f"{len(appointments)} citas confirmadas")
+        procedures = {int(p["id"]): p["nombre"] for p in agenda["snapshot"].get("procedures", [])}
+        opening = agenda["snapshot"]["parameters"]["apertura"]
+        for item in appointments:
+            clock = minute_offset_to_clock(item["s_n"], opening)
+            st.html(
+                f'<article class="cita-recepcion"><time>{escape(clock)}</time><div>'
+                f'<strong>{escape(item["cliente_nombre"])}</strong>'
+                f'<p>{escape(procedures.get(item["procedimiento_id"], ""))}</p>'
+                f'<small>Cita #{item["numero_dia"]} · Cabina {item["c_n"]}</small></div></article>'
+            )
+    else:
+        st.write("Tu agenda de hoy está libre.")
+        st.caption("Las citas que confirmes para esta fecha aparecerán aquí, en orden de atención.")
 status = get_completion_status()
 missing = len(status["scheduling_missing"]) + sum(len(p["missing"]) for p in status["procedures"])
 if missing:

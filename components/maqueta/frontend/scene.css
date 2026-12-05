@@ -12,7 +12,7 @@ main {
   border: 1px solid #e6dfd3;
   border-radius: 14px;
   overflow: hidden;
-  background: #faf8f4;
+  background: #f5e8df;
 }
 header,
 footer,
@@ -30,11 +30,7 @@ header {
   position: relative;
   z-index: 1;
 }
-small {
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: #755827;
-}
+small { display: none; }
 h2 {
   font-size: 24px;
   font-weight: 400;
@@ -56,7 +52,7 @@ button:focus-visible {
 }
 #stage {
   position: relative;
-  height: clamp(220px, 28vw, 350px);
+  height: clamp(260px, 30vw, 410px);
 }
 #drawing,
 #labels,
@@ -101,7 +97,7 @@ footer {
   padding-block: 8px;
 }
 #play {
-  background: #302617;
+  background: #753e4e;
   color: white;
 }
 #reset {
@@ -131,4 +127,16 @@ main:fullscreen {
 main:fullscreen #stage {
   flex: 1;
   height: auto;
+}
+button, select { min-height: 44px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #753e4e; outline-offset: 2px; }
+@media (max-width: 550px) {
+  header, footer, #controls { padding: 12px; gap: 8px; }
+  header { align-items: flex-start; flex-wrap: wrap; }
+  header > div:last-child { display: flex; gap: 6px; }
+  h2 { font-size: 21px; }
+  #stage { height: 245px; }
+  #controls input { flex-basis: 45%; }
+  footer { flex-wrap: wrap; }
+  #detail { flex-basis: 100%; }
 }

@@ -9,12 +9,12 @@
   font-weight: 100 900;
 }
 :root {
-  --cafe: #203b34;
+  --cafe: #38272e;
   --oro: #c69c52;
-  --oro-profundo: #245c50;
+  --oro-profundo: #753e4e;
   --oro-claro: #e9c87c;
-  --lino: #f3f6f4;
-  --hilo: #d7e1db;
+  --lino: #fcf7f3;
+  --hilo: #e4d6cf;
   --salvia: #5e8c6a;
   --ladrillo: #a8452f;
   --acero: #5b7c8d;
@@ -29,7 +29,7 @@
 .stApp h2,
 .stApp h3,
 .firma {
-  font-family: Nunito, system-ui, sans-serif;
+  font-family: Jost, system-ui, sans-serif;
   font-weight: 650;
   letter-spacing: -0.025em;
 }
@@ -55,7 +55,7 @@
   padding: 2.8rem 3rem 4rem;
 }
 [data-testid="stSidebar"] {
-  background: #e8efea;
+  background: #402b34;
   border-right: 1px solid var(--hilo);
 }
 [data-testid="stForm"] {
@@ -72,23 +72,37 @@
 .stApp h3 { font-size: 1.25rem; }
 .stApp h1, .stApp h2, .stApp h3 { text-wrap: balance; }
 [data-testid="stPageLink"] a { border-radius: 8px; min-height: 44px; transition: background .18s ease; }
-[data-testid="stPageLink"] a:hover { background: #dce7df; }
-[data-testid="stPageLink"] a[aria-current="page"] { background: #ccdfd2; color: #193c36; font-weight: 750; }
+[data-testid="stPageLink"] a:hover { background: #f2e2d8; }
+[data-testid="stPageLink"] a[aria-current="page"] { background: #f2d9ca; color: #542c3a; font-weight: 750; }
 [data-testid="stSidebar"] [data-testid="stPageLink"] p { white-space: normal; overflow: visible; text-overflow: clip; }
-.stMain [data-testid="stPageLink"] a { background: white; border: 1px solid #d0ddd5; padding: 1rem 1.25rem; }
-.stApp input, .stApp textarea { caret-color: #245c50; font-variant-numeric: tabular-nums; }
+.stMain [data-testid="stPageLink"] a { background: white; border: 1px solid #decac0; padding: 1rem 1.25rem; }
+.stApp input, .stApp textarea { caret-color: #753e4e; font-variant-numeric: tabular-nums; }
 [data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { background-color: #fff; border-color: #c8d5cc; border-radius: 8px; }
 .stApp button { min-height: 44px; border-radius: 8px; transition: background .18s ease, transform .18s ease; }
 .stApp button:hover { transform: translateY(-1px); }
 .stApp button:active { transform: translateY(0); }
 .stApp button:disabled { opacity: .55; transform: none; }
 .stApp :is(button,a,input,textarea):focus-visible { outline: 3px solid #aa8242; outline-offset: 3px; }
-[data-testid="stExpander"] { background: #fff; border-color: #d7e1db; border-radius: 10px; }
+[data-testid="stExpander"] { background: #fff; border-color: var(--hilo); border-radius: 10px; }
 [data-testid="stExpander"] summary { min-height: 48px; }
 [data-testid="stAlert"], [data-testid="stDataFrame"] { border-radius: 10px; }
 [data-testid="stMetric"] { padding: 1rem 0; border-bottom: 1px solid #d7e1db; }
-[data-testid="stCaptionContainer"] { color: #52665c; }
-::selection { background: #c6ddce; color: #183b31; }
+[data-testid="stCaptionContainer"] { color: #76616a; }
+::selection { background: #f0cabb; color: #402b34; }
+.firma { color: #fff4ed; font-size: 2rem; font-weight: 500; }
+.firma-punto { color: #edae8c; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color: #d7babf; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] :is(a,p,span) { color: #fff1e8; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover { background: #60424d; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] { color: #402b34; background: #f2d9ca; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] :is(p,span) { color: #402b34; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #d7babf; }
+[data-testid="stSidebar"] [data-testid="stExpander"] { background: #fcf7f3; color: #38272e; }
+.cita-recepcion { display: flex; gap: 1.1rem; padding: 1.2rem 0; border-bottom: 1px solid #e4d6cf; }
+.cita-recepcion time { color: #753e4e; font-size: 1.1rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.cita-recepcion strong { font-weight: 750; }
+.cita-recepcion p { margin: .25rem 0; font-size: .9rem; }
+.cita-recepcion small { color: #76616a; }
 @media (max-width: 768px) {
   .stMainBlockContainer { padding: 2rem 1rem 3rem; }
   .stApp h1 { font-size: 2rem; }
