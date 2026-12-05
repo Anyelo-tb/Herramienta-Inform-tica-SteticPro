@@ -79,32 +79,19 @@ def render_agenda_timeline(
     *,
     requested_day: date,
     agenda: dict[str, Any],
-    opciones=(),
-    revision=None,
-    preview_candidate: Any | None = None,
-    preview_procedure: dict[str, Any] | None = None,
 ) -> None:
     """Dibuja tres calendarios de cabina y el calendario global de láser."""
-    from components.maqueta import mostrar_centro
     from components.agenda.rejilla import render_rejilla
+    from services.escena_service import construir_payload_escena
 
-    propuesta = None
-    if preview_candidate:
-        propuesta = dict(cabina=preview_candidate.cabin_id, inicio=preview_candidate.start_minute,
-                         fin=preview_candidate.end_minute, usa_maquina=bool((preview_procedure or {}).get("requiere_maquina")))
-        propuesta["revision"] = revision
-        propuesta["alternativas"] = [dict(indice=i, cabina=x.cabin_id, inicio=x.start_minute, fin=x.end_minute)
-                                     for i,x in enumerate(opciones) if x != preview_candidate]
-    p, event = mostrar_centro(requested_day, "agenda", agenda=agenda, propuesta=propuesta)
+    p = construir_payload_escena(agenda, modo="agenda")
     render_rejilla(p)
     citas = agenda["appointments"]
-    if event and event.get("evento") == "cabina":
-        citas = [c for c in citas if c["c_n"] == event["cabina_id"]]
     if citas:
         st.subheader("Opciones de las citas")
         for cita in citas:
             numero = int(cita["id"])
             st.html(f'<span id="cita-{numero}"></span>')
-            with st.expander(f"Cita #{numero} · {cita['cliente_nombre']}", expanded=(event or {}).get("cita_id")==numero):
+            with st.expander(f"Cita #{numero} · {cita['cliente_nombre']}"):
                 _render_appointment_card(_appointment_event(cita, _procedure_map(agenda["snapshot"]), p["reloj_apertura"]),
                                          allow_cancel=True, requested_day=requested_day)

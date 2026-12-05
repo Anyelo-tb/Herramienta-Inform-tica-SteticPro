@@ -83,17 +83,14 @@ if day_agenda.get("jornada"):
     }.get(day_agenda["jornada"]["estado"], day_agenda["jornada"]["estado"])
     st.caption(f"Jornada {selected_day.strftime('%d/%m/%Y')} · Estado: {state_label}")
 
-preview_candidate = None
-preview_procedure = None
-
 pending = st.session_state.get("agenda_pending_search")
 if pending and pending.get("day") != selected_day.isoformat():
     st.session_state.pop("agenda_pending_search", None)
     st.session_state.pop("agenda_suggestions", None)
     pending = None
 
-formulario, vista = st.columns([2, 3], gap="large")
-with formulario.expander("Agendar una cita", expanded=True):
+st.subheader("Agendar una cita")
+with st.container():
     if not procedures:
         st.warning("No hay procedimientos activos en la configuración de esta jornada.")
         st.page_link("pages/01_Configuracion.py", label="Ir a Configuración", icon=":material/tune:")
@@ -248,13 +245,6 @@ if pending and pending.get("day") == selected_day.isoformat():
                         f"{_format_candidate(alternative, opening)}"
                     )
 
-        revision = pending.get("revision", 0)
-        event = st.session_state.get(f"agenda-{selected_day}") or {}
-        if (event.get("evento") == "alternativa" and event.get("revision") == revision
-                and 0 <= event["indice"] < len(shown_options)
-                and event != st.session_state.get("ultima_alternativa")):
-            st.session_state[f"agenda_selected_candidate_index_{revision}"] = event["indice"]
-            st.session_state["ultima_alternativa"] = event
         selected_index = st.selectbox(
             "Bloque que deseas confirmar",
             options=list(range(len(shown_options))),
@@ -265,8 +255,6 @@ if pending and pending.get("day") == selected_day.isoformat():
             key=f"agenda_selected_candidate_index_{pending.get('revision', 0)}",
         )
         chosen = shown_options[selected_index]
-        preview_candidate = chosen
-        preview_procedure = procedure_by_id.get(int(pending["procedure_id"]))
         st.info(
             f"Vista previa: **{_clock_range(chosen, opening)}**. "
             "La confirmación volverá a validar que el bloque siga disponible."
@@ -312,12 +300,7 @@ else:
     metrics = st.columns(2)
     metrics[0].metric("Citas confirmadas", confirmed_count)
     metrics[1].metric("Citas canceladas", cancelled_count)
-with vista:
-    render_agenda_timeline(
-        requested_day=selected_day,
-        agenda=day_agenda,
-        opciones=shown_options if preview_candidate else (),
-        revision=revision if preview_candidate else None,
-        preview_candidate=preview_candidate,
-        preview_procedure=preview_procedure,
-    )
+render_agenda_timeline(
+    requested_day=selected_day,
+    agenda=day_agenda,
+)
