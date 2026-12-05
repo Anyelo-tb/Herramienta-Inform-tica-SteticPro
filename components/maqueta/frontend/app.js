@@ -1,4 +1,3 @@
-import { crear } from "./escena.js";
 import { estados } from "./estados.js";
 const el = (id) => document.getElementById(id),
   send = (type, fields = {}) =>
@@ -9,7 +8,9 @@ const el = (id) => document.getElementById(id),
 let p,
   t = 0,
   scene,
-  simple = false,
+  simple = matchMedia("(max-width: 550px), (prefers-reduced-motion: reduce)").matches,
+  sceneLoading,
+  sceneFailed = false,
   timer,
   live = false,
   nonce = 0,
@@ -29,18 +30,24 @@ function stop() {
   timer = null;
   live = false;
   el("play").textContent = "▶";
+  el("play").setAttribute("aria-label", "Reproducir recorrido");
+  el("play").setAttribute("aria-pressed", "false");
   el("live").textContent = "Ahora";
 }
 function draw() {
   const s = estados(p, t);
   range.value = t;
   el("clock").textContent = clock(t);
-  if (!simple && !scene) {
-    try {
-      scene = crear(host, () => { simple=true;scene?.dispose();scene=null;draw(); });
-    } catch {
+  if (!simple && !scene && !sceneLoading && !sceneFailed) {
+    sceneLoading = import("./escena.js").then(({ crear }) => {
+      if (!simple) scene = crear(host, () => { simple=true;scene?.dispose();scene=null;draw(); });
+    }).catch(() => {
+      sceneFailed = true;
       simple = true;
-    }
+    }).finally(() => {
+      sceneLoading = null;
+      draw();
+    });
   }
   const options = el("alternatives");
   options.replaceChildren();
@@ -60,17 +67,25 @@ function draw() {
     options.append(btn);
   }
   const labels = el("labels");
-  labels.replaceChildren();
+  const cabinIds = new Set(s.rooms.map(r => String(r.cabina.id)));
+  for (const node of labels.children) {
+    if (!cabinIds.has(node.dataset.cabin)) node.remove();
+  }
   const nodes = s.rooms.map((r) => {
-    const b = document.createElement("button");
-    b.className = "room";
-    b.textContent = r.cabina.nombre;
-    const sub = document.createElement("span");
+    let b = [...labels.children].find(node => node.dataset.cabin === String(r.cabina.id));
+    if (!b) {
+      b = document.createElement("button");
+      b.className = "room";
+      b.dataset.cabin = r.cabina.id;
+      b.append(document.createElement("strong"), document.createElement("span"));
+      labels.append(b);
+    }
+    b.firstChild.textContent = r.cabina.nombre;
+    const sub = b.lastChild;
     sub.textContent =
       r.estado === "Libre" && r.siguiente
         ? "Libre hasta " + clock(r.siguiente.inicio)
         : r.estado;
-    b.append(sub);
     b.title = [
       r.cabina.colaboradora,
       r.cita?.cliente,
@@ -86,7 +101,6 @@ function draw() {
           ? { evento: "cita", cita_id: r.cita.id, nonce: ++nonce }
           : { evento: "cabina", cabina_id: r.cabina.id, nonce: ++nonce },
       });
-    labels.append(b);
     return b;
   });
   function position(points) {
@@ -117,7 +131,9 @@ function draw() {
       '" y="129" rx="3" width="15" height="15" fill="#5b7c8d"/></svg>';
     position(nodes.map((_, i) => [32 + i * 24, 74]));
   }
-  el("simple").textContent = simple ? "Vista 3D" : "Vista simple";
+  el("simple").textContent = sceneLoading ? "Cargando 3D…" : simple ? "Vista 3D" : "Vista simple";
+  el("simple").disabled = !!sceneLoading || sceneFailed;
+  el("simple").title = sceneFailed ? "No se pudo cargar 3D. El plano simple sigue disponible." : "";
   el("detail").textContent = p.reloj_apertura
     ? s.maquina
       ? "Máquina láser · Cabina " + s.maquina
@@ -164,6 +180,8 @@ el("play").onclick = () => {
   }
   if (t >= +range.max) t = 0;
   el("play").textContent = "Ⅱ";
+  el("play").setAttribute("aria-label", "Pausar recorrido");
+  el("play").setAttribute("aria-pressed", "true");
   timer = setInterval(() => {
     if (document.hidden) return;
     t = Math.min(+range.max, t + Number(el("speed").value));

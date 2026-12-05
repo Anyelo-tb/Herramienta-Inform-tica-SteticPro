@@ -1,0 +1,19 @@
+:root {
+  --ink: #38272e;
+  --muted: #76616a;
+  --primary: #753e4e;
+  --primary-hover: #5c2e3b;
+  --page: #fcf7f3;
+  --surface: #ffffff;
+  --surface-warm: #f5e8df;
+  --border: #e4d6cf;
+  --nav: #402b34;
+  --nav-text: #fff1e8;
+  --nav-muted: #d7babf;
+  --nav-hover: #60424d;
+  --selected: #f2d9ca;
+  --focus: #aa8242;
+  --appointment: #f2d9ca;
+  --pause: #e9e1db;
+  --machine: #dce9ee;
+}

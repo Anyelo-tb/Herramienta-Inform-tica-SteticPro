@@ -1,4 +1,5 @@
 from html import escape
+from pathlib import Path
 import streamlit as st
 from services.agenda_service import minute_offset_to_clock
 
@@ -18,9 +19,9 @@ def render_rejilla(p):
     def bloque(c, texto, estilo):
         top, height = posicion(c["inicio"], c["fin"], total)
         label = escape(f"{hora(c['inicio'])}–{hora(c['fin'])} · {texto}")
-        if "id" in c:
+        if "id" in c and (c["fin"] - c["inicio"]) * alto / total >= 44:
             return f'<a href="#cita-{int(c["id"])}" title="{label}" aria-label="{label}" class="bloque {estilo}" style="top:{top}%;height:{height}%">{label}</a>'
-        return f'<div tabindex="0" title="{label}" class="bloque {estilo}" style="top:{top}%;height:{height}%">{label}</div>'
+        return f'<div title="{label}" class="bloque {estilo}" style="top:{top}%;height:{height}%">{label}</div>'
     for i, nombre in enumerate(["Hora", *(c["nombre"] for c in p["cabinas"]), "Máquina láser"]):
         blocks = []
         if i == 0:
@@ -39,4 +40,21 @@ def render_rejilla(p):
             if c and (c["cabina"]==i or i==4 and c["usa_maquina"]):
                 blocks.append(bloque(c,"Propuesta","propuesta"))
         cols.append(f'<div><strong>{escape(nombre)}</strong><div class="pista" style="height:{alto}px">{"".join(blocks)}</div></div>')
-    st.html('<style>.rejilla{display:grid;grid-template-columns:4em repeat(4,minmax(0,1fr));gap:3px;font-size:.78rem}.pista{position:relative;background:#faf8f4;border-top:1px solid #d7c8af}.bloque{position:absolute;background:#dce8de;width:100%;padding-inline:4px;overflow:hidden;border-left:2px solid #5e8c6a}.pausa{background:#e6dfd3}.laser{background:#dfebf1}.propuesta{background:#f7e6be;border:1px dashed #8f6a2a}.bloque{color:#302617!important;text-decoration:none!important}.bloque:focus{height:auto!important;z-index:2}</style><div class="rejilla">'+''.join(cols)+'</div>')
+    resources = []
+    for cabin in p["cabinas"]:
+        events = [(c, c["procedimiento"]) for c in p["citas"]
+                  if c["estado"] != "cancelada" and c["cabina"] == cabin["id"]]
+        events.extend((b, b["etiqueta"]) for b in p["pausas"])
+        rows = []
+        for event, label in sorted(events, key=lambda pair: pair[0]["inicio"]):
+            text = escape(f'{hora(event["inicio"])}–{hora(event["fin"])} · {label}')
+            content = f'<a href="#cita-{int(event["id"])}">{text}</a>' if "id" in event else f'<p>{text}</p>'
+            rows.append(f'<li>{content}</li>')
+        resources.append(f'<section><h4>{escape(cabin["nombre"])}</h4><ul>{"".join(rows) or "<li>Sin bloques programados</li>"}</ul></section>')
+    machine_rows = [f'<li>{escape(hora(c["inicio"]))}–{escape(hora(c["fin"]))} · {escape(c["procedimiento"])}</li>'
+                    for c in sorted(p["citas"], key=lambda c: c["inicio"])
+                    if c["estado"] != "cancelada" and c["usa_maquina"]]
+    resources.append('<section><h4>Máquina láser</h4><ul>' + (''.join(machine_rows) or '<li>Sin bloques programados</li>') + '</ul></section>')
+    css = (Path(__file__).resolve().parents[2] / "static/agenda.css").read_text()
+    st.html('<style>' + css + '</style><div class="rejilla">' + ''.join(cols) + '</div>'
+            '<details class="agenda-lista" open><summary>Horarios por recurso</summary>' + ''.join(resources) + '</details>')

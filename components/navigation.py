@@ -1,4 +1,5 @@
 from pathlib import Path
+from html import escape
 
 import streamlit as st
 
@@ -18,14 +19,21 @@ NAV = [
 
 def configure_page(title):
     st.set_page_config(page_title=f"{title} · Punto Láser", page_icon=str(Path(__file__).resolve().parents[1] / "static/icono.png"), layout="wide")
-    css = (Path(__file__).resolve().parents[1] / "static/tema.css").read_text()
+    static = Path(__file__).resolve().parents[1] / "static"
+    css = (static / "tokens.css").read_text() + (static / "tema.css").read_text()
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
     with st.sidebar:
         st.html('<div class="firma">Punto Láser<span class="firma-punto">.</span><small>SteticPro · Gestión del centro</small></div>')
         for heading, entries in [("Atención diaria", NAV[:3]), ("Resultados", NAV[3:6]), ("Administración", NAV[6:])]:
             st.caption(heading)
             for path, label, icon in entries:
-                st.page_link(path, label=label, icon=f":material/{icon}:")
+                route = "/" if path == "app.py" else "/" + Path(path).stem.split("_", 1)[1]
+                current = ' aria-current="page"' if title == label else ""
+                st.html(
+                    f'<a class="nav-link" href="{route}"{current}>'
+                    f'<span class="nav-icon" aria-hidden="true">{icon}</span>'
+                    f'<span>{escape(label)}</span></a>'
+                )
         st.divider()
         with st.expander("Preferencias de visualización"):
             for key, label in [("tecnica", "Notación técnica"), ("anonimo", "Ocultar nombres en la maqueta")]:

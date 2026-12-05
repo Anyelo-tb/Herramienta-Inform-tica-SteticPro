@@ -1,18 +1,19 @@
+@import url("/app/static/tokens.css");
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  color: #302617;
+  color: var(--ink);
   font:
     14px system-ui,
     sans-serif;
 }
 main {
-  border: 1px solid #e6dfd3;
+  border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
-  background: #f5e8df;
+  background: var(--surface-warm);
 }
 header,
 footer,
@@ -97,7 +98,7 @@ footer {
   padding-block: 8px;
 }
 #play {
-  background: #753e4e;
+  background: var(--primary);
   color: white;
 }
 #reset {
@@ -129,6 +130,7 @@ main:fullscreen #stage {
   height: auto;
 }
 button, select { min-height: 44px; }
+#drawing { touch-action: pan-y; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #753e4e; outline-offset: 2px; }
 @media (max-width: 550px) {
   header, footer, #controls { padding: 12px; gap: 8px; }

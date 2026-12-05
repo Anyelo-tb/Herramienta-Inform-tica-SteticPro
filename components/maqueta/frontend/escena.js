@@ -145,11 +145,12 @@ export function crear(host, simplify) {
     );
   }
   host.onpointerdown = (e) => {
-    drag = [e.clientX, yaw];
+    if (drag || !e.isPrimary || e.button !== 0) return;
+    drag = [e.clientX, yaw, e.pointerId];
     host.setPointerCapture(e.pointerId);
   };
   host.onpointermove = (e) => {
-    if (drag) {
+    if (drag && e.pointerId === drag[2]) {
       yaw = Math.max(
         -0.12,
         Math.min(0.74, drag[1] + (e.clientX - drag[0]) * 0.003),
@@ -157,7 +158,15 @@ export function crear(host, simplify) {
       paint();
     }
   };
-  host.onpointerup = host.onpointercancel = () => (drag = null);
+  const endDrag = (e) => {
+    if (!drag || e && e.pointerId !== drag[2]) return;
+    const pointerId = drag[2];
+    drag = null;
+    if (host.hasPointerCapture(pointerId)) host.releasePointerCapture(pointerId);
+  };
+  host.onpointerup = host.onpointercancel = host.onlostpointercapture = endDrag;
+  const blur = () => endDrag();
+  window.addEventListener("blur", blur);
   host.onwheel = (e) => {
     if (e.ctrlKey) {
       e.preventDefault();
@@ -241,6 +250,8 @@ export function crear(host, simplify) {
       paint();
     },
     dispose() {
+      endDrag();
+      window.removeEventListener("blur", blur);
       observer.disconnect();
       cancelAnimationFrame(frame);
       renderer.dispose();
@@ -250,6 +261,7 @@ export function crear(host, simplify) {
         o.material?.dispose();
       });
       host.onpointermove = host.onpointerdown = host.onwheel = null;
+      host.onpointerup = host.onpointercancel = host.onlostpointercapture = null;
     },
   };
 }

@@ -1,9 +1,11 @@
 from datetime import date
+import pytest
 
 from components.agenda.linea_tiempo import render_agenda_timeline
 
 
-def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch):
+@pytest.mark.parametrize("duration,end,links", [(45, "09:45", 3), (5, "09:05", 1)])
+def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch, duration, end, links):
     from components.agenda import linea_tiempo, rejilla
 
     html = []
@@ -18,7 +20,7 @@ def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch):
         },
         "appointments": [
             {"id": 1, "numero_dia": 1, "procedimiento_id": 1, "c_n": 2, "s_n": 60,
-             "delta_reservado": 45, "cliente_nombre": "Cliente",
+             "delta_reservado": duration, "cliente_nombre": "Cliente",
              "estado": "confirmada"},
             {"id": 2, "numero_dia": 2, "procedimiento_id": 1, "c_n": 1, "s_n": 120,
              "delta_reservado": 30, "cliente_nombre": "Cancelada",
@@ -27,8 +29,8 @@ def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch):
     }
     render_agenda_timeline(requested_day=date(2026, 12, 5), agenda=agenda)
     grid = html[0]
-    assert grid.count('href="#cita-1"') == 2
+    assert grid.count('href="#cita-1"') == links
     assert 'href="#cita-2"' not in grid
-    assert "09:00–09:45 · Tratamiento láser" in grid
+    assert f"09:00–{end} · Tratamiento láser" in grid
     assert grid.count('class="bloque pausa"') == 3
     assert "12:00–13:00 · Almuerzo" in grid

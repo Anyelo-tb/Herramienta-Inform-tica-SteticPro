@@ -2,19 +2,21 @@
   font-family: Jost;
   src: url("/app/static/fonts/jost-latin-wght-normal.woff2");
   font-weight: 100 900;
+  font-display: swap;
 }
 @font-face {
   font-family: Nunito;
   src: url("/app/static/fonts/nunito-sans-latin-wght-normal.woff2");
   font-weight: 100 900;
+  font-display: swap;
 }
 :root {
-  --cafe: #38272e;
+  --cafe: var(--ink);
   --oro: #c69c52;
-  --oro-profundo: #753e4e;
+  --oro-profundo: var(--primary);
   --oro-claro: #e9c87c;
-  --lino: #fcf7f3;
-  --hilo: #e4d6cf;
+  --lino: var(--page);
+  --hilo: var(--border);
   --salvia: #5e8c6a;
   --ladrillo: #a8452f;
   --acero: #5b7c8d;
@@ -55,7 +57,7 @@
   padding: 2.8rem 3rem 4rem;
 }
 [data-testid="stSidebar"] {
-  background: #402b34;
+  background: var(--nav);
   border-right: 1px solid var(--hilo);
 }
 [data-testid="stForm"] {
@@ -67,6 +69,7 @@
   margin-bottom: 0.2rem;
 }
 .stApp button[kind="primary"],.stApp button[kind="primaryFormSubmit"]{background:var(--oro-profundo);border-color:var(--oro-profundo);color:white;border-radius:8px}
+.stApp button[kind="primary"]:hover,.stApp button[kind="primaryFormSubmit"]:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .stApp { background: var(--lino); color: var(--cafe); }
 .stApp h2 { font-size: 1.65rem; margin-top: 1.5rem; }
 .stApp h3 { font-size: 1.25rem; }
@@ -77,7 +80,7 @@
 [data-testid="stSidebar"] [data-testid="stPageLink"] p { white-space: normal; overflow: visible; text-overflow: clip; }
 .stMain [data-testid="stPageLink"] a { background: white; border: 1px solid #decac0; padding: 1rem 1.25rem; }
 .stApp input, .stApp textarea { caret-color: #753e4e; font-variant-numeric: tabular-nums; }
-[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { background-color: #fff; border-color: #c8d5cc; border-radius: 8px; }
+[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { background-color: var(--surface); border-color: var(--border); border-radius: 8px; }
 .stApp button { min-height: 44px; border-radius: 8px; transition: background .18s ease, transform .18s ease; }
 .stApp button:hover { transform: translateY(-1px); }
 .stApp button:active { transform: translateY(0); }
@@ -86,7 +89,7 @@
 [data-testid="stExpander"] { background: #fff; border-color: var(--hilo); border-radius: 10px; }
 [data-testid="stExpander"] summary { min-height: 48px; }
 [data-testid="stAlert"], [data-testid="stDataFrame"] { border-radius: 10px; }
-[data-testid="stMetric"] { padding: 1rem 0; border-bottom: 1px solid #d7e1db; }
+[data-testid="stMetric"] { padding: 1rem 0; border-bottom: 1px solid var(--border); }
 [data-testid="stCaptionContainer"] { color: #76616a; }
 ::selection { background: #f0cabb; color: #402b34; }
 .firma { color: #fff4ed; font-size: 2rem; font-weight: 500; }
@@ -98,6 +101,11 @@
 [data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] :is(p,span) { color: #402b34; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #d7babf; }
 [data-testid="stSidebar"] [data-testid="stExpander"] { background: #fcf7f3; color: #38272e; }
+[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stCaptionContainer"] p { color: var(--muted); }
+.nav-link { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .65rem .75rem; border-radius: 8px; text-decoration: none; color: var(--nav-text) !important; overflow-wrap: anywhere; }
+.nav-link:hover { background: var(--nav-hover); }
+.nav-link[aria-current="page"] { background: var(--selected); color: var(--nav) !important; font-weight: 750; }
+.nav-icon { font-family: "Material Symbols Rounded"; font-size: 20px; flex-shrink: 0; }
 .cita-recepcion { display: flex; gap: 1.1rem; padding: 1.2rem 0; border-bottom: 1px solid #e4d6cf; }
 .cita-recepcion time { color: #753e4e; font-size: 1.1rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .cita-recepcion strong { font-weight: 750; }

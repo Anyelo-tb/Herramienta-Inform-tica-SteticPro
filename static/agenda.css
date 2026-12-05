@@ -1,0 +1,17 @@
+.rejilla { display: grid; grid-template-columns: 4em repeat(4,minmax(0,1fr)); gap: 3px; font-size: .85rem; }
+.pista { position: relative; background: var(--page); border-top: 1px solid var(--border); }
+.bloque { box-sizing: border-box; position: absolute; background: var(--appointment); width: 100%; padding-inline: 4px; overflow: hidden; border: 1px solid var(--border); color: var(--ink) !important; text-decoration: none !important; }
+.pausa { background: var(--pause); }
+.laser { background: var(--machine); }
+.propuesta { background: var(--selected); border: 1px dashed var(--primary); }
+.bloque:focus-visible { height: auto !important; min-height: 44px; z-index: 2; outline: 3px solid var(--focus); }
+.agenda-lista { margin-top: 1rem; color: var(--ink); }
+.agenda-lista summary { min-height: 44px; cursor: pointer; padding: .75rem; }
+.agenda-lista section { margin-block: 1rem; }
+.agenda-lista ul { list-style: none; padding: 0; }
+.agenda-lista li { border-bottom: 1px solid var(--border); padding-block: .4rem; overflow-wrap: anywhere; }
+.agenda-lista a { display: flex; align-items: center; min-height: 44px; padding: .5rem; color: var(--primary); }
+@media (max-width: 600px) {
+  .rejilla { display: none; }
+  .agenda-lista summary { font-weight: 700; }
+}
