@@ -154,7 +154,7 @@ with st.container(border=True, key="section_evaluation_summary"):
         f"Canceladas previamente: {result['prior_cancelled_count']}"
     )
 
-    with st.expander("Detalle técnico"):
+    with st.expander("Pesos de la evaluación"):
         st.subheader("Pesos y contribuciones ponderadas")
         contribution_rows = [
             {"Componente": "Z1 · Espera", "Peso": weights["w1"], "Valor": result["z1_waiting_minutes"], "Contribución": result["weighted_z1"]},
@@ -226,13 +226,6 @@ with st.container(border=True, key="section_appointment_results"):
             }
         )
     st.dataframe(appointment_rows, use_container_width=True, hide_index=True)
-
-with st.expander("Insumos guardados para reproducibilidad"):
-    st.json(inputs)
-    st.caption(
-        "El resultado se calcula con estos insumos y los ajustes de la jornada. "
-        "Si se reabre la jornada, la evaluación vigente se elimina y se recalcula al cerrarla nuevamente."
-    )
 
 with st.container(border=True, key="section_planned_actual"):
     st.subheader("Planeado vs. real")

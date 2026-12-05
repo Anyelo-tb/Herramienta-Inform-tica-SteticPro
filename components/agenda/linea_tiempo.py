@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from datetime import date
 from typing import Any
 
@@ -67,12 +66,6 @@ def _render_appointment_card(
                         st.rerun()
                     except ValueError as exc:
                         st.error(str(exc))
-                try:
-                    decision = json.loads(appointment["registro_decision"])
-                    st.markdown("**Detalle técnico**")
-                    st.json(decision, expanded=False)
-                except (TypeError, json.JSONDecodeError):
-                    st.caption("No hay un registro de decisión legible.")
 
 
 def render_agenda_timeline(
