@@ -127,16 +127,6 @@ close_warnings_flash = st.session_state.pop("execution_close_warnings", [])
 for flash_warning in close_warnings_flash:
     st.warning(flash_warning)
 
-st.divider()
-st.subheader("Línea de tiempo de la jornada")
-from components.maqueta import mostrar_centro
-from components.agenda.rejilla import render_rejilla
-payload, scene_event = mostrar_centro(selected_day, "ejecucion", ejecuciones=appointments)
-render_rejilla(payload)
-with st.expander("Horas registradas"):
-    render_execution_timeline(execution)
-
-st.divider()
 st.subheader("Registro por cita")
 if not appointments:
     st.info("No hay citas registradas en esta jornada.")
@@ -159,7 +149,7 @@ else:
         with st.expander(
             f"Cita #{appointment_id} · {item['cliente_nombre']} · "
             f"{procedure.get('nombre', 'Procedimiento')} · {_status_label(item.get('estado_final'), visual_status)}",
-            expanded=(scene_event or {}).get("cita_id")==appointment_id or visual_status in {"pendiente", "registro_parcial"},
+            expanded=visual_status in {"pendiente", "registro_parcial"},
         ):
             scheduled_clock = "—"
             if opening is not None:
@@ -303,6 +293,10 @@ else:
                     st.rerun()
                 except ExecutionValidationError as exc:
                     st.error(str(exc))
+
+    st.divider()
+    st.subheader("Cronograma de la jornada")
+    render_execution_timeline(execution)
 
     st.divider()
     st.subheader("Validación de la jornada")
