@@ -88,7 +88,7 @@ def book_appointment(
     appointment_id = confirm_appointment(
         DAY,
         customer_name=name,
-        customer_phone=None,
+        customer_phone="3001234567",
         procedure_id=selected_procedure,
         selected_start_minute=selected.start_minute,
         selected_cabin_id=selected.cabin_id,

@@ -26,6 +26,22 @@ from services.configuracion_service import (
 REQUESTED_DAY = date(2026, 12, 10)
 
 
+@pytest.mark.parametrize("phone", [None, "", "   "])
+def test_new_appointment_requires_phone(database_path, phone):
+    prepare_ready_configuration(database_path)
+    with pytest.raises(AgendaValidationError, match="teléfono.*obligatorio"):
+        confirm_appointment(
+            REQUESTED_DAY,
+            customer_name="Cliente prueba",
+            customer_phone=phone,
+            procedure_id=machine_procedure_id(database_path),
+            selected_start_minute=0,
+            selected_cabin_id=1,
+            database_path=database_path,
+        )
+    assert not get_day_agenda(REQUESTED_DAY, database_path)["appointments"]
+
+
 def prepare_ready_configuration(database_path):
     save_parameters(
         {
@@ -305,7 +321,7 @@ def test_customer_name_is_required_before_confirmation(database_path):
         confirm_appointment(
             REQUESTED_DAY,
             customer_name="  ",
-            customer_phone=None,
+            customer_phone="3001234567",
             procedure_id=procedure_id,
             selected_start_minute=chosen.start_minute,
             selected_cabin_id=chosen.cabin_id,

@@ -5,6 +5,7 @@
 .stApp, .stApp p, .stApp label, .stApp input, .stApp button { font-family: Nunito, system-ui, sans-serif; }
 .stApp h1, .stApp h2, .stApp h3, .firma { font-family: Urbanist, system-ui, sans-serif; font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
 .stApp h1 { font-size: 3.4rem; line-height: 1.08; }
+.stApp h1, .stApp h2, .stApp h3 { text-transform: uppercase; }
 .stApp h2 { font-size: 1.9rem; margin-top: 1.25rem; }
 .stApp h3 { font-size: 1.4rem; }
 .stMainBlockContainer { max-width: 1560px; padding: 2.5rem 2.5rem 4rem; }

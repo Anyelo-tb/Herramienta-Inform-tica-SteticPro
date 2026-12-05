@@ -14,6 +14,8 @@ En Inicio, **Próxima cita** presenta la primera cita por horario que aún requi
 
 ## Acciones directas
 
+Para agendar una cita, completa el nombre y el teléfono del cliente. Ambos campos son obligatorios.
+
 Pulsa el botón de la acción para cancelar por tolerancia, registrar una inasistencia, cerrar o reabrir una jornada, y calcular con los pesos vigentes. Los botones se habilitan cuando los datos permiten realizar la acción.
 
 En Historial, selecciona el archivo y pulsa **Restaurar y reemplazar base de datos**. La restauración conserva una copia automática de la base anterior. Las opciones **Activo** y **Requiere máquina láser** se editan mediante interruptores en Ajustes del centro.

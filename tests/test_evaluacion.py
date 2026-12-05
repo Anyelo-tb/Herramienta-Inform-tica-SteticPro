@@ -69,7 +69,7 @@ def book_one(database_path, *, name="Cliente de evaluación"):
     appointment_id = confirm_appointment(
         DAY,
         customer_name=name,
-        customer_phone=None,
+        customer_phone="3001234567",
         procedure_id=int(procedure["id"]),
         selected_start_minute=candidate.start_minute,
         selected_cabin_id=candidate.cabin_id,

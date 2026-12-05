@@ -287,6 +287,8 @@ def confirm_appointment(
     clean_phone = str(customer_phone or "").strip() or None
     if not clean_name:
         raise AgendaValidationError("El nombre del cliente es obligatorio.")
+    if not clean_phone:
+        raise AgendaValidationError("El teléfono del cliente es obligatorio.")
 
     try:
         with database_connection(database_path) as connection:

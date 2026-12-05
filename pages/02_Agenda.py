@@ -120,7 +120,7 @@ with booking_tab:
                 )
             with second:
                 customer_phone = st.text_input(
-                    "Teléfono (opcional)", key="agenda_customer_phone"
+                    "Teléfono *", key="agenda_customer_phone"
                 )
                 preferred_end = st.text_input(
                     "Hasta (opcional, HH:mm)", placeholder="Ej. 12:00", key="agenda_preferred_end"
@@ -143,6 +143,8 @@ with booking_tab:
             if search_clicked:
                 if not customer_name.strip():
                     st.error("Escribe el nombre del cliente antes de buscar horarios.")
+                elif not customer_phone.strip():
+                    st.error("Escribe el teléfono del cliente antes de buscar horarios.")
                 else:
                     try:
                         plan = plan_appointment(

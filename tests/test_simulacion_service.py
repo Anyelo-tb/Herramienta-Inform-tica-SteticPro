@@ -62,7 +62,7 @@ def book_one(database_path):
     appointment_id = confirm_appointment(
         DAY,
         customer_name="Cliente simulado",
-        customer_phone=None,
+        customer_phone="3001234567",
         procedure_id=int(procedure["id"]),
         selected_start_minute=chosen.start_minute,
         selected_cabin_id=chosen.cabin_id,
@@ -192,7 +192,7 @@ def test_machine_laser_simulation_replays_observed_duration_and_delta(database_p
         appointment_id = confirm_appointment(
             DAY,
             customer_name=f"Cliente láser {index + 1}",
-            customer_phone=None,
+            customer_phone="3001234567",
             procedure_id=int(laser["id"]),
             selected_start_minute=chosen.start_minute,
             selected_cabin_id=chosen.cabin_id,
