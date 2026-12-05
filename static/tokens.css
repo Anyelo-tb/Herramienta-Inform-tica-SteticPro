@@ -3,7 +3,7 @@
   --muted: #555b66;
   --primary: #1a4be0;
   --primary-hover: #153bb3;
-  --page: #ffffff;
+  --page: #f6f8fc;
   --surface: #ffffff;
   --surface-warm: #edf2ff;
   --border: #d7dce5;
@@ -16,4 +16,6 @@
   --appointment: #dfe8ff;
   --pause: #e9e9e9;
   --machine: #ffe3c9;
+  --button-secondary: #33496b;
+  --button-secondary-hover: #243752;
 }

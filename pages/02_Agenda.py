@@ -88,8 +88,8 @@ if pending and pending.get("day") != selected_day.isoformat():
     st.session_state.pop("agenda_suggestions", None)
     pending = None
 
-st.subheader("Agendar una cita")
 with st.container(border=True, key="agenda_booking"):
+    st.subheader("Agendar una cita")
     if not procedures:
         st.warning("No hay procedimientos activos en la configuración de esta jornada.")
         st.page_link("pages/01_Configuracion.py", label="Ir a Configuración", icon=":material/tune:")
@@ -287,17 +287,17 @@ if flash_message:
     st.success(flash_message)
 
 st.divider()
-st.subheader(f"Agenda del día · {selected_day.strftime('%d/%m/%Y')}")
-st.subheader("Cronograma de la jornada")
-if not day_agenda.get("appointments"):
-    st.info("Todavía no hay citas registradas para esta fecha.")
-else:
-    confirmed_count = sum(item["estado"] == "confirmada" for item in day_agenda["appointments"])
-    cancelled_count = sum(item["estado"] == "cancelada" for item in day_agenda["appointments"])
-    metrics = st.columns(2)
-    metrics[0].metric("Citas confirmadas", confirmed_count)
-    metrics[1].metric("Citas canceladas", cancelled_count)
-render_agenda_timeline(
-    requested_day=selected_day,
-    agenda=day_agenda,
-)
+with st.container(border=True, key="section_agenda_schedule"):
+    st.subheader(f"Agenda del día · {selected_day.strftime('%d/%m/%Y')}")
+    if not day_agenda.get("appointments"):
+        st.info("Todavía no hay citas registradas para esta fecha.")
+    else:
+        confirmed_count = sum(item["estado"] == "confirmada" for item in day_agenda["appointments"])
+        cancelled_count = sum(item["estado"] == "cancelada" for item in day_agenda["appointments"])
+        metrics = st.columns(2)
+        metrics[0].metric("Citas confirmadas", confirmed_count)
+        metrics[1].metric("Citas canceladas", cancelled_count)
+    render_agenda_timeline(
+        requested_day=selected_day,
+        agenda=day_agenda,
+    )

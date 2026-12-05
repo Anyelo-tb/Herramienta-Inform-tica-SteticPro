@@ -47,7 +47,7 @@ if cabin_links:
 center, daily = st.columns([2.1, 1], gap="large")
 with center:
     payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
-with daily:
+with daily, st.container(border=True, key="section_today"):
     st.subheader("Citas de hoy")
     if appointments:
         st.caption(f"{len(appointments)} citas confirmadas")

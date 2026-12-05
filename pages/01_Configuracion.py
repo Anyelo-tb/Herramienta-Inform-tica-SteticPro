@@ -39,20 +39,20 @@ if jornadas_con_citas:
         "a jornadas nuevas."
     )
 
-render_completion_panel()
-st.divider()
+with st.container(border=True, key="section_completion"):
+    render_completion_panel()
 
-render_global_parameters()
-st.divider()
+with st.container(border=True, key="section_parameters"):
+    render_global_parameters()
 
-render_buffers()
-st.divider()
+with st.container(border=True, key="section_buffers"):
+    render_buffers()
 
-render_procedures()
-st.divider()
+with st.container(border=True, key="section_procedures"):
+    render_procedures()
 
-render_cabins()
+with st.container(border=True, key="section_cabins"):
+    render_cabins()
 
-st.divider()
-
-render_duration_suggestions()
+with st.container(border=True, key="section_duration_suggestions"):
+    render_duration_suggestions()

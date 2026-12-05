@@ -235,21 +235,22 @@ else:
 
             st.markdown("**Registrar o corregir horas manualmente**")
             with st.form(key=f"execution_edit_form_{appointment_id}"):
-                arrival_value = st.text_input(
+                time_columns = st.columns(3)
+                arrival_value = time_columns[0].text_input(
                     "Llegada real (HH:mm)",
                     value=item.get("llegada_real") or "",
                     placeholder="HH:mm",
                     key=f"execution_arrival_{appointment_id}",
                     disabled=execution["tau_missing"],
                 )
-                start_value = st.text_input(
+                start_value = time_columns[1].text_input(
                     "Inicio real (HH:mm)",
                     value=item.get("inicio_real") or "",
                     placeholder="HH:mm",
                     key=f"execution_start_{appointment_id}",
                     disabled=execution["tau_missing"],
                 )
-                finish_value = st.text_input(
+                finish_value = time_columns[2].text_input(
                     "Fin real (HH:mm)",
                     value=item.get("fin_real") or "",
                     placeholder="HH:mm",
@@ -281,41 +282,42 @@ else:
                     st.error(str(exc))
 
     st.divider()
-    st.subheader("Validación de la jornada")
-    warnings = execution.get("warnings", [])
-    if warnings:
-        for warning in warnings:
-            st.warning(warning)
-        st.caption("Los solapamientos describen lo ocurrido: se registran como advertencias y no impiden el cierre.")
-    else:
-        st.success("No se detectan solapamientos en los servicios reales registrados.")
+    with st.container(border=True, key="section_day_validation"):
+        st.subheader("Validación de la jornada")
+        warnings = execution.get("warnings", [])
+        if warnings:
+            for warning in warnings:
+                st.warning(warning)
+            st.caption("Los solapamientos describen lo ocurrido: se registran como advertencias y no impiden el cierre.")
+        else:
+            st.success("No se detectan solapamientos en los servicios reales registrados.")
 
-    if jornada["estado"] != "cerrada":
-        unfinished = [
-            item for item in appointments
-            if item["cita_estado"] == "confirmada"
-            and item.get("estado_final") not in {
-                "atendida", "no_asistio", "cancelada_tolerancia", "cancelada_previa"
-            }
-        ]
-        if unfinished:
-            st.info(
-                f"Quedan {len(unfinished)} cita(s) sin estado final. Todas deben resolverse "
-                "antes de cerrar la jornada."
-            )
-        if st.button(
-            "Cerrar jornada",
-            type="primary",
-            disabled=bool(unfinished),
-            key=f"close_jornada_{jornada['id']}",
-        ):
-            try:
-                closing_warnings = close_jornada(selected_day)
-                st.session_state["execution_flash"] = (
-                    "Jornada cerrada correctamente. Los registros quedaron congelados. "
-                    "La evaluación matemática de Z quedó disponible en Evaluación."
+        if jornada["estado"] != "cerrada":
+            unfinished = [
+                item for item in appointments
+                if item["cita_estado"] == "confirmada"
+                and item.get("estado_final") not in {
+                    "atendida", "no_asistio", "cancelada_tolerancia", "cancelada_previa"
+                }
+            ]
+            if unfinished:
+                st.info(
+                    f"Quedan {len(unfinished)} cita(s) sin estado final. Todas deben resolverse "
+                    "antes de cerrar la jornada."
                 )
-                st.session_state["execution_close_warnings"] = closing_warnings
-                st.rerun()
-            except ExecutionValidationError as exc:
-                st.error(str(exc))
+            if st.button(
+                "Cerrar jornada",
+                type="primary",
+                disabled=bool(unfinished),
+                key=f"close_jornada_{jornada['id']}",
+            ):
+                try:
+                    closing_warnings = close_jornada(selected_day)
+                    st.session_state["execution_flash"] = (
+                        "Jornada cerrada correctamente. Los registros quedaron congelados. "
+                        "La evaluación matemática de Z quedó disponible en Evaluación."
+                    )
+                    st.session_state["execution_close_warnings"] = closing_warnings
+                    st.rerun()
+                except ExecutionValidationError as exc:
+                    st.error(str(exc))

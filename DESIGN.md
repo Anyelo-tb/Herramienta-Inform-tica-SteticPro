@@ -6,7 +6,7 @@ colors:
   primary-hover: "#153bb3"
   ink: "#111111"
   muted: "#555b66"
-  page: "#ffffff"
+  page: "#f6f8fc"
   surface: "#ffffff"
   surface-warm: "#edf2ff"
   border: "#d7dce5"
@@ -14,6 +14,8 @@ colors:
   nav-text: "#111111"
   selected: "#dfe8ff"
   focus: "#1a4be0"
+  button-secondary: "#33496b"
+  button-secondary-hover: "#243752"
 typography:
   display:
     fontFamily: "Urbanist, system-ui, sans-serif"
@@ -32,6 +34,11 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.control}"
+    height: "44px"
+  button-secondary:
+    backgroundColor: "{colors.button-secondary}"
     textColor: "{colors.surface}"
     rounded: "{rounded.control}"
     height: "44px"
@@ -64,13 +71,17 @@ Horarios por recurso agrupa cabinas y máquina láser en desplegables con conteo
 
 ## Elevation & Depth
 
-Las superficies se distinguen por color y bordes discretos. Los componentes compartidos utilizan superficies planas.
+Las secciones se agrupan en paneles blancos con bordes discretos sobre un fondo gris azulado. Los botones usan rellenos sólidos y una sombra suave de 2px para distinguir la superficie de acción. Los paneles mantienen una presentación plana.
 
 ## Shapes
 
-Los formularios utilizan esquinas suaves de 12px y los controles 8px. Los botones tienen una altura mínima de 44px.
+Los formularios utilizan esquinas suaves de 12px, los paneles de sección 14px y los controles 8px. Los botones tienen una altura mínima de 44px.
 
 ## Components
+
+Los botones principales usan azul intenso y los secundarios azul oscuro, ambos con texto blanco y peso fuerte. Los enlaces a páginas dentro del contenido reciben el mismo tratamiento de acción secundaria. Los controles de navegación lateral conservan sus estados propios. Las acciones responden a hover, pulsación y foco visible.
+
+Los paneles agrupan tareas completas, incluyendo ajustes, resumen de evaluación, detalles por cabina y cita, resultados simulados, cronograma, validación y respaldos. Los formularios y desplegables internos usan un fondo tenue para distinguir la edición de la lectura.
 
 El menú utiliza enlaces nativos con aria-current para la página activa. La maqueta conserva los botones de cabina durante la reproducción para mantener el foco. El botón de reproducción cambia su nombre accesible y estado al pausar. En móvil y con movimiento reducido, el plano simple se muestra primero. Three.js se descarga al solicitar 3D. Un fallo de carga mantiene el plano disponible. El arrastre horizontal de la escena admite desplazamiento vertical de la página y limpia su estado al cancelar, perder captura o perder foco de ventana.
 

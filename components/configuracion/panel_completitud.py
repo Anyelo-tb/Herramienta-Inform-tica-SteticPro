@@ -27,6 +27,7 @@ def render_completion_panel() -> None:
     st.markdown("**Estado de los procedimientos activos**")
     if not status["procedures"]:
         st.info("No hay procedimientos activos.")
+    procedure_rows = []
     for procedure in status["procedures"]:
         missing = [pendiente(x) for x in procedure["missing"]]
         if not scheduling_ready:
@@ -41,8 +42,17 @@ def render_completion_panel() -> None:
         else:
             icon = "Listo ·"
             description = "Listo para agendar"
-        machine_note = " · requiere máquina" if procedure["requiere_maquina"] else ""
-        st.write(f"{icon} **{procedure['nombre']}**{machine_note} — {description}")
+        machine_label = "Sin definir"
+        if procedure["requiere_maquina"] is not None:
+            machine_label = "Sí" if procedure["requiere_maquina"] else "No"
+        procedure_rows.append({
+            "Procedimiento": procedure["nombre"],
+            "Estado": icon.removesuffix(" ·"),
+            "Máquina láser": machine_label,
+            "Detalle": description,
+        })
+    if procedure_rows:
+        st.dataframe(procedure_rows, hide_index=True, use_container_width=True)
 
     st.markdown("**Estado para evaluación**")
     if status["evaluation_ready"]:
