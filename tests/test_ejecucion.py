@@ -519,3 +519,25 @@ def test_arrival_edit_after_tolerance_cancellation_can_correct_record(database_p
         database_path=database_path,
     )
     assert corrected["estado_final"] == "atendida"
+
+
+def test_reclose_after_objective_module_reload(database_path, monkeypatch):
+    """El cierre admite los valores conservados antes de recargar el motor."""
+    import importlib
+    import engine.objective
+    from services.evaluacion_service import get_evaluation_for_day
+
+    prepare_execution_configuration(database_path)
+    appointment_id, _, _ = book_appointment(database_path)
+    mark_no_show(appointment_id, database_path=database_path)
+    close_jornada(DAY, database_path)
+    previous = get_evaluation_for_day(DAY, database_path)
+    reopen_jornada(DAY, confirmed=True, database_path=database_path)
+    for name, value in vars(engine.objective).copy().items():
+        monkeypatch.setattr(engine.objective, name, value)
+    importlib.reload(engine.objective)
+    close_jornada(DAY, database_path)
+    current = get_evaluation_for_day(DAY, database_path)
+    assert get_day_execution(DAY, database_path)["jornada"]["estado"] == "cerrada"
+    assert current["result"] == previous["result"]
+    assert current["inputs"]["weights"] == previous["inputs"]["weights"]

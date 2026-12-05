@@ -119,9 +119,18 @@ def build_evaluation_payload(
     weight_source: str,
 ) -> dict[str, Any]:
     """Construye insumos y resultados sin consultar ni modificar la base de datos."""
+    # Streamlit puede conservar objetos creados antes de recargar el motor.
+    # Reconstruir sus valores con las clases del cálculo vigente evita mezclar
+    # identidades de clases entre versiones del módulo.
+    from engine.objective import ExecutedAppointment, ObjectiveWeights, calculate_objective
+
+    weights = ObjectiveWeights(w1=weights.w1, w2=weights.w2, w3=weights.w3)
     opening, closing, horizon = _snapshot_horizon(snapshot)
-    appointments = _appointments_from_records(
-        snapshot, appointment_records, opening=opening
+    appointments = tuple(
+        ExecutedAppointment(**asdict(item))
+        for item in _appointments_from_records(
+            snapshot, appointment_records, opening=opening
+        )
     )
     objective = calculate_objective(
         appointments,
