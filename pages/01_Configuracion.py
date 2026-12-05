@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import streamlit as st
+from components.ui import configure_page, render_page_header
+from components.lenguaje import termino, pendiente
 
 from components.configuracion.bloques_buffer import render_buffers
 from components.configuracion.cabinas import render_cabins
@@ -15,12 +17,12 @@ from database.seed import seed_initial_data
 from repositories import agenda_repository
 
 
-st.set_page_config(page_title="Configuración · SteticPro", page_icon="⚙️", layout="wide")
+configure_page("Ajustes del centro")
 initialize_database()
 seed_initial_data()
 
-st.title("Configuración")
-st.caption("Define los parámetros operativos y matemáticos de SteticPro.")
+render_page_header("Ajustes del centro")
+st.caption("Define el horario, los tiempos de cada tratamiento y la espera por retrasos. Puedes guardar y volver cuando quieras.")
 
 with database_connection() as connection:
     jornadas_con_citas = agenda_repository.list_open_jornadas_with_appointments(
@@ -41,11 +43,11 @@ if jornadas_con_citas:
     st.warning(
         f"Hay {len(jornadas_con_citas)} jornada(s) abierta(s) con {total_citas} cita(s) "
         f"registrada(s), de las cuales {citas_activas} siguen confirmadas. "
-        "Sus snapshots no cambiarán: cualquier ajuste de configuración se aplicará "
+        "Las jornadas conservan sus ajustes. Los cambios se aplican "
         "a jornadas nuevas."
     )
     st.checkbox(
-        "Confirmo que entiendo que los cambios no modificarán las jornadas ya agendadas.",
+        "Entiendo que las jornadas ya agendadas conservan sus ajustes.",
         key="confirm_snapshot_config_change",
     )
 else:

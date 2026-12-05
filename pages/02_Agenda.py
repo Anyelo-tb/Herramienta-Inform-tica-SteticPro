@@ -6,6 +6,8 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import streamlit as st
+from components.ui import configure_page, render_page_header
+from components.lenguaje import termino, pendiente
 
 from components.agenda.linea_tiempo import render_agenda_timeline
 from database.connection import initialize_database
@@ -21,7 +23,7 @@ from services.agenda_service import (
 )
 
 
-st.set_page_config(page_title="Agenda · SteticPro", page_icon="🗓️", layout="wide")
+configure_page("Agenda")
 initialize_database()
 seed_initial_data()
 
@@ -40,22 +42,15 @@ def _format_candidate(slot, opening: str) -> str:
 
 
 def _show_block_breakdown(block) -> None:
-    cols = st.columns(5)
-    cols[0].metric("ρ · Alistamiento", f"{block.rho_minutes:g} min")
-    cols[1].metric("μ · Servicio", f"{block.mu_minutes:g} min")
-    cols[2].metric("k·σ", f"{block.k_sigma_minutes:g} min")
-    cols[3].metric("Margen máquina", f"{block.machine_margin_minutes:g} min")
-    cols[4].metric("Δ reservado", f"{block.reserved_minutes} min")
-    st.caption(
-        f"Duración sin redondear: {block.raw_minutes:g} min · "
-        f"Ajuste a la grilla: {block.grid_rounding_minutes:g} min."
-    )
+    st.write(f"{block.rho_minutes:g} min de alistamiento + {block.mu_minutes:g} de servicio + "
+             f"{block.k_sigma_minutes:g} de margen + {block.machine_margin_minutes:g} de limpieza. "
+             f"Tiempo reservado: {block.reserved_minutes} min.")
+    with st.expander("Detalle técnico"):
+        st.write(f"Δ = {block.raw_minutes:g} min antes de ajustar al intervalo entre inicios.")
 
 
-st.title("Agenda")
-st.caption(
-    "Solicita una cita, revisa la recomendación de la heurística y confirma una franja factible."
-)
+render_page_header("Agenda")
+st.caption("Elige el tratamiento y te sugerimos el mejor momento.")
 today_in_bogota = datetime.now(ZoneInfo("America/Bogota")).date()
 selected_day = st.date_input(
     "Fecha de la agenda",
@@ -77,7 +72,7 @@ procedure_by_id = {int(item["id"]): item for item in procedures}
 
 if day_agenda["uses_snapshot"]:
     st.info(
-        "Esta jornada utiliza el snapshot de configuración guardado al confirmar su primera cita. "
+        "Esta jornada utiliza los ajustes guardados al confirmar su primera cita. "
         "Los cambios posteriores en Configuración no modifican esta agenda."
     )
 if day_agenda.get("jornada"):
@@ -97,10 +92,11 @@ if pending and pending.get("day") != selected_day.isoformat():
     st.session_state.pop("agenda_suggestions", None)
     pending = None
 
-with st.expander("Nueva cita", expanded=True):
+formulario, vista = st.columns([2, 3], gap="large")
+with formulario.expander("Agendar una cita", expanded=True):
     if not procedures:
         st.warning("No hay procedimientos activos en la configuración de esta jornada.")
-        st.page_link("pages/01_Configuracion.py", label="Ir a Configuración", icon="⚙️")
+        st.page_link("pages/01_Configuracion.py", label="Ir a Configuración", icon=":material/tune:")
     else:
         procedure_id = st.selectbox(
             "Procedimiento",
@@ -115,8 +111,8 @@ with st.expander("Nueva cita", expanded=True):
         if not ready:
             st.error("No se puede agendar hasta completar la configuración necesaria.")
             for blocker in blockers:
-                st.markdown(f"- {blocker}")
-            st.page_link("pages/01_Configuracion.py", label="Completar configuración", icon="⚙️")
+                st.markdown(f"- {pendiente(blocker)}")
+            st.page_link("pages/01_Configuracion.py", label="Completar configuración", icon=":material/tune:")
 
         first, second = st.columns(2)
         with first:
@@ -181,7 +177,7 @@ if pending and pending.get("day") == selected_day.isoformat():
     result = pending["result"]
     opening = pending["opening"]
     st.divider()
-    st.subheader("Resultado de planeación")
+    st.subheader("Tu propuesta")
     if result.recommendation is None:
         st.warning("Sin disponibilidad para la fecha y ventana solicitadas.")
         st.caption(
@@ -223,18 +219,19 @@ if pending and pending.get("day") == selected_day.isoformat():
             st.info("No se encontraron fechas disponibles en el horizonte consultado.")
     else:
         recommendation = result.recommendation
-        st.success("Recomendación de la heurística")
+        st.success("Horario sugerido")
         st.markdown(
             f"### {_clock_range(recommendation, opening)}"
         )
-        st.write(
-            f"Regla aplicada: **{result.decision_rule or 'Best-Fit / Least-Loaded'}**. "
-            f"Sobrante del hueco: **{recommendation.gap_slack_minutes} minutos**. "
-            f"Carga reservada de la cabina: **{recommendation.cabin_load_minutes} minutos**."
-        )
+        with st.expander("Por qué se sugirió este horario"):
+            st.write(
+                f"Regla aplicada: **{result.decision_rule or 'Best-Fit / Least-Loaded'}**. "
+                f"Sobrante del hueco: **{recommendation.gap_slack_minutes} minutos**. "
+                f"Carga reservada de la cabina: **{recommendation.cabin_load_minutes} minutos**."
+            )
         _show_block_breakdown(result.block)
         st.caption(
-            f"La heurística evaluó {result.feasible_slots_count} combinaciones factibles. "
+            f"Revisamos {result.feasible_slots_count} combinaciones factibles. "
             "Las alternativas tienen horas de inicio distintas."
         )
 
@@ -251,6 +248,13 @@ if pending and pending.get("day") == selected_day.isoformat():
                         f"{_format_candidate(alternative, opening)}"
                     )
 
+        revision = pending.get("revision", 0)
+        event = st.session_state.get(f"agenda-{selected_day}") or {}
+        if (event.get("evento") == "alternativa" and event.get("revision") == revision
+                and 0 <= event["indice"] < len(shown_options)
+                and event != st.session_state.get("ultima_alternativa")):
+            st.session_state[f"agenda_selected_candidate_index_{revision}"] = event["indice"]
+            st.session_state["ultima_alternativa"] = event
         selected_index = st.selectbox(
             "Bloque que deseas confirmar",
             options=list(range(len(shown_options))),
@@ -308,9 +312,12 @@ else:
     metrics = st.columns(2)
     metrics[0].metric("Citas confirmadas", confirmed_count)
     metrics[1].metric("Citas canceladas", cancelled_count)
-render_agenda_timeline(
-    requested_day=selected_day,
-    agenda=day_agenda,
-    preview_candidate=preview_candidate,
-    preview_procedure=preview_procedure,
-)
+with vista:
+    render_agenda_timeline(
+        requested_day=selected_day,
+        agenda=day_agenda,
+        opciones=shown_options if preview_candidate else (),
+        revision=revision if preview_candidate else None,
+        preview_candidate=preview_candidate,
+        preview_procedure=preview_procedure,
+    )

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="stylesheet" href="scene.css" />
+  <main>
+    <header>
+      <div>
+        <small>PUNTO LÁSER CENTER</small>
+        <h2>Vista del centro</h2>
+      </div>
+      <div>
+        <button id="full" aria-label="Ver maqueta a pantalla completa">
+          ⛶
+        </button>
+        <button id="simple">Vista simple</button>
+      </div>
+    </header>
+    <section id="stage" aria-label="Distribución del centro">
+      <div id="drawing"></div>
+      <div id="labels"></div>
+    </section>
+    <div id="controls">
+      <button id="play" aria-label="Reproducir recorrido">▶</button
+      ><output id="clock"></output
+      ><input id="time" type="range" aria-label="Hora del recorrido" /><select
+        id="speed"
+        aria-label="Velocidad"
+      >
+        <option value="1">1×</option>
+        <option value="4">4×</option>
+        <option value="12">12×</option></select
+      ><button id="live">Ahora</button>
+    </div>
+    <footer>
+      <div id="alternatives"></div>
+      <span id="detail" aria-live="polite"></span
+      ><button id="reset">Restablecer vista</button>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</html>

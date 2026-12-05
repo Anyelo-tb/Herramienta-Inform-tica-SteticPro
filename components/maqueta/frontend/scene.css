@@ -1,0 +1,134 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #302617;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+main {
+  border: 1px solid #e6dfd3;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #faf8f4;
+}
+header,
+footer,
+#controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+}
+header,
+footer {
+  justify-content: space-between;
+}
+header {
+  position: relative;
+  z-index: 1;
+}
+small {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #755827;
+}
+h2 {
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  margin: 2px 0;
+}
+button,
+select {
+  cursor: pointer;
+  border: 1px solid #d9d1c3;
+  background: #fffdf9;
+  color: #443925;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+button:hover,
+button:focus-visible {
+  border-color: #8f6a2a;
+}
+#stage {
+  position: relative;
+  height: clamp(220px, 28vw, 350px);
+}
+#drawing,
+#labels,
+canvas,
+svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+#labels {
+  pointer-events: none;
+}
+.room {
+  pointer-events: auto;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(9px, 1.15vw, 13px);
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+.room span {
+  display: block;
+  font-size: 0.85em;
+  color: #66563a;
+}
+#controls {
+  background: white;
+  border-top: 1px solid #e6dfd3;
+  flex-wrap: wrap;
+}
+input {
+  min-width: 60px;
+  flex: 1;
+  accent-color: #8f6a2a;
+}
+output {
+  font-variant-numeric: tabular-nums;
+}
+footer {
+  font-size: 12px;
+  padding-block: 8px;
+}
+#play {
+  background: #302617;
+  color: white;
+}
+#reset {
+  border: 0;
+  background: transparent;
+}
+button[hidden] {
+  display: none;
+}
+#alternatives:empty {
+  display: none;
+}
+#alternatives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#alternatives button {
+  border-style: dashed;
+  background: #f5e6c8;
+}
+
+main:fullscreen {
+  display: flex;
+  flex-direction: column;
+}
+main:fullscreen #stage {
+  flex: 1;
+  height: auto;
+}

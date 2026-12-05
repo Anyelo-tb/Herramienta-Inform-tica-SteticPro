@@ -171,3 +171,9 @@ La misma página permite descargar un respaldo consistente de SQLite y restaurar
 En Configuración se muestra una estimación de duración por procedimiento basada únicamente en atenciones reales de jornadas cerradas. `μ` es la media observada y `σ` la desviación estándar muestral (`n−1`, requiere al menos dos observaciones). Cada campo se aplica mediante un botón explícito; las sugerencias no se ejecutan automáticamente y no modifican los snapshots históricos.
 
 El modo de generación de jornadas sintéticas sigue diferido. La simulación de esta versión continúa limitada a R/P/H sobre las citas de una jornada existente.
+
+## Recepción y recorrido del centro
+
+Recepción muestra las tres cabinas y la máquina láser. Agenda superpone el horario sugerido y permite elegir otra propuesta. Jornada de hoy y Cierre del día incorporan las horas registradas. En Jornadas anteriores se puede repetir una fecha.
+
+El recorrido usa los horarios del centro y los ajustes guardados en cada jornada. Sin horario, se muestra la distribución de las cabinas. El control **Vista simple** ofrece un plano 2D. La escena incluye Three.js 0.180.0 y las fuentes Jost y Nunito Sans se sirven localmente.

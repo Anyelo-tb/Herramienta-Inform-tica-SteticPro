@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 import streamlit as st
+from components.ui import configure_page, render_page_header
+from components.lenguaje import termino, pendiente
 
 from database.connection import initialize_database
 from database.seed import seed_initial_data
@@ -16,7 +18,7 @@ from services.simulacion_service import (
 )
 
 
-st.set_page_config(page_title="Simulación · SteticPro", page_icon="🔀", layout="wide")
+configure_page("Escenarios")
 initialize_database()
 seed_initial_data()
 
@@ -37,16 +39,13 @@ def _parse_integer(raw: str, label: str, *, positive: bool = False) -> int:
     return parsed
 
 
-st.title("Simulación de agendas")
-st.caption(
-    "Reorganiza las solicitudes de una jornada cerrada para comparar la agenda real, "
-    "la agenda original reproducida y alternativas construidas con la heurística."
-)
+render_page_header("Escenarios")
+st.caption("Compara distintas formas de organizar las citas de una misma jornada.")
 
 closed_days = [item for item in list_closed_jornadas() if item.get("evaluacion_id") is not None]
 if not closed_days:
     st.info("Necesitas una jornada cerrada y evaluada para ejecutar la simulación.")
-    st.page_link("pages/04_Evaluacion.py", label="Ir a Evaluación", icon="📊")
+    st.page_link("pages/04_Evaluacion.py", label="Ir a Evaluación", icon=":material/insights:")
     st.stop()
 
 options = [item["fecha"] for item in closed_days]
@@ -140,9 +139,12 @@ if incomplete:
 real = summary["real"]
 planned = summary["planned_reproduced"]
 random_average = summary.get("random_order_average")
+if random_average and real["z_total"] is not None and random_average["z_total"] is not None:
+    comparacion = "menor que" if real["z_total"] < random_average["z_total"] else "igual a" if real["z_total"] == random_average["z_total"] else "mayor que"
+    st.write(f"El puntaje real fue {_metric(real['z_total'])}, {comparacion} el promedio de los otros órdenes ({_metric(random_average['z_total'])}). Un puntaje menor es mejor.")
 rows = [
     {
-        "Componente": "Z1 · Espera promedio",
+        "Componente": termino("Z1"),
         "Real (R)": _metric(real["z1_waiting_minutes"]),
         "Planeado reproducido (P)": _metric(planned["z1_waiting_minutes"]),
         "Heurística aleatoria (H · promedio)": _metric(
@@ -150,7 +152,7 @@ rows = [
         ),
     },
     {
-        "Componente": "Z2 · Tiempo extra",
+        "Componente": termino("Z2"),
         "Real (R)": _metric(real["z2_overtime_minutes"]),
         "Planeado reproducido (P)": _metric(planned["z2_overtime_minutes"]),
         "Heurística aleatoria (H · promedio)": _metric(
@@ -158,7 +160,7 @@ rows = [
         ),
     },
     {
-        "Componente": "Z3 · Tiempo inactivo",
+        "Componente": termino("Z3"),
         "Real (R)": _metric(real["z3_idle_minutes"]),
         "Planeado reproducido (P)": _metric(planned["z3_idle_minutes"]),
         "Heurística aleatoria (H · promedio)": _metric(
@@ -166,7 +168,7 @@ rows = [
         ),
     },
     {
-        "Componente": "Z · Función objetivo",
+        "Componente": termino("Z"),
         "Real (R)": _metric(real["z_total"]),
         "Planeado reproducido (P)": _metric(planned["z_total"]),
         "Heurística aleatoria (H · promedio)": _metric(
@@ -188,10 +190,10 @@ st.caption(
     "Las cancelaciones previas no participan en la reprogramación."
 )
 
-with st.expander("Insumos conservados para reproducibilidad"):
+with st.expander("Detalle técnico"):
     st.json(run["inputs"])
     st.caption(
-        "Se conserva la seed, los parámetros del snapshot, los datos de ejecución, "
+        "Se conserva la seed, los parámetros de los ajustes guardados, los datos de ejecución, "
         "los pesos y el resumen. No se guardan los resultados individuales de cada réplica."
     )
 

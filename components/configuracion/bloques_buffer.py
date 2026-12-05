@@ -10,13 +10,13 @@ from services.validation import ValidationError
 
 
 def render_buffers() -> None:
-    st.subheader("Bloques buffer")
+    st.subheader("Pausas del centro")
     st.caption(
-        "Los buffers se aplican al horario general de todos los días. "
+        "Las pausas se aplican al horario general de todos los días. "
         "No pueden asignarse a citas. Registra las horas en formato HH:mm."
     )
 
-    with st.expander("Agregar un bloque buffer", expanded=False):
+    with st.expander("Agregar una pausa", expanded=False):
         with st.form("form_nuevo_buffer"):
             label = st.text_input("Etiqueta", placeholder="Ej. Almuerzo")
             start_col, end_col = st.columns(2)
@@ -25,7 +25,7 @@ def render_buffers() -> None:
             with end_col:
                 end = st.text_input("Hora final (HH:mm)", placeholder="HH:mm")
             submitted = st.form_submit_button(
-                "Agregar buffer", type="primary",
+                "Agregar pausa", type="primary",
                 disabled=(st.session_state.get("has_open_snapshot_journeys", False)
                           and not st.session_state.get("confirm_snapshot_config_change", False)),
             )
@@ -35,12 +35,12 @@ def render_buffers() -> None:
             except ValidationError as exc:
                 st.error(str(exc))
             else:
-                st.success("Bloque buffer agregado.")
+                st.success("Pausa agregada.")
                 st.rerun()
 
     buffers = configuracion_repository.list_buffers()
     if not buffers:
-        st.info("Todavía no hay bloques buffer configurados.")
+        st.info("Todavía no hay pausas guardadas.")
         return
 
     st.markdown("**Buffers registrados**")
@@ -87,9 +87,9 @@ def render_buffers() -> None:
                 except ValidationError as exc:
                     st.error(str(exc))
                 else:
-                    st.success("Buffer actualizado.")
+                    st.success("Pausa actualizada.")
                     st.rerun()
             if delete:
                 delete_buffer(buffer["id"])
-                st.success("Buffer eliminado.")
+                st.success("Pausa eliminada.")
                 st.rerun()

@@ -7,6 +7,8 @@ from math import ceil
 from zoneinfo import ZoneInfo
 
 import streamlit as st
+from components.ui import configure_page, render_page_header
+from components.lenguaje import termino, pendiente
 
 from components.ejecucion.linea_tiempo import render_execution_timeline
 from database.connection import initialize_database
@@ -24,7 +26,7 @@ from services.ejecucion_service import (
 from services.validation import clock_to_minutes
 
 
-st.set_page_config(page_title="Ejecución · SteticPro", page_icon="⏱️", layout="wide")
+configure_page("Jornada de hoy")
 initialize_database()
 seed_initial_data()
 
@@ -59,11 +61,8 @@ def _sync_time_widgets(day: object, appointment_id: int) -> None:
         st.session_state[f"execution_{field}_{appointment_id}"] = record.get(db_field) or ""
 
 
-st.title("Ejecución del día")
-st.caption(
-    "Registra lo que ocurrió durante la jornada. Las horas se guardan en formato HH:mm "
-    "y pueden corregirse manualmente."
-)
+render_page_header("Jornada de hoy")
+st.caption("Registra cuándo llega cada persona y cuándo empieza y termina el servicio.")
 
 local_today = datetime.now(ZoneInfo("America/Bogota")).date()
 selected_day = st.date_input(
@@ -83,7 +82,7 @@ parameters = snapshot.get("parameters") or {}
 
 if jornada is None:
     st.info("Todavía no existe una jornada para esta fecha. Primero agenda al menos una cita.")
-    st.page_link("pages/02_Agenda.py", label="Ir a Agenda", icon="🗓️")
+    st.page_link("pages/02_Agenda.py", label="Ir a Agenda", icon=":material/calendar_month:")
     st.stop()
 
 state_label = {
@@ -95,15 +94,15 @@ st.markdown(f"**Jornada {selected_day.strftime('%d/%m/%Y')} · Estado: {state_la
 
 if execution["tau_missing"]:
     st.warning(
-        "La tolerancia de impuntualidad τ todavía está vacía en el snapshot de esta jornada. "
+        "La espera máxima por retraso está pendiente en los ajustes de esta jornada. "
         "Puedes registrar inasistencias, pero para registrar horas de llegada/inicio/fin o "
-        "cancelar por tolerancia debes definir τ antes de crear la jornada. "
-        "Los snapshots existentes no se modifican al cambiar Configuración."
+        "cancelar por tolerancia define la espera máxima antes de crear la jornada. "
+        "Cada jornada conserva los ajustes con los que se abrió."
     )
 
 if jornada["estado"] == "cerrada":
     st.success("La jornada está cerrada. Sus registros están protegidos contra modificaciones.")
-    st.page_link("pages/04_Evaluacion.py", label="Consultar evaluación de esta jornada", icon="📊")
+    st.page_link("pages/04_Evaluacion.py", label="Consultar evaluación de esta jornada", icon=":material/insights:")
     confirm_reopen = st.checkbox(
         "Confirmo que deseo reabrir esta jornada para corregir sus registros.",
         key=f"confirm_reopen_{jornada['id']}_{jornada.get('reaperturas', 0)}",
@@ -130,7 +129,12 @@ for flash_warning in close_warnings_flash:
 
 st.divider()
 st.subheader("Línea de tiempo de la jornada")
-render_execution_timeline(execution)
+from components.maqueta import mostrar_centro
+from components.agenda.rejilla import render_rejilla
+payload, scene_event = mostrar_centro(selected_day, "ejecucion", ejecuciones=appointments)
+render_rejilla(payload)
+with st.expander("Horas registradas"):
+    render_execution_timeline(execution)
 
 st.divider()
 st.subheader("Registro por cita")
@@ -146,6 +150,7 @@ else:
 
     for item in appointments:
         appointment_id = int(item["cita_id"])
+        st.html(f'<span id="cita-{appointment_id}"></span>')
         procedure = procedures.get(int(item["procedimiento_id"]), {})
         planned_start = (opening_minutes + int(item["s_n"])) if opening_minutes is not None else None
         late_deadline = planned_start + tau if planned_start is not None and tau is not None else None
@@ -154,7 +159,7 @@ else:
         with st.expander(
             f"Cita #{appointment_id} · {item['cliente_nombre']} · "
             f"{procedure.get('nombre', 'Procedimiento')} · {_status_label(item.get('estado_final'), visual_status)}",
-            expanded=visual_status in {"pendiente", "registro_parcial"},
+            expanded=(scene_event or {}).get("cita_id")==appointment_id or visual_status in {"pendiente", "registro_parcial"},
         ):
             scheduled_clock = "—"
             if opening is not None:
@@ -179,9 +184,9 @@ else:
             # Eventos rápidos guardan la hora local actual, sin exigir anotarla manualmente.
             event_columns = st.columns(3)
             event_specs = (
-                ("arrival", "Registrar llegada ahora", True),
-                ("start", "Registrar inicio ahora", has_arrival and not execution["tau_missing"]),
-                ("finish", "Registrar fin ahora", bool(item.get("inicio_real")) and not execution["tau_missing"]),
+                ("arrival", "Llegó", True),
+                ("start", "Empezó", has_arrival and not execution["tau_missing"]),
+                ("finish", "Terminó", bool(item.get("inicio_real")) and not execution["tau_missing"]),
             )
             for column, (event, label, enabled) in zip(event_columns, event_specs):
                 with column:

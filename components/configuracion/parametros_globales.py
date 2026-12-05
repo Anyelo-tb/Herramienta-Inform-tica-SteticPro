@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import streamlit as st
+from components.lenguaje import termino
 
 from repositories import configuracion_repository
 from services.configuracion_service import save_parameters
@@ -17,7 +18,7 @@ def _display(value: Any) -> str:
 
 def render_global_parameters() -> None:
     parameters = configuracion_repository.get_global_parameters()
-    st.subheader("Parámetros generales")
+    st.subheader("Horario y tiempos")
     st.caption(
         "Configura el horario general y los valores del modelo. Puedes guardar "
         "parcialmente; los campos vacíos seguirán pendientes y no se reemplazan automáticamente."
@@ -41,35 +42,35 @@ def render_global_parameters() -> None:
                 help="Debe ser posterior a la hora de apertura.",
             )
 
-        st.markdown("**Parámetros para dimensionar los bloques**")
+        st.markdown("**Márgenes de tiempo**")
         first_row = st.columns(3)
         with first_row[0]:
             k_value = st.text_input(
-                "Factor de seguridad k",
+                termino("k"),
                 value=_display(parameters.get("k")),
                 placeholder="Sin definir",
-                help="Multiplica la desviación estándar σ en el cálculo de Δ.",
+                help="Reserva tiempo adicional según la variación del tratamiento.",
             )
         with first_row[1]:
             delta_value = st.text_input(
-                "Margen de higienización δ (min)",
+                termino("δ") + " (min)",
                 value=_display(parameters.get("delta")),
                 placeholder="Sin definir",
                 help="Margen adicional asociado al uso de la máquina láser.",
             )
         with first_row[2]:
             grid_value = st.text_input(
-                "Grilla de tiempo g (min)",
+                termino("g") + " (min)",
                 value=_display(parameters.get("grilla_g")),
                 placeholder="Sin definir",
                 help="Intervalo de minutos utilizado para alinear los inicios candidatos.",
             )
 
-        st.markdown("**Parámetros para evaluar la jornada**")
+        st.markdown("**Cómo evaluar el día**")
         second_row = st.columns(4)
         with second_row[0]:
             tau_value = st.text_input(
-                "Tolerancia τ (min)",
+                termino("τ") + " (min)",
                 value=_display(parameters.get("tau")),
                 placeholder="Sin definir",
                 help="Retraso máximo permitido para conservar la cita.",
@@ -97,7 +98,7 @@ def render_global_parameters() -> None:
             )
 
         submitted = st.form_submit_button(
-            "Guardar parámetros", type="primary",
+            "Guardar ajustes", type="primary",
             disabled=(st.session_state.get("has_open_snapshot_journeys", False)
                       and not st.session_state.get("confirm_snapshot_config_change", False)),
         )
@@ -120,5 +121,5 @@ def render_global_parameters() -> None:
         except ValidationError as exc:
             st.error(str(exc))
         else:
-            st.success("Parámetros guardados. Los campos vacíos permanecen sin definir.")
+            st.success("Guardamos tus ajustes. Lo que dejaste vacío sigue pendiente.")
             st.rerun()

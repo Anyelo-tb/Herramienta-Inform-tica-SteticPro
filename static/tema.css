@@ -1,0 +1,75 @@
+@font-face {
+  font-family: Jost;
+  src: url("/app/static/fonts/jost-latin-wght-normal.woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: Nunito;
+  src: url("/app/static/fonts/nunito-sans-latin-wght-normal.woff2");
+  font-weight: 100 900;
+}
+:root {
+  --cafe: #302617;
+  --oro: #c69c52;
+  --oro-profundo: #8f6a2a;
+  --oro-claro: #e9c87c;
+  --lino: #f6f2ec;
+  --hilo: #e6dfd3;
+  --salvia: #5e8c6a;
+  --ladrillo: #a8452f;
+  --acero: #5b7c8d;
+}
+.stApp,
+.stApp p,
+.stApp label,
+.stApp input {
+  font-family: Nunito, system-ui, sans-serif;
+}
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.firma {
+  font-family: Jost, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.stApp h1 {
+  font-size: clamp(2.2rem, 4vw, 3.7rem);
+  line-height: 1.12;
+  margin-bottom: 0.4rem;
+}
+.stApp h1:after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 2px;
+  background: var(--oro);
+  margin-top: 14px;
+}
+.firma {
+  font-size: 2.1rem;
+  line-height: 0.95;
+  color: var(--cafe);
+  margin: 0 0 2rem;
+}
+.firma small {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.2em;
+  margin-top: 0.65rem;
+}
+.stMainBlockContainer {
+  max-width: 1220px;
+  padding-top: 3.7rem;
+}
+[data-testid="stSidebar"] {
+  border-right: 1px solid var(--hilo);
+}
+[data-testid="stForm"] {
+  border-radius: 12px;
+  background: #fdfbf8;
+}
+[data-testid="stSidebar"] [data-testid="stPageLink"] {
+  margin-bottom: 0.2rem;
+}
+.stApp button[kind="primary"],.stApp button[kind="primaryFormSubmit"]{background:var(--oro-profundo);border-color:var(--oro-profundo);color:white;border-radius:8px}

@@ -6,6 +6,7 @@ import math
 from typing import Any
 
 import streamlit as st
+from components.lenguaje import termino
 
 from repositories import configuracion_repository
 from services.configuracion_service import create_procedure, delta_preview, update_procedure
@@ -25,7 +26,7 @@ def _render_delta_preview(
     parameters: dict[str, Any],
 ) -> None:
     if requires_machine is None:
-        st.caption("Δ pendiente: define si el procedimiento requiere la máquina láser.")
+        st.caption("Tiempo pendiente: define si el procedimiento requiere la máquina láser.")
         return
     try:
         preview = delta_preview(
@@ -41,18 +42,18 @@ def _render_delta_preview(
     except ValidationError:
         preview = None
     if preview is None:
-        st.caption("Δ pendiente: completa μ, σ, ρ, k y δ cuando el procedimiento use máquina.")
+        st.caption("Completa los tiempos del tratamiento para calcular la reserva.")
     else:
         grid = parameters.get("grilla_g")
         if grid is not None and grid > 0:
             rounded_block = math.ceil(preview / grid) * grid
             raw_col, rounded_col = st.columns(2)
             with raw_col:
-                st.metric("Δ calculado", f"{preview:g} min")
+                st.metric(termino("Δ"), f"{preview:g} min")
             with rounded_col:
                 st.metric("Bloque ajustado a grilla", f"{rounded_block:g} min")
         else:
-            st.metric("Δ calculado", f"{preview:g} min")
+            st.metric(termino("Δ"), f"{preview:g} min")
             st.caption("El ajuste a la grilla se mostrará cuando g esté definido.")
 
 
@@ -75,15 +76,15 @@ def render_procedures() -> None:
         row_one = st.columns(3)
         with row_one[0]:
             mu = st.text_input(
-                "Duración nominal μ (min)", placeholder="Obligatoria", key=new_key("mu")
+                termino("μ") + " (min)", placeholder="Obligatoria", key=new_key("mu")
             )
         with row_one[1]:
             sigma = st.text_input(
-                "Desviación estándar σ (min)", placeholder="Sin definir", key=new_key("sigma")
+                termino("σ") + " (min)", placeholder="Sin definir", key=new_key("sigma")
             )
         with row_one[2]:
             rho = st.text_input(
-                "Alistamiento y bioseguridad ρ (min)", placeholder="Sin definir", key=new_key("rho")
+                termino("ρ") + " (min)", placeholder="Sin definir", key=new_key("rho")
             )
         machine_choice = st.selectbox(
             "¿Requiere máquina láser?",
@@ -161,11 +162,11 @@ def render_procedures() -> None:
                     category = st.text_input("Categoría", key=f"{key_prefix}_categoria")
                     row_one = st.columns(3)
                     with row_one[0]:
-                        mu = st.text_input("Duración nominal μ (min)", key=f"{key_prefix}_mu")
+                        mu = st.text_input(termino("μ") + " (min)", key=f"{key_prefix}_mu")
                     with row_one[1]:
-                        sigma = st.text_input("Desviación estándar σ (min)", key=f"{key_prefix}_sigma")
+                        sigma = st.text_input(termino("σ") + " (min)", key=f"{key_prefix}_sigma")
                     with row_one[2]:
-                        rho = st.text_input("Alistamiento y bioseguridad ρ (min)", key=f"{key_prefix}_rho")
+                        rho = st.text_input(termino("ρ") + " (min)", key=f"{key_prefix}_rho")
                     flags = st.columns(2)
                     with flags[0]:
                         machine = st.checkbox("Requiere máquina láser", key=machine_key)

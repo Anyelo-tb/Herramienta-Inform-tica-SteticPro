@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
+from components.ui import configure_page, render_page_header
+from components.lenguaje import termino, pendiente
 
 from database.connection import initialize_database
 from database.seed import seed_initial_data
@@ -14,15 +16,12 @@ from services.backup_service import BackupValidationError, create_database_backu
 from services.export_service import ExportValidationError, export_jornada_csv, export_jornada_xlsx
 from services.historial_service import get_jornada_bundle, list_history
 
-st.set_page_config(page_title="Historial · SteticPro", page_icon="🗂️", layout="wide")
+configure_page("Jornadas anteriores")
 initialize_database()
 seed_initial_data()
 
-st.title("Historial de jornadas")
-st.caption(
-    "Consulta jornadas anteriores, revisa su evaluación, exporta información y "
-    "administra respaldos de la base de datos local."
-)
+render_page_header("Jornadas anteriores")
+st.caption("Consulta jornadas anteriores, descarga sus resultados o crea un respaldo.")
 
 history = list_history()
 if not history:
@@ -37,30 +36,30 @@ else:
             "Atendidas": item["atendidas"],
             "Inasistencias": item["inasistencias"],
             "Canceladas por tolerancia": item["canceladas_tolerancia"],
-            "Z1 · Espera (min)": item["z1"],
-            "Z2 · Extra (min)": item["z2"],
-            "Z3 · Inactividad (min)": item["z3"],
-            "Z": item["z_total"],
+            termino("Z1"): item["z1"],
+            termino("Z2"): item["z2"],
+            termino("Z3"): item["z3"],
+            termino("Z"): item["z_total"],
             "Corridas de simulación": item["corridas_simulacion"],
         })
     st.dataframe(view_rows, use_container_width=True, hide_index=True)
 
     evaluated_rows = [item for item in history if item.get("z_total") is not None]
     if evaluated_rows:
-        st.subheader("Evolución de la función objetivo y sus componentes")
+        st.subheader("Cómo han cambiado los resultados")
         chart_data = pd.DataFrame([
             {
                 "Fecha": date.fromisoformat(item["fecha"]),
-                "Z1 · Espera": item["z1"],
-                "Z2 · Tiempo extra": item["z2"],
-                "Z3 · Tiempo inactivo": item["z3"],
-                "Z · Total": item["z_total"],
+                termino("Z1"): item["z1"],
+                termino("Z2"): item["z2"],
+                termino("Z3"): item["z3"],
+                termino("Z"): item["z_total"],
             }
             for item in reversed(evaluated_rows)
         ]).set_index("Fecha")
-        st.line_chart(chart_data, height=320)
+        st.line_chart(chart_data, height=320, color=["#8F6A2A", "#5E8C6A", "#5B7C8D", "#A8452F"])
     else:
-        st.info("La evolución aparecerá cuando existan jornadas cerradas y evaluadas con Z calculable.")
+        st.info("La evolución aparecerá cuando existan jornadas cerradas y evaluadas con puntaje.")
 
     st.divider()
     st.subheader("Detalle y exportación de una jornada")
@@ -75,6 +74,11 @@ else:
     bundle = get_jornada_bundle(int(selected_id))
     if bundle:
         jornada = bundle["jornada"]
+        if st.toggle("Repetir jornada en la maqueta"):
+            from components.maqueta import mostrar_centro
+            from services.ejecucion_service import get_day_execution
+            dia = date.fromisoformat(jornada["fecha"])
+            mostrar_centro(dia, "evaluacion", ejecuciones=get_day_execution(dia)["appointments"])
         evaluation = bundle.get("evaluacion")
         simulations = bundle.get("simulaciones") or []
         st.markdown(
@@ -85,9 +89,9 @@ else:
         if evaluation:
             result = evaluation.get("result") or {}
             cols = st.columns(4)
-            cols[0].metric("Z1 · Espera", "—" if evaluation["z1"] is None else f"{evaluation['z1']:.2f} min")
-            cols[1].metric("Z2 · Extra", f"{evaluation['z2']:.2f} min")
-            cols[2].metric("Z3 · Inactividad", f"{evaluation['z3']:.2f} min")
+            cols[0].metric(termino("Z1"), "—" if evaluation["z1"] is None else f"{evaluation['z1']:.2f} min")
+            cols[1].metric(termino("Z2"), f"{evaluation['z2']:.2f} min")
+            cols[2].metric(termino("Z3"), f"{evaluation['z3']:.2f} min")
             cols[3].metric("Z", "—" if evaluation["z_total"] is None else f"{evaluation['z_total']:.2f}")
             st.caption(
                 f"Pesos: w1={evaluation['w1']}, w2={evaluation['w2']}, "
