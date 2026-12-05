@@ -9,12 +9,12 @@
   font-weight: 100 900;
 }
 :root {
-  --cafe: #302617;
+  --cafe: #203b34;
   --oro: #c69c52;
-  --oro-profundo: #8f6a2a;
+  --oro-profundo: #245c50;
   --oro-claro: #e9c87c;
-  --lino: #f6f2ec;
-  --hilo: #e6dfd3;
+  --lino: #f3f6f4;
+  --hilo: #d7e1db;
   --salvia: #5e8c6a;
   --ladrillo: #a8452f;
   --acero: #5b7c8d;
@@ -29,25 +29,17 @@
 .stApp h2,
 .stApp h3,
 .firma {
-  font-family: Jost, system-ui, sans-serif;
-  font-weight: 400;
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 650;
   letter-spacing: -0.025em;
 }
 .stApp h1 {
-  font-size: clamp(2.2rem, 4vw, 3.7rem);
+  font-size: 2.5rem;
   line-height: 1.12;
   margin-bottom: 0.4rem;
 }
-.stApp h1:after {
-  content: "";
-  display: block;
-  width: 46px;
-  height: 2px;
-  background: var(--oro);
-  margin-top: 14px;
-}
 .firma {
-  font-size: 2.1rem;
+  font-size: 1.85rem;
   line-height: 0.95;
   color: var(--cafe);
   margin: 0 0 2rem;
@@ -55,21 +47,54 @@
 .firma small {
   display: block;
   font-size: 0.82rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.02em;
   margin-top: 0.65rem;
 }
 .stMainBlockContainer {
-  max-width: 1220px;
-  padding-top: 3.7rem;
+  max-width: 1480px;
+  padding: 2.8rem 3rem 4rem;
 }
 [data-testid="stSidebar"] {
+  background: #e8efea;
   border-right: 1px solid var(--hilo);
 }
 [data-testid="stForm"] {
   border-radius: 12px;
-  background: #fdfbf8;
+  background: #ffffff;
+  padding: 1.5rem;
 }
 [data-testid="stSidebar"] [data-testid="stPageLink"] {
   margin-bottom: 0.2rem;
 }
 .stApp button[kind="primary"],.stApp button[kind="primaryFormSubmit"]{background:var(--oro-profundo);border-color:var(--oro-profundo);color:white;border-radius:8px}
+.stApp { background: var(--lino); color: var(--cafe); }
+.stApp h2 { font-size: 1.65rem; margin-top: 1.5rem; }
+.stApp h3 { font-size: 1.25rem; }
+.stApp h1, .stApp h2, .stApp h3 { text-wrap: balance; }
+[data-testid="stPageLink"] a { border-radius: 8px; min-height: 44px; transition: background .18s ease; }
+[data-testid="stPageLink"] a:hover { background: #dce7df; }
+[data-testid="stPageLink"] a[aria-current="page"] { background: #ccdfd2; color: #193c36; font-weight: 750; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] p { white-space: normal; overflow: visible; text-overflow: clip; }
+.stMain [data-testid="stPageLink"] a { background: white; border: 1px solid #d0ddd5; padding: 1rem 1.25rem; }
+.stApp input, .stApp textarea { caret-color: #245c50; font-variant-numeric: tabular-nums; }
+[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] { background-color: #fff; border-color: #c8d5cc; border-radius: 8px; }
+.stApp button { min-height: 44px; border-radius: 8px; transition: background .18s ease, transform .18s ease; }
+.stApp button:hover { transform: translateY(-1px); }
+.stApp button:active { transform: translateY(0); }
+.stApp button:disabled { opacity: .55; transform: none; }
+.stApp :is(button,a,input,textarea):focus-visible { outline: 3px solid #aa8242; outline-offset: 3px; }
+[data-testid="stExpander"] { background: #fff; border-color: #d7e1db; border-radius: 10px; }
+[data-testid="stExpander"] summary { min-height: 48px; }
+[data-testid="stAlert"], [data-testid="stDataFrame"] { border-radius: 10px; }
+[data-testid="stMetric"] { padding: 1rem 0; border-bottom: 1px solid #d7e1db; }
+[data-testid="stCaptionContainer"] { color: #52665c; }
+::selection { background: #c6ddce; color: #183b31; }
+@media (max-width: 768px) {
+  .stMainBlockContainer { padding: 2rem 1rem 3rem; }
+  .stApp h1 { font-size: 2rem; }
+  .stApp h2 { font-size: 1.4rem; }
+  [data-testid="stForm"] { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp *, .stApp *::before, .stApp *::after { transition: none !important; animation: none !important; }
+}

@@ -4,7 +4,7 @@ enableStaticServing = true
 showSidebarNavigation = false
 [theme]
 base = "light"
-primaryColor = "#8F6A2A"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F6F2EC"
-textColor = "#302617"
+primaryColor = "#245C50"
+backgroundColor = "#F3F6F4"
+secondaryBackgroundColor = "#E8EFEA"
+textColor = "#203B34"

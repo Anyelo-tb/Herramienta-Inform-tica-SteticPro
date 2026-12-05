@@ -21,13 +21,15 @@ def configure_page(title):
     css = (Path(__file__).resolve().parents[1] / "static/tema.css").read_text()
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
     with st.sidebar:
-        st.html('<div class="firma">Punto Láser<small>CENTER · STETICPRO</small></div>')
-        for path, label, icon in NAV:
-            st.page_link(path, label=label, icon=f":material/{icon}:")
+        st.html('<div class="firma">Punto Láser<small>SteticPro · Gestión del centro</small></div>')
+        for heading, entries in [("Atención diaria", NAV[:3]), ("Resultados", NAV[3:6]), ("Administración", NAV[6:])]:
+            st.caption(heading)
+            for path, label, icon in entries:
+                st.page_link(path, label=label, icon=f":material/{icon}:")
         st.divider()
-        for key, label in [("tecnica", "Notación técnica"), ("anonimo", "Ocultar nombres en la maqueta")]:
-            st.session_state[key] = st.toggle(label, value=st.session_state.get(key, False), key=f"_{key}")
-        with st.expander("Acerca de"):
+        with st.expander("Preferencias de visualización"):
+            for key, label in [("tecnica", "Notación técnica"), ("anonimo", "Ocultar nombres en la maqueta")]:
+                st.session_state[key] = st.toggle(label, value=st.session_state.get(key, False), key=f"_{key}")
             st.caption("SteticPro · Punto Láser Center. Hora de Bogotá. Datos locales en SQLite.")
 
 
