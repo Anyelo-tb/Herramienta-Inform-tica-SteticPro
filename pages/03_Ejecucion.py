@@ -10,7 +10,6 @@ import streamlit as st
 from components.ui import configure_page, render_page_header
 from components.lenguaje import termino, pendiente
 
-from components.ejecucion.linea_tiempo import render_execution_timeline
 from database.connection import initialize_database
 from database.seed import seed_initial_data
 from services.ejecucion_service import (
@@ -293,10 +292,6 @@ else:
                     st.rerun()
                 except ExecutionValidationError as exc:
                     st.error(str(exc))
-
-    st.divider()
-    st.subheader("Cronograma de la jornada")
-    render_execution_timeline(execution)
 
     st.divider()
     st.subheader("Validación de la jornada")

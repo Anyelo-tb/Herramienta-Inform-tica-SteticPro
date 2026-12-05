@@ -292,6 +292,7 @@ if flash_message:
 
 st.divider()
 st.subheader(f"Agenda del día · {selected_day.strftime('%d/%m/%Y')}")
+st.subheader("Cronograma de la jornada")
 if not day_agenda.get("appointments"):
     st.info("Todavía no hay citas registradas para esta fecha.")
 else:
