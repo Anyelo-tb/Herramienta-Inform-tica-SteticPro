@@ -4,7 +4,7 @@ import pytest
 from components.agenda.linea_tiempo import render_agenda_timeline
 
 
-@pytest.mark.parametrize("duration,end,links", [(45, "09:45", 3), (5, "09:05", 1)])
+@pytest.mark.parametrize("duration,end,links", [(45, "09:45", 4), (5, "09:05", 2)])
 def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch, duration, end, links):
     from components.agenda import linea_tiempo, rejilla
 

@@ -1,17 +1,58 @@
-.rejilla { display: grid; grid-template-columns: 4em repeat(4,minmax(0,1fr)); gap: 3px; font-size: .85rem; }
-.pista { position: relative; background: var(--page); border-top: 1px solid var(--border); }
-.bloque { box-sizing: border-box; position: absolute; background: var(--appointment); width: 100%; padding-inline: 4px; overflow: hidden; border: 1px solid var(--border); color: var(--ink) !important; text-decoration: none !important; }
-.pausa { background: var(--pause); }
-.laser { background: var(--machine); }
-.propuesta { background: var(--selected); border: 1px dashed var(--primary); }
-.bloque:focus-visible { height: auto !important; min-height: 44px; z-index: 2; outline: 3px solid var(--focus); }
-.agenda-lista { margin-top: 1rem; color: var(--ink); }
-.agenda-lista summary { min-height: 44px; cursor: pointer; padding: .75rem; }
-.agenda-lista section { margin-block: 1rem; }
-.agenda-lista ul { list-style: none; padding: 0; }
-.agenda-lista li { border-bottom: 1px solid var(--border); padding-block: .4rem; overflow-wrap: anywhere; }
-.agenda-lista a { display: flex; align-items: center; min-height: 44px; padding: .5rem; color: var(--primary); }
-@media (max-width: 600px) {
-  .rejilla { display: none; }
-  .agenda-lista summary { font-weight: 700; }
+.schedule-toolbar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .5rem 0 1.2rem; }
+.schedule-range { font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.schedule-legend { display: flex; gap: 1rem; color: var(--muted); font-size: .8rem; }
+.schedule-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.schedule-legend span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.schedule-legend .legend-machine::before { background: #a75c22; }
+.schedule-legend .legend-pause::before { background: #7c8390; }
+.timeline-scroll { max-height: 680px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; padding-bottom: 1rem; scrollbar-width: thin; }
+.timeline-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.rejilla { display: grid; grid-template-columns: 68px repeat(var(--resource-count), minmax(140px,1fr)); font-size: .85rem; }
+.timeline-heading { position: sticky; top: 0; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; align-items: start; justify-content: center; gap: .35rem; height: 72px; padding: .75rem .8rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+.timeline-heading strong { font-weight: 700; }
+.timeline-heading > span { font-size: .75rem; color: var(--muted); }
+.time-column > .timeline-heading { color: var(--muted); font-size: .75rem; }
+.time-axis { position: relative; margin-top: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hour-label { position: absolute; inset-inline: 0 10px; text-align: end; transform: translateY(-50%); font-size: .75rem; }
+.resource-column { min-width: 0; }
+.pista { position: relative; margin: 12px 6px 0; }
+.hour-line { position: absolute; inset-inline: -6px; border-top: 1px solid #e9ecf1; pointer-events: none; }
+.bloque { position: absolute; inset-inline: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 7px 9px; overflow: hidden; border-radius: 7px; background: var(--surface-warm); color: var(--ink) !important; text-decoration: none !important; line-height: 1.3; border: 1px solid #d9e4ff; }
+.bloque time { font-size: .72rem; color: var(--primary); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bloque strong { font-size: .8rem; font-weight: 600; overflow-wrap: anywhere; }
+a.bloque { transition: background .15s ease; }
+a.bloque:hover { background: var(--selected); }
+.bloque.pausa { background: #f3f4f6; border-color: #e5e7eb; }
+.bloque.pausa time { color: var(--muted); }
+.bloque.laser { background: #fff3e8; border-color: #f3dfce; }
+.bloque.laser time { color: #875021; }
+.bloque.propuesta { background: white; border: 1px dashed var(--primary); }
+.bloque:focus-visible { height: auto !important; min-height: 44px; z-index: 4; outline: 3px solid var(--focus); outline-offset: 2px; }
+.agenda-lista { margin-top: 1.8rem; color: var(--ink); }
+.agenda-lista > summary { min-height: 48px; cursor: pointer; padding: .75rem 0; font-size: 1.1rem; font-weight: 700; }
+.resource-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 2rem; margin-top: .5rem; align-items: start; }
+.resource-detail { min-width: 0; border-top: 1px solid var(--border); }
+.resource-detail > summary { display: flex; align-items: center; gap: .75rem; min-height: 52px; padding: .75rem .25rem; cursor: pointer; }
+.resource-detail > summary::after { content: '+'; margin-left: auto; color: var(--muted); font-size: 1.2rem; }
+.resource-detail[open] > summary::after { content: '−'; }
+.resource-detail > summary > span { color: var(--muted); font-size: .8rem; }
+.resource-detail ul { list-style: none; margin: 0; padding: 0; }
+.resource-event { border-top: 1px solid #edf0f4; }
+.resource-event a, .resource-row { display: flex; align-items: start; gap: 1.1rem; padding: .9rem .25rem; min-height: 44px; color: var(--ink); text-decoration: none; }
+.resource-event a:hover { background: var(--surface-warm); }
+.resource-time { flex: 0 0 46px; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.resource-time > span { display: block; font-weight: 400; color: var(--muted); margin-top: .25rem; }
+.resource-treatment { min-width: 0; overflow-wrap: anywhere; }
+.resource-treatment strong { display: block; font-size: .9rem; font-weight: 600; }
+.resource-treatment small { display: block; color: var(--muted); margin-top: .25rem; font-size: .8rem; }
+.resource-empty { padding: .75rem .25rem 1rem; color: var(--muted); font-size: .85rem; }
+.agenda-lista :is(summary,a):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .timeline-scroll { display: none; }
+  .resource-details { grid-template-columns: 1fr; gap: .5rem; }
+  .agenda-lista { margin-top: .5rem; }
+  .schedule-toolbar { align-items: start; flex-direction: column; gap: .6rem; padding-bottom: .5rem; }
+  .resource-event a, .resource-row { padding: 1rem .25rem; }
+  .resource-treatment strong { font-size: 1rem; }
 }
+@media (prefers-reduced-motion: reduce) { a.bloque { transition: none; } }
