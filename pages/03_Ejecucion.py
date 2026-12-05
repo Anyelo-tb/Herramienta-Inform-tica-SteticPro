@@ -102,13 +102,8 @@ if execution["tau_missing"]:
 if jornada["estado"] == "cerrada":
     st.success("La jornada está cerrada. Sus registros están protegidos contra modificaciones.")
     st.page_link("pages/04_Evaluacion.py", label="Consultar evaluación de esta jornada", icon=":material/insights:")
-    confirm_reopen = st.checkbox(
-        "Confirmo que deseo reabrir esta jornada para corregir sus registros.",
-        key=f"confirm_reopen_{jornada['id']}_{jornada.get('reaperturas', 0)}",
-    )
     if st.button(
         "Reabrir jornada",
-        disabled=not confirm_reopen,
         type="secondary",
         key=f"reopen_jornada_{jornada['id']}",
     ):
@@ -208,14 +203,10 @@ else:
                     f"La hora actual ({current_clock}) supera el límite de tolerancia "
                     f"(aproximadamente {deadline_clock}). Confirma si no hubo llegada registrada."
                 )
-                tolerance_confirmation = st.checkbox(
-                    "Confirmo cancelar esta cita por tolerancia vencida.",
-                    key=f"confirm_tolerance_{appointment_id}",
-                )
                 if st.button(
-                    "Confirmar cancelación por tolerancia",
+                    "Cancelar por tolerancia vencida",
                     key=f"cancel_tolerance_{appointment_id}",
-                    disabled=not tolerance_confirmation or execution["tau_missing"],
+                    disabled=execution["tau_missing"],
                 ):
                     try:
                         mark_tolerance_cancellation(
@@ -229,14 +220,10 @@ else:
                         st.error(str(exc))
 
             if visual_status in {"pendiente", "registro_parcial"}:
-                absent_confirmation = st.checkbox(
-                    "Confirmo que el cliente no asistió.",
-                    key=f"confirm_no_show_{appointment_id}",
-                )
                 if st.button(
                     "Marcar como no asistió",
                     key=f"no_show_{appointment_id}",
-                    disabled=not absent_confirmation or has_arrival,
+                    disabled=has_arrival,
                 ):
                     try:
                         mark_no_show(appointment_id)
@@ -316,14 +303,10 @@ else:
                 f"Quedan {len(unfinished)} cita(s) sin estado final. Todas deben resolverse "
                 "antes de cerrar la jornada."
             )
-        close_confirmation = st.checkbox(
-            "Confirmo que revisé los registros y deseo cerrar la jornada.",
-            key=f"confirm_close_{jornada['id']}_{jornada.get('reaperturas', 0)}",
-        )
         if st.button(
             "Cerrar jornada",
             type="primary",
-            disabled=bool(unfinished) or not close_confirmation,
+            disabled=bool(unfinished),
             key=f"close_jornada_{jornada['id']}",
         ):
             try:

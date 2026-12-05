@@ -107,14 +107,9 @@ if evaluation is None:
             "que están actualmente configurados; se guardarán como fuente explícita de esta evaluación "
             "sin modificar los ajustes original de la jornada."
         )
-        confirm_current_weights = st.checkbox(
-            "Confirmo que autorizo utilizar w1, w2 y w3 de la Configuración vigente para esta evaluación.",
-            key=f"authorize_current_weights_{selected_jornada['id']}",
-        )
         if st.button(
             "Calcular con los pesos vigentes",
             type="primary",
-            disabled=not confirm_current_weights,
         ):
             try:
                 evaluate_closed_jornada(

@@ -28,14 +28,6 @@ with database_connection() as connection:
     jornadas_con_citas = agenda_repository.list_open_jornadas_with_appointments(
         connection
     )
-st.session_state["has_open_snapshot_journeys"] = bool(jornadas_con_citas)
-snapshot_signature = tuple(
-    (item["id"], item["fecha"], item["citas_registradas"], item["citas_confirmadas"])
-    for item in jornadas_con_citas
-)
-if st.session_state.get("snapshot_signature") != snapshot_signature:
-    st.session_state["snapshot_signature"] = snapshot_signature
-    st.session_state["confirm_snapshot_config_change"] = not bool(jornadas_con_citas)
 
 if jornadas_con_citas:
     total_citas = sum(item["citas_registradas"] for item in jornadas_con_citas)
@@ -46,12 +38,6 @@ if jornadas_con_citas:
         "Las jornadas conservan sus ajustes. Los cambios se aplican "
         "a jornadas nuevas."
     )
-    st.checkbox(
-        "Entiendo que las jornadas ya agendadas conservan sus ajustes.",
-        key="confirm_snapshot_config_change",
-    )
-else:
-    st.session_state["confirm_snapshot_config_change"] = True
 
 render_completion_panel()
 st.divider()

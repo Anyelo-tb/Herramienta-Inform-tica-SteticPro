@@ -99,8 +99,6 @@ def render_global_parameters() -> None:
 
         submitted = st.form_submit_button(
             "Guardar ajustes", type="primary",
-            disabled=(st.session_state.get("has_open_snapshot_journeys", False)
-                      and not st.session_state.get("confirm_snapshot_config_change", False)),
         )
 
     if submitted:

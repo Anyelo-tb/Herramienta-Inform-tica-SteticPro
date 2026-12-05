@@ -26,8 +26,6 @@ def render_buffers() -> None:
                 end = st.text_input("Hora final (HH:mm)", placeholder="HH:mm")
             submitted = st.form_submit_button(
                 "Agregar pausa", type="primary",
-                disabled=(st.session_state.get("has_open_snapshot_journeys", False)
-                          and not st.session_state.get("confirm_snapshot_config_change", False)),
             )
         if submitted:
             try:
@@ -67,15 +65,11 @@ def render_buffers() -> None:
                     )
                 save = st.form_submit_button(
                     "Guardar cambios",
-                    disabled=(st.session_state.get("has_open_snapshot_journeys", False)
-                              and not st.session_state.get("confirm_snapshot_config_change", False)),
                 )
             delete_col, _ = st.columns([1, 4])
             with delete_col:
                 delete = st.button(
                     "Eliminar", key=f"delete_buffer_{buffer['id']}",
-                    disabled=(st.session_state.get("has_open_snapshot_journeys", False)
-                              and not st.session_state.get("confirm_snapshot_config_change", False)),
                 )
 
             if save:

@@ -28,8 +28,6 @@ def render_cabins() -> None:
                 )
                 if st.button(
                     "Guardar", key=f"save_cabin_{cabin_id}",
-                    disabled=(st.session_state.get("has_open_snapshot_journeys", False)
-                              and not st.session_state.get("confirm_snapshot_config_change", False)),
                 ):
                     try:
                         update_cabin(cabin_id, name, staff)

@@ -199,14 +199,10 @@ with col_restore:
     if uploaded is not None:
         import hashlib
         restore_key = hashlib.sha256(uploaded.getvalue()).hexdigest()[:12]
-    confirmed = st.checkbox(
-        "Confirmo que deseo reemplazar la base de datos actual por el respaldo seleccionado.",
-        key=f"confirm_database_restore_{restore_key}",
-        disabled=uploaded is None,
-    )
+    st.caption("Restaurar reemplaza la base actual por el respaldo seleccionado y guarda una copia de la base anterior.")
     if st.button(
-        "Restaurar base de datos",
-        disabled=uploaded is None or not confirmed,
+        "Restaurar y reemplazar base de datos",
+        disabled=uploaded is None,
         key=f"restore_database_button_{restore_key}",
     ):
         try:

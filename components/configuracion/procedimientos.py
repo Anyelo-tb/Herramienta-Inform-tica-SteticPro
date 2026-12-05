@@ -93,7 +93,7 @@ def render_procedures() -> None:
             key=new_key("machine"),
             help="Debes definirlo explícitamente para cada procedimiento nuevo.",
         )
-        active = st.checkbox("Procedimiento activo", value=True, key=new_key("active"))
+        active = st.toggle("Procedimiento activo", value=True, key=new_key("active"))
         _render_delta_preview(
             name, mu, sigma, rho,
             None if machine_choice == "Sin definir" else machine_choice == "Sí",
@@ -101,8 +101,6 @@ def render_procedures() -> None:
         )
         if st.button(
             "Crear procedimiento", type="primary", key=new_key("submit"),
-            disabled=(st.session_state.get("has_open_snapshot_journeys", False)
-                      and not st.session_state.get("confirm_snapshot_config_change", False)),
         ):
             try:
                 create_procedure(
@@ -169,15 +167,13 @@ def render_procedures() -> None:
                         rho = st.text_input(termino("ρ") + " (min)", key=f"{key_prefix}_rho")
                     flags = st.columns(2)
                     with flags[0]:
-                        machine = st.checkbox("Requiere máquina láser", key=machine_key)
+                        machine = st.toggle("Requiere máquina láser", key=machine_key)
                     with flags[1]:
-                        active = st.checkbox("Activo", key=active_key)
+                        active = st.toggle("Activo", key=active_key)
 
                     _render_delta_preview(name, mu, sigma, rho, machine, configuration)
                     if st.button(
                         "Guardar procedimiento", key=f"save_{procedure_id}",
-                        disabled=(st.session_state.get("has_open_snapshot_journeys", False)
-                                  and not st.session_state.get("confirm_snapshot_config_change", False)),
                     ):
                         try:
                             update_procedure(
