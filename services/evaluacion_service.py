@@ -79,12 +79,12 @@ def _appointments_from_records(
         status = item.get("estado_final")
         if status is None:
             raise EvaluationValidationError(
-                f"La cita #{item.get('cita_id')} todavía no tiene estado final."
+                f"La cita #{item.get('numero_dia', item.get('cita_id'))} todavía no tiene estado final."
             )
         procedure = procedure_by_id.get(int(item["procedimiento_id"]))
         if procedure is None:
             raise EvaluationValidationError(
-                f"No se encontró el procedimiento del snapshot para la cita #{item['cita_id']}."
+                f"No se encontró el procedimiento del snapshot para la cita #{item['numero_dia']}."
             )
 
         def relative_clock(field: str) -> int | None:
@@ -106,7 +106,7 @@ def _appointments_from_records(
             )
         except (TypeError, ValueError) as exc:
             raise EvaluationValidationError(
-                f"Los datos de ejecución de la cita #{item.get('cita_id')} no son válidos: {exc}"
+                f"Los datos de ejecución de la cita #{item.get('numero_dia', item.get('cita_id'))} no son válidos: {exc}"
             ) from exc
     return tuple(results)
 

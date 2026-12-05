@@ -270,8 +270,12 @@ if pending and pending.get("day") == selected_day.isoformat():
                 )
                 st.session_state.pop("agenda_pending_search", None)
                 st.session_state.pop("agenda_suggestions", None)
+                numero_dia = next(
+                    item["numero_dia"] for item in get_day_agenda(selected_day)["appointments"]
+                    if item["id"] == appointment_id
+                )
                 st.session_state["agenda_flash_message"] = (
-                    f"Cita #{appointment_id} confirmada correctamente."
+                    f"Cita #{numero_dia} confirmada correctamente."
                 )
                 st.rerun()
             except (AgendaValidationError, ValueError) as exc:

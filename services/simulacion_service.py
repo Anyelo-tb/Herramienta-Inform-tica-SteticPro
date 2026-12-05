@@ -140,13 +140,13 @@ def build_simulation_inputs(
         status = item.get("estado_final")
         if status is None:
             raise SimulationValidationError(
-                f"La cita #{item.get('cita_id')} no tiene un estado final para simular."
+                f"La cita #{item.get('numero_dia', item.get('cita_id'))} no tiene un estado final para simular."
             )
         procedure_id = int(item["procedimiento_id"])
         procedure = procedures.get(procedure_id)
         if procedure is None:
             raise SimulationValidationError(
-                f"No se encontró el procedimiento del snapshot para la cita #{item['cita_id']}."
+                f"No se encontró el procedimiento del snapshot para la cita #{item['numero_dia']}."
             )
         scheduled_start = int(item["s_n"])
         arrival = _relative_clock(item.get("llegada_real"), "Llegada real", opening_minutes)
@@ -177,7 +177,7 @@ def build_simulation_inputs(
             )
         except (TypeError, ValueError, EngineValidationError) as exc:
             raise SimulationValidationError(
-                f"Los registros de ejecución de la cita #{item.get('cita_id')} no son válidos: {exc}"
+                f"Los registros de ejecución de la cita #{item.get('numero_dia', item.get('cita_id'))} no son válidos: {exc}"
             ) from exc
 
     if not observations:

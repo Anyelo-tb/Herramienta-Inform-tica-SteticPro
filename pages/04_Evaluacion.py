@@ -188,12 +188,13 @@ metadata = {
     int(item["appointment_id"]): item
     for item in inputs.get("appointment_metadata", [])
 }
+numbers = {key: index for index, key in enumerate(sorted(metadata), 1)}
 appointment_rows = []
 for item in result["appointments"]:
     metadata_item = metadata.get(int(item["appointment_id"]), {})
     appointment_rows.append(
         {
-            "Cita": f"#{item['appointment_id']}",
+            "Cita": f"#{numbers[int(item['appointment_id'])]}",
             "Cliente": metadata_item.get("client_name") or "—",
             "Procedimiento": metadata_item.get("procedure_name") or "—",
             "Cabina": item["cabin_id"],
@@ -213,7 +214,7 @@ for item in result["appointments"]:
     metadata_item = metadata.get(int(item["appointment_id"]), {})
     comparison_rows.append(
         {
-            "Cita": f"#{item['appointment_id']}",
+            "Cita": f"#{numbers[int(item['appointment_id'])]}",
             "Cliente": metadata_item.get("client_name") or "—",
             "Cabina": item["cabin_id"],
             "Estado": _status_label(item["final_status"]),

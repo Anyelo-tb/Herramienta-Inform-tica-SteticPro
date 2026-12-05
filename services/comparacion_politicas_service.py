@@ -32,9 +32,10 @@ def comparar_jornada(day, database_path=None):
                     raise ValueError()
                 windows[record['cita_id']] = tuple(clock_to_minutes(validate_clock_time(window[key], key)) - opening if window[key] else None for key in ('desde', 'hasta'))
             except (KeyError, TypeError, ValueError):
-                raise SimulationValidationError(f"Falta la ventana horaria original de la cita #{record['cita_id']}.")
+                raise SimulationValidationError(f"Falta la ventana horaria original de la cita #{record['numero_dia']}.")
         result = compare(observations, windows, procedures=procedures, parameters=parameters,
                          buffers=buffers, tolerance=tolerance, weights=weight_obj)
+        result['appointment_numbers'] = {str(r['cita_id']): r['numero_dia'] for r in records}
         result['opening'] = snapshot['parameters']['apertura']
         result['date'] = day.isoformat()
         result['horizon'] = parameters.horizon_minutes
@@ -51,4 +52,9 @@ def comparar_jornada(day, database_path=None):
 
 def listar_comparaciones(day, database_path=None):
     with database_connection(database_path) as connection:
-        return politicas_repository.listar(connection, day)
+        runs = politicas_repository.listar(connection, day)
+        records = ejecucion_repository.list_day_executions(connection, day)
+        numbers = {str(r["cita_id"]): r["numero_dia"] for r in records}
+        for run in runs:
+            run["resultado"].setdefault("appointment_numbers", numbers)
+        return runs

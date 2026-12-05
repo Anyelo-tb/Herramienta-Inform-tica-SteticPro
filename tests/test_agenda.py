@@ -400,3 +400,26 @@ def test_open_jornada_with_only_cancelled_appointments_keeps_snapshot_warning(da
     assert len(open_jornadas) == 1
     assert open_jornadas[0]["citas_registradas"] == 1
     assert open_jornadas[0]["citas_confirmadas"] == 0
+
+
+def test_daily_numbers_restart_and_survive_cancellation(database_path):
+    from datetime import timedelta
+    from repositories.ejecucion_repository import list_day_executions
+
+    prepare_ready_configuration(database_path)
+    first = confirm_slot(database_path)
+    other_day = REQUESTED_DAY + timedelta(days=1)
+    other = confirm_appointment(
+        other_day, customer_name="Otro día", customer_phone="3001234567",
+        procedure_id=machine_procedure_id(database_path),
+        selected_start_minute=0, selected_cabin_id=1, database_path=database_path,
+    )
+    second = confirm_slot(database_path, start=300)
+    cancel_appointment(first, database_path=database_path)
+    with database_connection(database_path) as connection:
+        rows = agenda_repository.list_day_appointments(connection, REQUESTED_DAY)
+        assert {r["id"]: r["numero_dia"] for r in rows} == {first: 1, second: 2}
+        rows = agenda_repository.list_day_appointments(connection, other_day)
+        assert [(r["id"], r["numero_dia"]) for r in rows] == [(other, 1)]
+        rows = list_day_executions(connection, REQUESTED_DAY)
+        assert {r["cita_id"]: r["numero_dia"] for r in rows} == {first: 1, second: 2}

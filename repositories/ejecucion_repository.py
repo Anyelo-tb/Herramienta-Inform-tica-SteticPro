@@ -20,6 +20,8 @@ def list_day_executions(
     rows = connection.execute(
         """
         SELECT
+            (SELECT COUNT(*) FROM citas AS numbered
+             WHERE numbered.jornada_id = c.jornada_id AND numbered.id <= c.id) AS numero_dia,
             c.id AS cita_id,
             c.jornada_id,
             c.cliente_id,

@@ -13,7 +13,7 @@ def resumen(result):
 
 
 def asignaciones(result):
-    return [dict(Política=r['policy'], Cita=p['appointment_id'], Cabina=p['cabin_id'],
+    return [dict(Política=r['policy'], Cita=result['appointment_numbers'][str(p['appointment_id'])], Cabina=p['cabin_id'],
         Procedimiento=result['procedures'].get(str(p['procedure_id']),str(p['procedure_id'])),
         Inicio=p['start_minute'], Fin=p['start_minute']+p['reserved_minutes'], Máquina=p['requires_machine'])
         for r in result['results'] for p in r['placements']]
@@ -22,7 +22,7 @@ def asignaciones(result):
 def tablas(result):
     return {'Resumen':resumen(result), 'Asignaciones':asignaciones(result),
         'Referencia real':[{k:result['real'][v] for k,v in METRICS.items()}],
-        'No asignadas':[dict(Política=r['policy'],Cita=i) for r in result['results'] for i in r['missing']],
+        'No asignadas':[dict(Política=r['policy'],Cita=result['appointment_numbers'][str(i)]) for r in result['results'] for i in r['missing']],
         'Metodología':[dict(Fecha=result['date'],Excluidas=result['excluded'],Orden='ID ascendente',**result['weights'])]}
 
 

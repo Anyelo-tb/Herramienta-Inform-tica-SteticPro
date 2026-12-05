@@ -17,10 +17,10 @@ def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch):
             "buffers": [{"inicio_hora": "12:00", "fin_hora": "13:00", "etiqueta": "Almuerzo"}],
         },
         "appointments": [
-            {"id": 1, "procedimiento_id": 1, "c_n": 2, "s_n": 60,
+            {"id": 1, "numero_dia": 1, "procedimiento_id": 1, "c_n": 2, "s_n": 60,
              "delta_reservado": 45, "cliente_nombre": "Cliente",
              "estado": "confirmada"},
-            {"id": 2, "procedimiento_id": 1, "c_n": 1, "s_n": 120,
+            {"id": 2, "numero_dia": 2, "procedimiento_id": 1, "c_n": 1, "s_n": 120,
              "delta_reservado": 30, "cliente_nombre": "Cancelada",
              "estado": "cancelada"},
         ],

@@ -49,12 +49,12 @@ if not complete.empty:
     st.bar_chart(complete[['Z1','Z2','Z3']],stack=False,color=['#8F6A2A','#5E8C6A','#5B7C8D'])
 selected=st.selectbox('Agenda generada por política',result['results'],format_func=lambda r:r['policy'])
 if selected['missing']:
-    st.warning('Agenda incompleta. Citas sin ubicar: '+', '.join(map(str,selected['missing'])))
+    st.warning('Agenda incompleta. Citas sin ubicar: '+', '.join((str(result['appointment_numbers'][str(i)]) for i in selected['missing'])))
 payload=dict(cierre_min=result['horizon'],reloj_apertura=result['opening'],
     cabinas=[dict(id=i,nombre=f'Cabina {i}') for i in (1,2,3)],
     pausas=[dict(inicio=b['interval']['start_minute'],fin=b['interval']['end_minute'],etiqueta=b['label']) for b in result['buffers']],
     citas=[dict(cabina=p['cabin_id'],inicio=p['start_minute'],fin=p['start_minute']+p['reserved_minutes'],
-                estado='agendada',usa_maquina=p['requires_machine'],procedimiento=f"Cita #{p['appointment_id']}") for p in selected['placements']])
+                estado='agendada',usa_maquina=p['requires_machine'],procedimiento=f"Cita #{result['appointment_numbers'][str(p['appointment_id'])]}") for p in selected['placements']])
 render_rejilla(payload)
 st.dataframe([r for r in asignaciones(result) if r['Política']==selected['policy']],hide_index=True)
 st.caption('Inicio y fin de la tabla se expresan en minutos desde la apertura.')

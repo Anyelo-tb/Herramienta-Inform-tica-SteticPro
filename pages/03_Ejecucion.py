@@ -146,7 +146,7 @@ else:
         has_arrival = bool(item.get("llegada_real"))
         visual_status = item["estado_visual"]
         with st.expander(
-            f"Cita #{appointment_id} · {item['cliente_nombre']} · "
+            f"Cita #{item['numero_dia']} · {item['cliente_nombre']} · "
             f"{procedure.get('nombre', 'Procedimiento')} · {_status_label(item.get('estado_final'), visual_status)}",
             expanded=visual_status in {"pendiente", "registro_parcial"},
         ):

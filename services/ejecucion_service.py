@@ -493,7 +493,7 @@ def close_jornada(
         }
         for item in appointments:
             final_status = item.get("estado_final")
-            appointment_label = f"#{item['cita_id']} · {item['cliente_nombre']}"
+            appointment_label = f"#{item['numero_dia']} · {item['cliente_nombre']}"
             if item["cita_estado"] == "cancelada" and final_status is None:
                 continue
             if final_status not in _FINAL_STATES:

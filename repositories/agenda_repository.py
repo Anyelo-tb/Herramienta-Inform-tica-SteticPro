@@ -72,6 +72,8 @@ def list_day_appointments(
     rows = connection.execute(
         f"""
         SELECT
+            (SELECT COUNT(*) FROM citas AS numbered
+             WHERE numbered.jornada_id = c.jornada_id AND numbered.id <= c.id) AS numero_dia,
             c.id, c.jornada_id, c.cliente_id, c.procedimiento_id,
             c.s_n, c.c_n, c.delta_reservado, c.estado, c.origen,
             c.registro_decision, c.creada_en, c.cancelada_en,

@@ -49,7 +49,7 @@ def _render_appointment_card(
         st.markdown(f"**{event['start_clock']} – {event['end_clock']}**")
         st.write(f"{appointment['cliente_nombre']} · {procedure.get('nombre', 'Procedimiento histórico')}")
         st.caption(
-            f"{label} · Cita #{appointment['id']} · Origen: {appointment['origen']}"
+            f"{label} · Cita #{appointment['numero_dia']} · Origen: {appointment['origen']}"
         )
         if allow_cancel and state == "confirmada":
             with st.expander("Opciones de la cita"):
@@ -62,7 +62,7 @@ def _render_appointment_card(
                     try:
                         cancel_appointment(int(appointment["id"]))
                         st.session_state["agenda_flash_message"] = (
-                            f"La cita #{appointment['id']} fue cancelada y su bloque quedó disponible."
+                            f"La cita #{appointment['numero_dia']} fue cancelada y su bloque quedó disponible."
                         )
                         st.rerun()
                     except ValueError as exc:
@@ -100,6 +100,6 @@ def render_agenda_timeline(
         for cita in citas:
             numero = int(cita["id"])
             st.html(f'<span id="cita-{numero}"></span>')
-            with st.expander(f"Cita #{numero} · {cita['cliente_nombre']}"):
+            with st.expander(f"Cita #{cita['numero_dia']} · {cita['cliente_nombre']}"):
                 _render_appointment_card(_appointment_event(cita, _procedure_map(agenda["snapshot"]), p["reloj_apertura"]),
                                          allow_cancel=True, requested_day=requested_day)

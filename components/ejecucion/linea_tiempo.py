@@ -72,7 +72,7 @@ def render_execution_timeline(execution: dict[str, Any]) -> None:
                     st.markdown(f"**{planned_start} – {planned_end}**")
                     st.write(f"{item['cliente_nombre']} · {procedure.get('nombre', 'Procedimiento')}")
                     st.caption(
-                        f"Cita #{item['cita_id']} · {_STATUS_LABELS.get(item['estado_visual'], item['estado_visual'])}"
+                        f"Cita #{item['numero_dia']} · {_STATUS_LABELS.get(item['estado_visual'], item['estado_visual'])}"
                     )
                     if item.get("inicio_real") or item.get("fin_real"):
                         st.write(
@@ -99,7 +99,7 @@ def render_execution_timeline(execution: dict[str, Any]) -> None:
             )
             with st.container(border=True):
                 st.markdown(f"**{start} – {end}**")
-                st.write(f"Cita #{item['cita_id']} · {item['cliente_nombre']}")
+                st.write(f"Cita #{item['numero_dia']} · {item['cliente_nombre']}")
                 st.caption(_STATUS_LABELS.get(item["estado_visual"], item["estado_visual"]))
                 if item.get("inicio_real") or item.get("fin_real"):
                     st.write(

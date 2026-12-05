@@ -20,6 +20,7 @@ def render_comparison_timeline(inputs: dict[str, Any], result: dict[str, Any]) -
         int(item["appointment_id"]): item
         for item in inputs.get("appointment_metadata", [])
     }
+    numbers = {key: index for index, key in enumerate(sorted(metadata), 1)}
     opening = str(inputs["apertura"])
     rows: list[dict[str, Any]] = []
     y_order: list[str] = []
@@ -33,7 +34,7 @@ def render_comparison_timeline(inputs: dict[str, Any], result: dict[str, Any]) -
         cabin_id = int(appointment["cabin_id"])
         metadata_item = metadata.get(appointment_id, {})
         title = (
-            f"Cita #{appointment_id} · {metadata_item.get('client_name') or 'Cliente'} · "
+            f"Cita #{numbers[appointment_id]} · {metadata_item.get('client_name') or 'Cliente'} · "
             f"{metadata_item.get('procedure_name') or 'Procedimiento'}"
         )
         start = float(appointment["scheduled_start_minute"])
