@@ -1,5 +1,11 @@
 # Recorrer la jornada
 
+## Recepción de hoy
+
+En Inicio, **Próxima cita** presenta la primera cita por horario que aún requiere inicio de atención. Incluye cliente, tratamiento, hora programada y cabina. Las citas con hora transcurrida siguen visibles mientras estén pendientes. **Registrar esta cita** abre el registro de la jornada.
+
+**Progreso de la jornada** cuenta pendientes, atendidas, canceladas e inasistencias. La barra representa las citas con un estado final registrado, incluidas cancelaciones e inasistencias. **Ver registros pendientes** abre Jornada de hoy con el filtro de pendientes activado. Desactiva **Mostrar solo citas pendientes** para consultar todos los registros.
+
 ## Acciones directas
 
 Pulsa el botón de la acción para cancelar por tolerancia, registrar una inasistencia, cerrar o reabrir una jornada, y calcular con los pesos vigentes. Los botones se habilitan cuando los datos permiten realizar la acción.

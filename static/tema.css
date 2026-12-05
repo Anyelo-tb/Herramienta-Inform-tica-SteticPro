@@ -97,6 +97,15 @@
 .agenda-empty strong { font: 600 1.6rem/1.15 Urbanist,sans-serif; }
 .agenda-empty p { font-size: .95rem; margin: 1rem 0 0; }
 ::selection { background: var(--selected); color: var(--ink); }
+.next-appointment { display: flex; gap: 1.25rem; padding: .5rem 0 1rem; }
+.next-appointment > time { font: 600 2rem Urbanist, sans-serif; color: var(--primary); font-variant-numeric: tabular-nums; }
+.next-appointment > div { min-width: 0; overflow-wrap: anywhere; }
+.next-appointment strong { font-size: 1.2rem; }
+.next-appointment p { margin: .3rem 0; }
+.next-appointment small { color: var(--muted); }
+.reception-action { display: inline-flex; align-items: center; min-height: 44px; padding: .65rem 1.1rem; border-radius: 8px; background: var(--button-secondary); color: white !important; font-weight: 700; text-decoration: none; margin-top: .5rem; }
+.reception-action:hover { background: var(--button-secondary-hover); }
+.st-key-section_day_progress [data-testid='stMetric'] { border: 0; padding: .25rem 0; }
 @media (max-width: 768px) {
   .stMainBlockContainer { padding: 1.8rem 1rem 3rem; }
   .stApp h1 { font-size: 2.5rem; }

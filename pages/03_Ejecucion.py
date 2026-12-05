@@ -122,6 +122,16 @@ for flash_warning in close_warnings_flash:
     st.warning(flash_warning)
 
 st.subheader("Registro por cita")
+only_pending = st.toggle(
+    "Mostrar solo citas pendientes",
+    value=st.query_params.get("pendientes") == "1",
+    key="execution_only_pending",
+)
+visible_appointments = appointments
+if only_pending:
+    visible_appointments = [item for item in appointments if item["estado_visual"] in {"pendiente", "registro_parcial"}]
+    if appointments and not visible_appointments:
+        st.info("Todas las citas de esta jornada tienen un estado final registrado.")
 if not appointments:
     st.info("No hay citas registradas en esta jornada.")
 else:
@@ -132,7 +142,7 @@ else:
     opening_minutes = clock_to_minutes(opening) if opening else None
     procedures = {int(item["id"]): item for item in snapshot.get("procedures", [])}
 
-    for item in appointments:
+    for item in visible_appointments:
         appointment_id = int(item["cita_id"])
         st.html(f'<span id="cita-{appointment_id}"></span>')
         procedure = procedures.get(int(item["procedimiento_id"]), {})
