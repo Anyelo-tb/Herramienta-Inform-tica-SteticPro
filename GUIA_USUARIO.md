@@ -2,7 +2,7 @@
 
 ## Ubicación de las tareas
 
-Agenda tiene **Agendar** y **Agenda del día**. Jornada de hoy tiene **Registros** y **Cierre**. Cierre del día organiza la evaluación en **Resumen**, **Detalles** y **Cronograma**.
+Agenda tiene **Agendar** y **Agenda del día**. Jornada de hoy tiene **Registros** y **Cierre**. Cierre del día presenta la evaluación, los detalles y el cronograma en una página de desplazamiento vertical.
 
 Comparación de políticas presenta **Resultados** y **Agendas**, con las descargas junto a la agenda seleccionada. Historial separa **Jornadas** y **Respaldos**. Ajustes del centro agrupa **General**, **Tratamientos** y **Recursos**. Dentro de Tratamientos, selecciona Activos o Inactivos en el filtro de estado.
 

@@ -63,6 +63,8 @@ Las fuentes locales usan font-display swap. Los datos horarios utilizan cifras t
 
 Las pantallas largas utilizan dos o tres pestañas principales. Los nombres expresan tareas o contenido, y los selectores de fecha comunes se ubican antes de las pestañas. Los estados de procedimientos se consultan mediante un filtro dentro de Tratamientos para evitar niveles de pestañas anidados. Inicio conserva sus accesos directos.
 
+Cierre del día utiliza una página vertical con paneles sucesivos para el resumen, los detalles y el cronograma, de acuerdo con la preferencia del usuario para este módulo.
+
 El menú agrupa atención diaria, resultados y administración. La marca se compone en dos líneas. Las preferencias de visualización viven en un desplegable. Inicio abre con la fecha y el título sobre azul, seguido por las acciones y el resumen real de reservas de cada cabina. Las cantidades expresan citas confirmadas y minutos reservados. La vista interactiva del centro y la lista de citas ocupan la siguiente fila. En móvil ambos componentes se apilan. Agenda delimita el formulario con una superficie azul clara y ofrece los ajustes guardados en un desplegable. Jornada de hoy conserva el registro por cita.
 
 Los cronogramas y tablas presentan datos reales guardados. Las transiciones de controles son breves y se desactivan con la preferencia de movimiento reducido.
