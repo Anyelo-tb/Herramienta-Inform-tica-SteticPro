@@ -145,9 +145,42 @@ def update_cabin(
         )
 
 
-def get_duration_suggestions(
+def get_duration_observations(
     database_path: str | Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Reservado para una fase posterior; no hay tabla de ejecuciones todavía."""
-    del database_path
-    return []
+    """Devuelve duraciones atendidas de jornadas cerradas (solo operación real)."""
+    with database_connection(database_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT
+                p.id AS procedimiento_id, p.nombre, p.categoria,
+                p.mu AS mu_configurada, p.sigma AS sigma_configurada,
+                e.inicio_real, e.fin_real
+            FROM procedimientos AS p
+            LEFT JOIN citas AS c ON c.procedimiento_id = p.id
+            LEFT JOIN jornadas AS j ON j.id = c.jornada_id AND j.estado = 'cerrada'
+            LEFT JOIN ejecuciones AS e ON e.cita_id = c.id
+                AND j.id IS NOT NULL
+                AND e.estado_final = 'atendida'
+                AND e.inicio_real IS NOT NULL AND e.fin_real IS NOT NULL
+            ORDER BY p.categoria, p.nombre, j.fecha, c.id
+            """
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def update_procedure_duration_field(
+    procedure_id: int,
+    field: str,
+    value: float,
+    database_path: str | Path | None = None,
+) -> None:
+    """Aplica únicamente μ o σ; no altera ρ ni el resto del procedimiento."""
+    if field not in {"mu", "sigma"}:
+        raise ValueError("Solo se pueden actualizar μ o σ desde las sugerencias.")
+    column = "mu" if field == "mu" else "sigma"
+    with database_connection(database_path) as connection:
+        connection.execute(
+            f"UPDATE procedimientos SET {column} = ? WHERE id = ?",
+            (float(value), int(procedure_id)),
+        )

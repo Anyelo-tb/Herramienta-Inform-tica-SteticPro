@@ -4,7 +4,7 @@ Aplicación interna para programar citas y evaluar agendas de Punto Láser Cente
 
 ## Estado actual
 
-**Fases 0–5 completadas.** La aplicación local integra Configuración, motor de planeación, Agenda, Ejecución y Evaluación.
+**Fases 0–6 completadas.** La aplicación local integra Configuración, motor de planeación, Agenda, Ejecución, Evaluación y Simulación.
 
 **Fase 3 — Agenda integrada.** La aplicación integra Configuración, el motor de planeación puro y la pantalla Agenda. Agenda muestra la recomendación Best-Fit/Least-Loaded, alternativas factibles, vista previa, línea de tiempo de las tres cabinas y la máquina láser, confirmación y cancelación.
 
@@ -12,7 +12,7 @@ Aplicación interna para programar citas y evaluar agendas de Punto Láser Cente
 
 **Fase 5 — Evaluación matemática.** El motor puro calcula `Z1` (espera promedio), `Z2` (tiempo extra promedio), `Z3` (inactividad promedio) y `Z` ponderado. La pantalla Evaluación muestra componentes crudos, contribuciones ponderadas, detalle por cita y por cabina, advertencias e insumos guardados para reproducibilidad.
 
-Las jornadas congelan un snapshot JSON de parámetros, procedimientos, buffers y cabinas al confirmar la primera cita. Las confirmaciones revalidan la disponibilidad dentro de una transacción SQLite. La simulación simplificada corresponde a la Fase 6.
+Las jornadas congelan un snapshot JSON de parámetros, procedimientos, buffers y cabinas al confirmar la primera cita. Las confirmaciones revalidan la disponibilidad dentro de una transacción SQLite. La simulación simplificada compara R (real), P (agenda original reproducida) y H (promedio de agendas reconstruidas con órdenes aleatorios).
 
 ## Requisitos
 
@@ -47,7 +47,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Streamlit mostrará la dirección local en la terminal y abrirá la aplicación en el navegador. La navegación lateral incluye Configuración, Agenda, Ejecución y Evaluación.
+Streamlit mostrará la dirección local en la terminal y abrirá la aplicación en el navegador. La navegación lateral incluye Configuración, Agenda, Ejecución, Evaluación y Simulación.
 
 ## Ejecutar pruebas
 
@@ -63,7 +63,7 @@ La primera ejecución crea `data/steticpro.sqlite3`. La carpeta `data/` está ex
 
 Para utilizar otra ruta local, define `STETICPRO_DB_PATH` antes de iniciar la aplicación.
 
-El esquema actual es la versión 5. Las migraciones agregan `bloques_buffer` (Fase 1), las tablas `clientes`, `jornadas` y `citas` (Fase 3), los registros `ejecuciones` y metadatos de cierre/reapertura (Fase 4), y `evaluaciones_jornada` (Fase 5). Se aplican automáticamente sobre bases de fases anteriores.
+El esquema actual es la versión 6. Las migraciones agregan `bloques_buffer` (Fase 1), las tablas `clientes`, `jornadas` y `citas` (Fase 3), los registros `ejecuciones` y metadatos de cierre/reapertura (Fase 4), `evaluaciones_jornada` (Fase 5) y `corridas_simulacion` (Fase 6). Se aplican automáticamente sobre bases de fases anteriores.
 
 Tablas:
 
@@ -76,6 +76,7 @@ Tablas:
 - `citas`: cliente, procedimiento, inicio relativo a la apertura, cabina, duración reservada, estado, origen y registro de decisión.
 - `ejecuciones`: llegada, inicio y fin reales, estado final, notas y cabina asignada registrada para el servicio.
 - `evaluaciones_jornada`: componentes `Z1`, `Z2`, `Z3`, total `Z`, pesos utilizados, advertencias, insumos y resultado detallado en JSON.
+- `corridas_simulacion`: seed, réplicas solicitadas y completadas/incompletas, resumen R/P/H e insumos matemáticos para reproducir la corrida; no almacena resultados por réplica ni datos personales de clientes.
 
 Los procedimientos se pueden editar, crear y desactivar. La desactivación conserva el registro; no se elimina físicamente del catálogo. En los procedimientos nuevos, el uso de la máquina debe definirse explícitamente.
 
@@ -139,3 +140,34 @@ La matemática de la función objetivo está implementada en `engine/objective.p
 - `Z = w1·Z1 + w2·Z2 + w3·Z3`. Si no hubo citas atendidas, `Z1` y `Z` se muestran como no calculables; `Z2` y `Z3` siguen disponibles.
 - La evaluación guarda los pesos utilizados, la fuente de esos pesos, los insumos relativos a la apertura, resultados por cita y cabina y advertencias.
 - Si una jornada evaluada se reabre, se elimina el resultado vigente. Se vuelve a calcular al cerrarla otra vez.
+
+## Simulación y comparación (Fase 6)
+
+La página `05_Simulacion.py` permite ejecutar simulaciones sobre jornadas cerradas que ya tengan evaluación guardada. La colaboradora introduce explícitamente el número de réplicas y una seed entera; ambos campos empiezan vacíos y no se asignan valores automáticos.
+
+La comparación muestra tres casos:
+
+- **R — Real:** los resultados calculados con las horas reales registradas.
+- **P — Planeado reproducido:** vuelve a ejecutar la agenda original usando los desfases de puntualidad y duraciones observados.
+- **H — Heurística con orden aleatorio:** cada réplica mezcla el orden de las solicitudes y vuelve a construir una agenda con Best-Fit y Least-Loaded. Se presenta el promedio de las réplicas completas.
+
+Las mismas citas conservan su desfase `d_n` y su duración real `x_n` en P y en todas las réplicas H. Las inasistencias y cancelaciones por tolerancia siguen canceladas. Las cancelaciones previas no se vuelven a agendar. La cabina se libera al terminar el servicio real y la máquina láser al terminar el servicio más `δ`.
+
+Si una réplica no logra ubicar todas las citas, se marca incompleta y no entra en el promedio H. La pantalla informa cuántas réplicas se completaron y qué citas quedaron sin ubicar. No se calculan percentiles, histogramas, bootstrap, intervalos de confianza ni otros indicadores estadísticos avanzados.
+
+La base SQLite conserva, por cada corrida, la seed, el número solicitado y los conteos de réplicas completas/incompletas, el resumen R/P/H y los insumos necesarios para reproducirla. **No se guardan los resultados individuales de cada réplica ni nombres/teléfonos de clientes en los insumos de simulación.**
+
+El esquema SQLite es ahora la versión 6. La migración `006_simulaciones.sql` crea `corridas_simulacion` para almacenar esos resúmenes.
+
+La simulación utiliza los pesos guardados con la evaluación de la jornada, incluso cuando esos pesos se autorizaron explícitamente desde la configuración vigente para una jornada histórica. No lee pesos actuales para cambiar retrospectivamente el resultado.
+
+
+## Historial, exportaciones y respaldo (Fase 7)
+
+La página `06_Historial.py` reúne las jornadas registradas, muestra la evolución de `Z1`, `Z2`, `Z3` y `Z`, y permite consultar el detalle de una jornada. Desde esa página se exporta una jornada a Excel (`.xlsx`) o a CSV separado por citas, ejecuciones, evaluación y simulaciones. El libro Excel contiene las hojas `Resumen jornada`, `Citas`, `Ejecuciones`, `Evaluación`, `Detalle evaluación` y `Simulaciones`.
+
+La misma página permite descargar un respaldo consistente de SQLite y restaurar un archivo SteticPro. La restauración comprueba integridad y relaciones foráneas, migra esquemas anteriores compatibles y guarda una copia automática de la base actual en `data/backups/` antes de sustituirla. Los archivos de datos y respaldos locales están excluidos de Git: no los subas al repositorio porque contienen información operativa y datos de clientes.
+
+En Configuración se muestra una estimación de duración por procedimiento basada únicamente en atenciones reales de jornadas cerradas. `μ` es la media observada y `σ` la desviación estándar muestral (`n−1`, requiere al menos dos observaciones). Cada campo se aplica mediante un botón explícito; las sugerencias no se ejecutan automáticamente y no modifican los snapshots históricos.
+
+El modo de generación de jornadas sintéticas sigue diferido. La simulación de esta versión continúa limitada a R/P/H sobre las citas de una jornada existente.

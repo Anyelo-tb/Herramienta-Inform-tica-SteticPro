@@ -100,7 +100,7 @@ def test_initialize_database_can_be_repeated(tmp_path):
 
     with database_connection(path) as connection:
         version = connection.execute("PRAGMA user_version").fetchone()[0]
-    assert version == 5
+    assert version == 6
 
 
 def test_all_migrations_create_buffer_agenda_and_execution_tables(database_path):
@@ -113,11 +113,11 @@ def test_all_migrations_create_buffer_agenda_and_execution_tables(database_path)
         }
         version = connection.execute("PRAGMA user_version").fetchone()[0]
 
-    assert {"bloques_buffer", "clientes", "jornadas", "citas", "ejecuciones", "evaluaciones_jornada"}.issubset(table_names)
-    assert version == 5
+    assert {"bloques_buffer", "clientes", "jornadas", "citas", "ejecuciones", "evaluaciones_jornada", "corridas_simulacion"}.issubset(table_names)
+    assert version == 6
 
 
-def test_existing_version_four_database_migrates_evaluation_table(tmp_path):
+def test_existing_version_four_database_migrates_evaluation_and_simulation_tables(tmp_path):
     path = tmp_path / "phase_four.sqlite3"
     from database.connection import PROJECT_ROOT
 
@@ -142,8 +142,12 @@ def test_existing_version_four_database_migrates_evaluation_table(tmp_path):
     initialize_database(path)
     with database_connection(path) as migrated:
         version = migrated.execute("PRAGMA user_version").fetchone()[0]
-        table = migrated.execute(
+        evaluation_table = migrated.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='evaluaciones_jornada'"
         ).fetchone()
-    assert version == 5
-    assert table is not None
+        simulation_table = migrated.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='corridas_simulacion'"
+        ).fetchone()
+    assert version == 6
+    assert evaluation_table is not None
+    assert simulation_table is not None

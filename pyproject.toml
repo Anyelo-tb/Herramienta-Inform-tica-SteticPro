@@ -5,6 +5,7 @@ description = "Aplicación interna para programación y evaluación de agendas d
 requires-python = ">=3.11,<3.16"
 dependencies = [
     "streamlit>=1.40,<2",
+    "XlsxWriter>=3.2,<4",
 ]
 
 [project.optional-dependencies]

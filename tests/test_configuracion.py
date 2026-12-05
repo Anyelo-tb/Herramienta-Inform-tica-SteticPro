@@ -221,7 +221,7 @@ def test_existing_version_one_database_migrates_to_version_five(tmp_path):
                 "SELECT name FROM sqlite_master WHERE type='table'"
             ).fetchall()
         }
-    assert version == 5
+    assert version == 6
     assert {"bloques_buffer", "clientes", "jornadas", "citas", "ejecuciones", "evaluaciones_jornada"}.issubset(tables)
 
 

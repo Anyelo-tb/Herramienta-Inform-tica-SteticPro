@@ -32,3 +32,13 @@ python -m pytest engine/tests -q
 ```
 
 Los valores numéricos de las pruebas están identificados como **solo de prueba** y no son valores de negocio.
+
+## Ejecución y simulación (Fase 6)
+
+- `engine/executor.py` reproduce la ejecución de una agenda a partir de observaciones fijas de llegada y duración. La cabina se libera al fin real del servicio y la máquina láser al fin real más `δ`.
+- `engine/simulation.py` compara `R` (ejecución real), `P` (agenda original reproducida) y `H` (promedio de agendas reconstruidas tras permutar el orden de solicitudes y volver a aplicar la heurística).
+- `seed` y número de réplicas son entradas explícitas; no se asignan valores predeterminados. La misma seed e iguales entradas reproducen el mismo resumen.
+- Todas las agendas H usan los mismos desfases `d_n` y duraciones reales `x_n` observados. Las inasistencias y cancelaciones por tolerancia permanecen canceladas; las cancelaciones previas no se vuelven a agendar.
+- Una réplica donde no se ubican todas las solicitudes se marca incompleta y no entra al promedio H. Se cuentan las réplicas completas/incompletas y las citas que quedaron sin ubicar.
+- Las salidas individuales por réplica no se guardan. Persisten el resumen, la seed y los insumos mínimos que permiten repetir la corrida.
+- No se implementan en esta versión los escenarios A/S, distribuciones sintéticas, histogramas, percentiles, bootstrap, intervalos de confianza ni veredictos estadísticos avanzados.

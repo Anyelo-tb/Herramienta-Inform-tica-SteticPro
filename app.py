@@ -33,8 +33,8 @@ def main() -> None:
     )
 
     st.info(
-        "Configuración, motor de planeación, Agenda, Ejecución y Evaluación disponibles. "
-        "Puedes registrar la operación real, cerrar jornadas y consultar Z1, Z2, Z3 y Z."
+        "Configuración, Agenda, Ejecución, Evaluación, Simulación e Historial disponibles. "
+        "Puedes registrar la operación real, cerrar jornadas y consultar Z1, Z2, Z3, Z, comparar agendas alternativas y exportar resultados."
     )
     st.caption("Horario en formato de 24 horas (HH:mm) · Zona horaria de referencia: America/Bogota")
 

@@ -396,8 +396,8 @@ Pruebas de endpoints para el flujo completo: configurar → agendar → ejecutar
 | **3** | Pantalla **Agenda** + API de solicitudes (recomendación, alternativas, confirmación, cancelación, registro de decisión) | Flujo de agendar completo en la interfaz |
 | **4** | Módulo de **Ejecución** (registro de llegadas, inicios, fines; validaciones; cierre de jornada) | Una jornada puede ejecutarse y cerrarse |
 | **5** | **Función objetivo** y pantalla de Evaluación (pruebas 10–12) | `Z1, Z2, Z3, Z` correctos y trazables |
-| **6** | **Simulación y comparación** (escenarios P, H, A, opcional S; resultados 9.5–9.6; pruebas 13–14) | Distribución de `Z` y posición del real |
-| **7** | Modo sintético, historial, exportaciones, respaldo, sugerencia de μ y σ | Funcionalidades completas |
+| **6** | **Simulación simplificada** (R, P y H; órdenes aleatorios con seed; mismas observaciones; resumen sin estadísticas avanzadas) | Comparación de Z1, Z2, Z3 y Z entre la jornada real, la agenda original reproducida y el promedio de agendas reconstruidas |
+| **7** | Historial, exportaciones, respaldo/restauración y sugerencia de μ y σ | Historial y administración de datos disponibles; el modo sintético queda diferido |
 | **8** | Pulido, documentación de usuario y guion de demostración para la sustentación | README final y datos demo marcados como sintéticos |
 
 ---
@@ -425,7 +425,7 @@ Resumen de lo que aún debe definir el autor (cada una tiene una propuesta por d
 
 ## 14. Decisiones confirmadas durante el desarrollo (actualización del usuario)
 
-Esta sección registra decisiones confirmadas durante la implementación de las fases 0–5. En caso de diferencia, estas decisiones complementan o sustituyen los puntos `[CONFIRMAR]` correspondientes.
+Esta sección registra decisiones confirmadas durante la implementación de las fases 0–7. En caso de diferencia, estas decisiones complementan o sustituyen los puntos `[CONFIRMAR]` correspondientes.
 
 - **Tecnología:** Python + Streamlit + SQLite local. GitHub es el repositorio de código; la aplicación se ejecuta inicialmente en el computador de la sede. Sin login, sin integración con EstetiCloud y sin importación CSV en esta etapa.
 - **Procedimientos y citas:** `ρ` se configura por procedimiento y se mantiene la regla de una cita por procedimiento.
@@ -451,3 +451,71 @@ Esta sección registra decisiones confirmadas durante la implementación de las 
 - La pantalla `04_Evaluacion.py` muestra componentes crudos, contribuciones ponderadas, resumen por cabina, detalle por cita, comparación de horas programadas y reales y advertencias.
 - La migración `005_evaluacion.sql` eleva el esquema SQLite a versión 5.
 - Las cifras numéricas de las pruebas de esta fase son fixtures exclusivamente sintéticos, no parámetros recomendados ni valores de operación.
+
+
+## 16. Implementación de la Fase 6 — Simulación simplificada
+
+La decisión del usuario de simplificar la simulación prevalece sobre los análisis estadísticos avanzados de las secciones 9.5–9.8. La versión implementada compara R, P y H:
+
+- **R — Real:** función objetivo de la ejecución observada en la jornada.
+- **P — Planeado reproducido:** simula la agenda confirmada originalmente (`s_n`, `c_n`) con los mismos desfases de puntualidad y duraciones reales observadas.
+- **H — Heurística con orden aleatorio:** en cada réplica se permuta el orden de las solicitudes vigentes de la jornada y se vuelve a aplicar la heurística de planeación Best-Fit/Least-Loaded.
+
+Reglas de implementación:
+
+- El motor de ejecución está en `engine/executor.py` y la simulación en `engine/simulation.py`; ambos son código puro.
+- El usuario introduce el número de réplicas y una seed entera en la pantalla Simulación. No se asignan valores automáticos.
+- La misma cita conserva su desfase `d_n` y duración real `x_n` al reproducirse en P y en todas las réplicas H (números aleatorios comunes).
+- Los no-show y las cancelaciones por tolerancia continúan cancelados en todas las agendas. Las cancelaciones previas se excluyen de la reconstrucción y se mantienen como tales al calcular el resultado.
+- En la ejecución simulada, la cabina se libera al fin real del servicio y la máquina se libera al fin real más `δ`, de acuerdo con la decisión confirmada por el usuario.
+- Las réplicas donde no se puedan ubicar todas las solicitudes se contabilizan como incompletas y no participan en el promedio H. La interfaz informa cuántas hubo y qué citas quedaron sin ubicar.
+- La interfaz muestra Z1, Z2, Z3 y Z para R, P y el promedio H. No se implementan histogramas, percentiles, bootstrap, intervalos de confianza, sensibilidad estadística, escenarios A/S, distribuciones sintéticas ni veredictos automáticos.
+- No se guardan resultados individuales por réplica. `corridas_simulacion` almacena la seed, número solicitado y conteos de réplicas completas/incompletas, resumen agregado y los insumos suficientes para reproducir la corrida.
+- La simulación requiere una jornada cerrada y una evaluación guardada; usa exactamente los pesos registrados en esa evaluación, no los valores actuales de Configuración.
+- La migración `006_simulaciones.sql` eleva el esquema SQLite a versión 6.
+- Los valores numéricos usados en pruebas son exclusivamente fixtures sintéticos, no parámetros ni recomendaciones de negocio.
+
+La Fase 6 incorpora los siguientes archivos principales: `engine/executor.py`, `engine/simulation.py`, `repositories/simulacion_repository.py`, `services/simulacion_service.py`, `pages/05_Simulacion.py`, `database/migrations/006_simulaciones.sql` y `engine/tests/test_simulation.py` / `tests/test_simulacion_service.py`.
+
+
+## 17. Implementación de la Fase 7 — Historial, exportación y respaldo
+
+La Fase 7 incorpora historial de jornadas, exportación CSV/Excel, respaldo/restauración de SQLite y sugerencias de duración por procedimiento. No se agrega un esquema de tablas: la implementación utiliza las tablas existentes hasta la versión 6.
+
+### Historial
+
+- `pages/06_Historial.py` presenta las jornadas ordenadas por fecha, su estado, cantidad de citas, atenciones, inasistencias, cancelaciones, `Z1`, `Z2`, `Z3`, `Z` y cantidad de corridas de simulación.
+- La vista de evolución grafica los componentes de la función objetivo y `Z` para jornadas con evaluación calculable.
+- El detalle de una jornada incluye las citas y sus tiempos, la evaluación guardada y el resumen de la última corrida R/P/H, cuando existe.
+- Los nombres históricos de procedimientos y cabinas se recuperan del snapshot de la jornada, no de la configuración actual.
+
+### Exportaciones
+
+- Se permite exportar una jornada seleccionada como un libro `.xlsx` con hojas `Resumen jornada`, `Citas`, `Ejecuciones`, `Evaluación`, `Detalle evaluación` y `Simulaciones`.
+- También se ofrecen archivos CSV separados para citas, ejecuciones, evaluación y simulaciones. Los CSV utilizan UTF-8 con BOM para facilitar su apertura en hojas de cálculo.
+- Los archivos incluyen los campos operativos necesarios para revisar el trabajo y preparar el informe. Los insumos de simulación no agregan nombres ni teléfonos de clientes.
+- Se neutralizan cadenas de texto que puedan interpretarse como fórmulas al abrir archivos exportados.
+- La generación de `.xlsx` utiliza la dependencia `XlsxWriter`.
+
+### Respaldo y restauración
+
+- La página de Historial permite descargar un respaldo consistente mediante la API de copia de SQLite.
+- La restauración exige confirmación explícita, valida la cabecera SQLite, `integrity_check`, las tablas requeridas y las relaciones foráneas.
+- Los respaldos con esquema anterior compatible se migran en un archivo temporal antes del reemplazo. Se rechazan archivos inválidos o respaldos creados por una versión más reciente de SteticPro.
+- Antes de reemplazar la base actual, se conserva automáticamente una copia local en `data/backups/`. El reemplazo del archivo se realiza de forma atómica.
+- Los datos SQLite y los respaldos locales están excluidos de Git.
+
+### Sugerencias de μ y σ
+
+- La sección de Configuración agrupa duraciones reales de servicios atendidos en jornadas cerradas por procedimiento. No utiliza inasistencias, cancelaciones ni registros de jornadas abiertas.
+- `μ` sugerida es la media aritmética de las duraciones observadas. `σ` sugerida es la desviación estándar muestral (`n−1`); se requiere un mínimo de dos observaciones válidas para calcularla.
+- La interfaz muestra el tamaño de muestra y los valores configurados frente a los observados. Hay acciones separadas para aplicar `μ` y `σ`; ninguna sugerencia se aplica automáticamente.
+- Aplicar una sugerencia actualiza únicamente el campo seleccionado del procedimiento vigente. No altera `ρ`, los demás parámetros ni snapshots de jornadas previas.
+
+### Alcance diferido
+
+El modo de generación de jornadas sintéticas se mantiene fuera de esta entrega. La simulación implementada sigue limitada a comparar las combinaciones de las citas de una jornada existente mediante los escenarios R/P/H, de acuerdo con la simplificación confirmada para la Fase 6.
+
+### Archivos principales
+
+`repositories/historial_repository.py`, `services/historial_service.py`, `services/export_service.py`, `services/backup_service.py`, `services/duracion_service.py`, `components/configuracion/sugerencias_duracion.py`, `pages/06_Historial.py` y `tests/test_phase7.py`.

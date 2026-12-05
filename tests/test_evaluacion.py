@@ -85,7 +85,7 @@ def test_phase_five_migration_adds_evaluation_table(database_path):
             row[1]
             for row in connection.execute("PRAGMA table_info(evaluaciones_jornada)")
         }
-    assert version == 5
+    assert version == 6
     assert {
         "jornada_id", "z1", "z2", "z3", "z_total", "w1", "w2", "w3",
         "fuente_pesos", "insumos_json", "resultado_json", "advertencias_json",

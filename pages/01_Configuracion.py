@@ -9,6 +9,7 @@ from components.configuracion.cabinas import render_cabins
 from components.configuracion.parametros_globales import render_global_parameters
 from components.configuracion.panel_completitud import render_completion_panel
 from components.configuracion.procedimientos import render_procedures
+from components.configuracion.sugerencias_duracion import render_duration_suggestions
 from database.connection import database_connection, initialize_database
 from database.seed import seed_initial_data
 from repositories import agenda_repository
@@ -63,3 +64,7 @@ render_procedures()
 st.divider()
 
 render_cabins()
+
+st.divider()
+
+render_duration_suggestions()
