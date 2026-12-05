@@ -54,13 +54,13 @@ button:focus-visible {
   border-color: var(--primary);
 }
 button {
-  background: var(--button-secondary);
-  border-color: var(--button-secondary);
+  background: var(--button-secondary, #33496b);
+  border-color: var(--button-secondary, #33496b);
   color: white;
   font-weight: 600;
   box-shadow: 0 2px 4px #15243a22;
 }
-button:hover { background: var(--button-secondary-hover); }
+button:hover { background: var(--button-secondary-hover, #243752); }
 button:disabled { opacity: .55; cursor: default; }
 #stage {
   position: relative;
@@ -89,10 +89,10 @@ svg {
 .room span {
   display: block;
   font-size: 0.85em;
-  color: var(--muted);
+  color: #e1eaff;
 }
-.room { background: var(--selected); color: var(--ink); border-color: var(--border); box-shadow: none; }
-.room:hover { background: var(--surface); }
+.room { background: var(--button-secondary, #33496b); color: white; border-color: var(--button-secondary, #33496b); }
+.room:hover { background: var(--button-secondary-hover, #243752); }
 #controls {
   background: white;
   border-top: 1px solid var(--border);
@@ -115,8 +115,8 @@ footer {
   color: white;
 }
 #reset {
-  border: 1px solid var(--button-secondary);
-  background: var(--button-secondary);
+  border: 1px solid var(--button-secondary, #33496b);
+  background: var(--button-secondary, #33496b);
 }
 button[hidden] {
   display: none;
@@ -130,8 +130,9 @@ button[hidden] {
   gap: 5px;
 }
 #alternatives button {
-  border-style: dashed;
-  background: #f5e6c8;
+  border-color: var(--primary, #1a4be0);
+  background: var(--primary, #1a4be0);
+  color: white;
 }
 
 main:fullscreen {
