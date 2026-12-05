@@ -128,68 +128,71 @@ def render_procedures() -> None:
         st.info("No hay procedimientos registrados.")
         return
 
-    active_tab, inactive_tab = st.tabs(["Activos", "Inactivos"])
-    for target_tab, active_state in ((active_tab, True), (inactive_tab, False)):
-        with target_tab:
-            filtered = [item for item in procedures if bool(item["activo"]) is active_state]
-            if not filtered:
-                st.info("No hay procedimientos en esta categoría.")
-            for procedure in filtered:
-                with st.expander(f"{procedure['nombre']} · {procedure['categoria']}"):
-                    procedure_id = procedure["id"]
-                    key_prefix = f"proc_{procedure_id}"
-                    values = {
-                        "nombre": _text_or_blank(procedure["nombre"]),
-                        "categoria": _text_or_blank(procedure["categoria"]),
-                        "mu": _text_or_blank(procedure["mu"]),
-                        "sigma": _text_or_blank(procedure["sigma"]),
-                        "rho": _text_or_blank(procedure["rho"]),
-                    }
-                    for field, value in values.items():
-                        key = f"{key_prefix}_{field}"
-                        if key not in st.session_state:
-                            st.session_state[key] = value
-                    machine_key = f"{key_prefix}_machine"
-                    active_key = f"{key_prefix}_active"
-                    if machine_key not in st.session_state:
-                        st.session_state[machine_key] = bool(procedure["requiere_maquina"])
-                    if active_key not in st.session_state:
-                        st.session_state[active_key] = bool(procedure["activo"])
+    active_state = st.selectbox(
+        "Estado de los procedimientos",
+        options=[True, False],
+        format_func=lambda active: "Activos" if active else "Inactivos",
+        key="procedure_status_filter",
+    )
+    filtered = [item for item in procedures if bool(item["activo"]) is active_state]
+    if not filtered:
+        st.info("No hay procedimientos en esta categoría.")
+    for procedure in filtered:
+        with st.expander(f"{procedure['nombre']} · {procedure['categoria']}"):
+            procedure_id = procedure["id"]
+            key_prefix = f"proc_{procedure_id}"
+            values = {
+                "nombre": _text_or_blank(procedure["nombre"]),
+                "categoria": _text_or_blank(procedure["categoria"]),
+                "mu": _text_or_blank(procedure["mu"]),
+                "sigma": _text_or_blank(procedure["sigma"]),
+                "rho": _text_or_blank(procedure["rho"]),
+            }
+            for field, value in values.items():
+                key = f"{key_prefix}_{field}"
+                if key not in st.session_state:
+                    st.session_state[key] = value
+            machine_key = f"{key_prefix}_machine"
+            active_key = f"{key_prefix}_active"
+            if machine_key not in st.session_state:
+                st.session_state[machine_key] = bool(procedure["requiere_maquina"])
+            if active_key not in st.session_state:
+                st.session_state[active_key] = bool(procedure["activo"])
 
-                    name = st.text_input("Nombre", key=f"{key_prefix}_nombre")
-                    category = st.text_input("Categoría", key=f"{key_prefix}_categoria")
-                    row_one = st.columns(3)
-                    with row_one[0]:
-                        mu = st.text_input(termino("μ") + " (min)", key=f"{key_prefix}_mu")
-                    with row_one[1]:
-                        sigma = st.text_input(termino("σ") + " (min)", key=f"{key_prefix}_sigma")
-                    with row_one[2]:
-                        rho = st.text_input(termino("ρ") + " (min)", key=f"{key_prefix}_rho")
-                    flags = st.columns(2)
-                    with flags[0]:
-                        machine = st.toggle("Requiere máquina láser", key=machine_key)
-                    with flags[1]:
-                        active = st.toggle("Activo", key=active_key)
+            name = st.text_input("Nombre", key=f"{key_prefix}_nombre")
+            category = st.text_input("Categoría", key=f"{key_prefix}_categoria")
+            row_one = st.columns(3)
+            with row_one[0]:
+                mu = st.text_input(termino("μ") + " (min)", key=f"{key_prefix}_mu")
+            with row_one[1]:
+                sigma = st.text_input(termino("σ") + " (min)", key=f"{key_prefix}_sigma")
+            with row_one[2]:
+                rho = st.text_input(termino("ρ") + " (min)", key=f"{key_prefix}_rho")
+            flags = st.columns(2)
+            with flags[0]:
+                machine = st.toggle("Requiere máquina láser", key=machine_key)
+            with flags[1]:
+                active = st.toggle("Activo", key=active_key)
 
-                    _render_delta_preview(name, mu, sigma, rho, machine, configuration)
-                    if st.button(
-                        "Guardar procedimiento", key=f"save_{procedure_id}",
-                    ):
-                        try:
-                            update_procedure(
-                                procedure_id,
-                                {
-                                    "nombre": name,
-                                    "categoria": category,
-                                    "mu": mu,
-                                    "sigma": sigma,
-                                    "rho": rho,
-                                    "requiere_maquina": machine,
-                                    "activo": active,
-                                },
-                            )
-                        except ValidationError as exc:
-                            st.error(str(exc))
-                        else:
-                            st.success("Procedimiento actualizado.")
-                            st.rerun()
+            _render_delta_preview(name, mu, sigma, rho, machine, configuration)
+            if st.button(
+                "Guardar procedimiento", key=f"save_{procedure_id}",
+            ):
+                try:
+                    update_procedure(
+                        procedure_id,
+                        {
+                            "nombre": name,
+                            "categoria": category,
+                            "mu": mu,
+                            "sigma": sigma,
+                            "rho": rho,
+                            "requiere_maquina": machine,
+                            "activo": active,
+                        },
+                    )
+                except ValidationError as exc:
+                    st.error(str(exc))
+                else:
+                    st.success("Procedimiento actualizado.")
+                    st.rerun()

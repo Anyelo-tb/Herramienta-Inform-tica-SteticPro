@@ -1,5 +1,11 @@
 # Recorrer la jornada
 
+## Ubicación de las tareas
+
+Agenda tiene **Agendar** y **Agenda del día**. Jornada de hoy tiene **Registros** y **Cierre**. Cierre del día organiza la evaluación en **Resumen**, **Detalles** y **Cronograma**.
+
+Comparación de políticas presenta **Resultados** y **Agendas**, con las descargas junto a la agenda seleccionada. Historial separa **Jornadas** y **Respaldos**. Ajustes del centro agrupa **General**, **Tratamientos** y **Recursos**. Dentro de Tratamientos, selecciona Activos o Inactivos en el filtro de estado.
+
 ## Recepción de hoy
 
 En Inicio, **Próxima cita** presenta la primera cita por horario que aún requiere inicio de atención. Incluye cliente, tratamiento, hora programada y cabina. Las citas con hora transcurrida siguen visibles mientras estén pendientes. **Registrar esta cita** abre el registro de la jornada.

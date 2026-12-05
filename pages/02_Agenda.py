@@ -88,216 +88,218 @@ if pending and pending.get("day") != selected_day.isoformat():
     st.session_state.pop("agenda_suggestions", None)
     pending = None
 
-with st.container(border=True, key="agenda_booking"):
-    st.subheader("Agendar una cita")
-    if not procedures:
-        st.warning("No hay procedimientos activos en la configuración de esta jornada.")
-        st.page_link("pages/01_Configuracion.py", label="Ir a Configuración", icon=":material/tune:")
-    else:
-        procedure_id = st.selectbox(
-            "Procedimiento",
-            options=[int(item["id"]) for item in procedures],
-            format_func=lambda item_id: (
-                f"{procedure_by_id[item_id]['nombre']} · "
-                f"{procedure_by_id[item_id]['categoria']}"
-            ),
-            key="agenda_procedure_id",
-        )
-        ready, blockers = get_procedure_readiness(selected_day, procedure_id)
-        if not ready:
-            st.error("No se puede agendar hasta completar la configuración necesaria.")
-            for blocker in blockers:
-                st.markdown(f"- {pendiente(blocker)}")
-            st.page_link("pages/01_Configuracion.py", label="Completar configuración", icon=":material/tune:")
+booking_tab, schedule_tab = st.tabs(["Agendar", "Agenda del día"])
+with booking_tab:
+    with st.container(border=True, key="agenda_booking"):
+        st.subheader("Agendar una cita")
+        if not procedures:
+            st.warning("No hay procedimientos activos en la configuración de esta jornada.")
+            st.page_link("pages/01_Configuracion.py", label="Ir a Configuración", icon=":material/tune:")
+        else:
+            procedure_id = st.selectbox(
+                "Procedimiento",
+                options=[int(item["id"]) for item in procedures],
+                format_func=lambda item_id: (
+                    f"{procedure_by_id[item_id]['nombre']} · "
+                    f"{procedure_by_id[item_id]['categoria']}"
+                ),
+                key="agenda_procedure_id",
+            )
+            ready, blockers = get_procedure_readiness(selected_day, procedure_id)
+            if not ready:
+                st.error("No se puede agendar hasta completar la configuración necesaria.")
+                for blocker in blockers:
+                    st.markdown(f"- {pendiente(blocker)}")
+                st.page_link("pages/01_Configuracion.py", label="Completar configuración", icon=":material/tune:")
 
-        first, second = st.columns(2)
-        with first:
-            customer_name = st.text_input("Nombre del cliente *", key="agenda_customer_name")
-            preferred_start = st.text_input(
-                "Desde (opcional, HH:mm)", placeholder="Ej. 09:00", key="agenda_preferred_start"
+            first, second = st.columns(2)
+            with first:
+                customer_name = st.text_input("Nombre del cliente *", key="agenda_customer_name")
+                preferred_start = st.text_input(
+                    "Desde (opcional, HH:mm)", placeholder="Ej. 09:00", key="agenda_preferred_start"
+                )
+            with second:
+                customer_phone = st.text_input(
+                    "Teléfono (opcional)", key="agenda_customer_phone"
+                )
+                preferred_end = st.text_input(
+                    "Hasta (opcional, HH:mm)", placeholder="Ej. 12:00", key="agenda_preferred_end"
+                )
+            alternatives_to_show = st.number_input(
+                "Número de alternativas adicionales",
+                min_value=0,
+                max_value=20,
+                value=3,
+                step=1,
+                help="Se muestran después del bloque recomendado. Solo se ofrecen bloques factibles.",
+                key="agenda_alternatives_count",
             )
-        with second:
-            customer_phone = st.text_input(
-                "Teléfono (opcional)", key="agenda_customer_phone"
+            search_clicked = st.button(
+                "Buscar horarios disponibles",
+                type="primary",
+                disabled=not ready,
+                use_container_width=True,
             )
-            preferred_end = st.text_input(
-                "Hasta (opcional, HH:mm)", placeholder="Ej. 12:00", key="agenda_preferred_end"
+            if search_clicked:
+                if not customer_name.strip():
+                    st.error("Escribe el nombre del cliente antes de buscar horarios.")
+                else:
+                    try:
+                        plan = plan_appointment(
+                            selected_day,
+                            procedure_id,
+                            preferred_start=preferred_start or None,
+                            preferred_end=preferred_end or None,
+                        )
+                        revision = int(st.session_state.get("agenda_search_revision", 0)) + 1
+                        st.session_state["agenda_search_revision"] = revision
+                        st.session_state["agenda_pending_search"] = {
+                            "revision": revision,
+                            "day": selected_day.isoformat(),
+                            "customer_name": customer_name.strip(),
+                            "customer_phone": customer_phone.strip(),
+                            "procedure_id": procedure_id,
+                            "preferred_start": preferred_start or None,
+                            "preferred_end": preferred_end or None,
+                            "alternatives_to_show": int(alternatives_to_show),
+                            "result": plan["result"],
+                            "opening": plan["opening"],
+                        }
+                        st.session_state.pop("agenda_suggestions", None)
+                        st.rerun()
+                    except (AgendaValidationError, ValueError) as exc:
+                        st.error(str(exc))
+
+    pending = st.session_state.get("agenda_pending_search")
+    if pending and pending.get("day") == selected_day.isoformat():
+        result = pending["result"]
+        opening = pending["opening"]
+        st.divider()
+        if result.recommendation is None:
+            st.warning("Sin disponibilidad para la fecha y ventana solicitadas.")
+            st.caption(
+                f"Se evaluaron {result.feasible_slots_count} combinaciones de cabina y horario. "
+                "No se ha creado ninguna cita."
             )
-        alternatives_to_show = st.number_input(
-            "Número de alternativas adicionales",
-            min_value=0,
-            max_value=20,
-            value=3,
-            step=1,
-            help="Se muestran después del bloque recomendado. Solo se ofrecen bloques factibles.",
-            key="agenda_alternatives_count",
-        )
-        search_clicked = st.button(
-            "Buscar horarios disponibles",
-            type="primary",
-            disabled=not ready,
-            use_container_width=True,
-        )
-        if search_clicked:
-            if not customer_name.strip():
-                st.error("Escribe el nombre del cliente antes de buscar horarios.")
-            else:
+            days_text = st.text_input(
+                "Días hacia adelante para buscar disponibilidad",
+                placeholder="Escribe un número de días",
+                key="agenda_days_to_search",
+            )
+            if st.button("Buscar próximos días disponibles", key="agenda_next_days_button"):
                 try:
-                    plan = plan_appointment(
+                    if not days_text.strip():
+                        raise AgendaValidationError("Indica cuántos días futuros deseas consultar.")
+                    if not days_text.strip().isdigit():
+                        raise AgendaValidationError("Los días de búsqueda deben ser un entero positivo.")
+                    days_to_search = int(days_text)
+                    suggestions = suggest_next_available(
                         selected_day,
-                        procedure_id,
-                        preferred_start=preferred_start or None,
-                        preferred_end=preferred_end or None,
+                        int(pending["procedure_id"]),
+                        days_to_search,
+                        preferred_start=pending["preferred_start"],
+                        preferred_end=pending["preferred_end"],
                     )
-                    revision = int(st.session_state.get("agenda_search_revision", 0)) + 1
-                    st.session_state["agenda_search_revision"] = revision
-                    st.session_state["agenda_pending_search"] = {
-                        "revision": revision,
-                        "day": selected_day.isoformat(),
-                        "customer_name": customer_name.strip(),
-                        "customer_phone": customer_phone.strip(),
-                        "procedure_id": procedure_id,
-                        "preferred_start": preferred_start or None,
-                        "preferred_end": preferred_end or None,
-                        "alternatives_to_show": int(alternatives_to_show),
-                        "result": plan["result"],
-                        "opening": plan["opening"],
-                    }
+                    st.session_state["agenda_suggestions"] = suggestions
+                except (ValueError, AgendaValidationError) as exc:
+                    st.error(str(exc))
+            suggestions = st.session_state.get("agenda_suggestions", [])
+            if suggestions:
+                st.markdown("**Fechas con disponibilidad encontrada**")
+                for suggestion in suggestions:
+                    candidate = suggestion["result"].recommendation
+                    st.write(
+                        f"{suggestion['fecha'].strftime('%d/%m/%Y')} · "
+                        f"{_format_candidate(candidate, suggestion['opening'])}"
+                    )
+            elif "agenda_suggestions" in st.session_state:
+                st.info("No se encontraron fechas disponibles en el horizonte consultado.")
+        else:
+            recommendation = result.recommendation
+            st.success("Horario sugerido")
+            st.markdown(
+                f"### {_clock_range(recommendation, opening)}"
+            )
+            _show_block_breakdown(result.block)
+            st.caption(
+                f"Revisamos {result.feasible_slots_count} combinaciones factibles. "
+                "Las alternativas tienen horas de inicio distintas."
+            )
+
+            shown_options = list(
+                result.options[: 1 + pending["alternatives_to_show"]]
+            )
+            if len(shown_options) > 1:
+                st.markdown("**Otras franjas factibles (no recomendadas)**")
+                alternative_columns = st.columns(min(3, len(shown_options) - 1))
+                for alternative_index, alternative in enumerate(shown_options[1:], start=1):
+                    with alternative_columns[(alternative_index - 1) % len(alternative_columns)]:
+                        st.markdown(
+                            f"**Alternativa {alternative_index}**\n\n"
+                            f"{_format_candidate(alternative, opening)}"
+                        )
+
+            selected_index = st.selectbox(
+                "Bloque que deseas confirmar",
+                options=list(range(len(shown_options))),
+                format_func=lambda index: (
+                    ("RECOMENDADO · " if index == 0 else f"ALTERNATIVA {index} · ")
+                    + _format_candidate(shown_options[index], opening)
+                ),
+                key=f"agenda_selected_candidate_index_{pending.get('revision', 0)}",
+            )
+            chosen = shown_options[selected_index]
+            st.info(
+                f"Vista previa: **{_clock_range(chosen, opening)}**. "
+                "La confirmación volverá a validar que el bloque siga disponible."
+            )
+            confirm_clicked = st.button(
+                "Confirmar cita",
+                type="primary",
+                use_container_width=True,
+                key="agenda_confirm_appointment",
+            )
+            if confirm_clicked:
+                try:
+                    appointment_id = confirm_appointment(
+                        selected_day,
+                        customer_name=pending["customer_name"],
+                        customer_phone=pending["customer_phone"],
+                        procedure_id=int(pending["procedure_id"]),
+                        selected_start_minute=chosen.start_minute,
+                        selected_cabin_id=chosen.cabin_id,
+                        preferred_start=pending["preferred_start"],
+                        preferred_end=pending["preferred_end"],
+                    )
+                    st.session_state.pop("agenda_pending_search", None)
                     st.session_state.pop("agenda_suggestions", None)
+                    numero_dia = next(
+                        item["numero_dia"] for item in get_day_agenda(selected_day)["appointments"]
+                        if item["id"] == appointment_id
+                    )
+                    st.session_state["agenda_flash_message"] = (
+                        f"Cita #{numero_dia} confirmada correctamente."
+                    )
                     st.rerun()
                 except (AgendaValidationError, ValueError) as exc:
                     st.error(str(exc))
 
-pending = st.session_state.get("agenda_pending_search")
-if pending and pending.get("day") == selected_day.isoformat():
-    result = pending["result"]
-    opening = pending["opening"]
-    st.divider()
-    if result.recommendation is None:
-        st.warning("Sin disponibilidad para la fecha y ventana solicitadas.")
-        st.caption(
-            f"Se evaluaron {result.feasible_slots_count} combinaciones de cabina y horario. "
-            "No se ha creado ninguna cita."
-        )
-        days_text = st.text_input(
-            "Días hacia adelante para buscar disponibilidad",
-            placeholder="Escribe un número de días",
-            key="agenda_days_to_search",
-        )
-        if st.button("Buscar próximos días disponibles", key="agenda_next_days_button"):
-            try:
-                if not days_text.strip():
-                    raise AgendaValidationError("Indica cuántos días futuros deseas consultar.")
-                if not days_text.strip().isdigit():
-                    raise AgendaValidationError("Los días de búsqueda deben ser un entero positivo.")
-                days_to_search = int(days_text)
-                suggestions = suggest_next_available(
-                    selected_day,
-                    int(pending["procedure_id"]),
-                    days_to_search,
-                    preferred_start=pending["preferred_start"],
-                    preferred_end=pending["preferred_end"],
-                )
-                st.session_state["agenda_suggestions"] = suggestions
-            except (ValueError, AgendaValidationError) as exc:
-                st.error(str(exc))
-        suggestions = st.session_state.get("agenda_suggestions", [])
-        if suggestions:
-            st.markdown("**Fechas con disponibilidad encontrada**")
-            for suggestion in suggestions:
-                candidate = suggestion["result"].recommendation
-                st.write(
-                    f"{suggestion['fecha'].strftime('%d/%m/%Y')} · "
-                    f"{_format_candidate(candidate, suggestion['opening'])}"
-                )
-        elif "agenda_suggestions" in st.session_state:
-            st.info("No se encontraron fechas disponibles en el horizonte consultado.")
-    else:
-        recommendation = result.recommendation
-        st.success("Horario sugerido")
-        st.markdown(
-            f"### {_clock_range(recommendation, opening)}"
-        )
-        _show_block_breakdown(result.block)
-        st.caption(
-            f"Revisamos {result.feasible_slots_count} combinaciones factibles. "
-            "Las alternativas tienen horas de inicio distintas."
-        )
+    flash_message = st.session_state.pop("agenda_flash_message", None)
+    if flash_message:
+        st.success(flash_message)
 
-        shown_options = list(
-            result.options[: 1 + pending["alternatives_to_show"]]
+with schedule_tab:
+    with st.container(border=True, key="section_agenda_schedule"):
+        st.subheader(f"Agenda del día · {selected_day.strftime('%d/%m/%Y')}")
+        if not day_agenda.get("appointments"):
+            st.info("Todavía no hay citas registradas para esta fecha.")
+        else:
+            confirmed_count = sum(item["estado"] == "confirmada" for item in day_agenda["appointments"])
+            cancelled_count = sum(item["estado"] == "cancelada" for item in day_agenda["appointments"])
+            metrics = st.columns(2)
+            metrics[0].metric("Citas confirmadas", confirmed_count)
+            metrics[1].metric("Citas canceladas", cancelled_count)
+        render_agenda_timeline(
+            requested_day=selected_day,
+            agenda=day_agenda,
         )
-        if len(shown_options) > 1:
-            st.markdown("**Otras franjas factibles (no recomendadas)**")
-            alternative_columns = st.columns(min(3, len(shown_options) - 1))
-            for alternative_index, alternative in enumerate(shown_options[1:], start=1):
-                with alternative_columns[(alternative_index - 1) % len(alternative_columns)]:
-                    st.markdown(
-                        f"**Alternativa {alternative_index}**\n\n"
-                        f"{_format_candidate(alternative, opening)}"
-                    )
-
-        selected_index = st.selectbox(
-            "Bloque que deseas confirmar",
-            options=list(range(len(shown_options))),
-            format_func=lambda index: (
-                ("RECOMENDADO · " if index == 0 else f"ALTERNATIVA {index} · ")
-                + _format_candidate(shown_options[index], opening)
-            ),
-            key=f"agenda_selected_candidate_index_{pending.get('revision', 0)}",
-        )
-        chosen = shown_options[selected_index]
-        st.info(
-            f"Vista previa: **{_clock_range(chosen, opening)}**. "
-            "La confirmación volverá a validar que el bloque siga disponible."
-        )
-        confirm_clicked = st.button(
-            "Confirmar cita",
-            type="primary",
-            use_container_width=True,
-            key="agenda_confirm_appointment",
-        )
-        if confirm_clicked:
-            try:
-                appointment_id = confirm_appointment(
-                    selected_day,
-                    customer_name=pending["customer_name"],
-                    customer_phone=pending["customer_phone"],
-                    procedure_id=int(pending["procedure_id"]),
-                    selected_start_minute=chosen.start_minute,
-                    selected_cabin_id=chosen.cabin_id,
-                    preferred_start=pending["preferred_start"],
-                    preferred_end=pending["preferred_end"],
-                )
-                st.session_state.pop("agenda_pending_search", None)
-                st.session_state.pop("agenda_suggestions", None)
-                numero_dia = next(
-                    item["numero_dia"] for item in get_day_agenda(selected_day)["appointments"]
-                    if item["id"] == appointment_id
-                )
-                st.session_state["agenda_flash_message"] = (
-                    f"Cita #{numero_dia} confirmada correctamente."
-                )
-                st.rerun()
-            except (AgendaValidationError, ValueError) as exc:
-                st.error(str(exc))
-
-flash_message = st.session_state.pop("agenda_flash_message", None)
-if flash_message:
-    st.success(flash_message)
-
-st.divider()
-with st.container(border=True, key="section_agenda_schedule"):
-    st.subheader(f"Agenda del día · {selected_day.strftime('%d/%m/%Y')}")
-    if not day_agenda.get("appointments"):
-        st.info("Todavía no hay citas registradas para esta fecha.")
-    else:
-        confirmed_count = sum(item["estado"] == "confirmada" for item in day_agenda["appointments"])
-        cancelled_count = sum(item["estado"] == "cancelada" for item in day_agenda["appointments"])
-        metrics = st.columns(2)
-        metrics[0].metric("Citas confirmadas", confirmed_count)
-        metrics[1].metric("Citas canceladas", cancelled_count)
-    render_agenda_timeline(
-        requested_day=selected_day,
-        agenda=day_agenda,
-    )

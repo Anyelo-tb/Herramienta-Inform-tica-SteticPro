@@ -97,6 +97,12 @@
 .agenda-empty strong { font: 600 1.6rem/1.15 Urbanist,sans-serif; }
 .agenda-empty p { font-size: .95rem; margin: 1rem 0 0; }
 ::selection { background: var(--selected); color: var(--ink); }
+[data-testid='stTabs'] [role='tablist'] { gap: .5rem; padding: .35rem 0 .7rem; }
+[data-testid='stTabs'] [role='tab'] { min-height: 46px; padding: .6rem .85rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+[data-testid='stTabs'] [role='tab'][aria-selected='true'] { background: var(--primary); border-color: var(--primary); color: white; }
+[data-testid='stTabs'] [role='tab'] p { color: inherit; font-weight: 700; }
+[data-testid='stTabs'] [data-baseweb='tab-highlight'], [data-testid='stTabs'] [data-baseweb='tab-border'] { display: none; }
+[data-testid='stTabs'] [role='tabpanel'] { padding-top: 1rem; }
 .next-appointment { display: flex; gap: 1.25rem; padding: .5rem 0 1rem; }
 .next-appointment > time { font: 600 2rem Urbanist, sans-serif; color: var(--primary); font-variant-numeric: tabular-nums; }
 .next-appointment > div { min-width: 0; overflow-wrap: anywhere; }

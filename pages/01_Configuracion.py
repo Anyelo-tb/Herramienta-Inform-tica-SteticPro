@@ -39,20 +39,27 @@ if jornadas_con_citas:
         "a jornadas nuevas."
     )
 
-with st.container(border=True, key="section_completion"):
-    render_completion_panel()
+general_tab, treatments_tab, resources_tab = st.tabs(["General", "Tratamientos", "Recursos"])
+with general_tab:
+    with st.container(border=True, key="section_completion"):
+        render_completion_panel()
 
-with st.container(border=True, key="section_parameters"):
-    render_global_parameters()
 
-with st.container(border=True, key="section_buffers"):
-    render_buffers()
+    with st.container(border=True, key="section_parameters"):
+        render_global_parameters()
 
-with st.container(border=True, key="section_procedures"):
-    render_procedures()
+with treatments_tab:
+    with st.container(border=True, key="section_procedures"):
+        render_procedures()
 
-with st.container(border=True, key="section_cabins"):
-    render_cabins()
 
-with st.container(border=True, key="section_duration_suggestions"):
-    render_duration_suggestions()
+    with st.container(border=True, key="section_duration_suggestions"):
+        render_duration_suggestions()
+
+with resources_tab:
+    with st.container(border=True, key="section_buffers"):
+        render_buffers()
+
+
+    with st.container(border=True, key="section_cabins"):
+        render_cabins()

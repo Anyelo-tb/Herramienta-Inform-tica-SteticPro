@@ -123,6 +123,7 @@ export function crear(host, simplify) {
   function paint() {
     const w = host.clientWidth,
       h = host.clientHeight;
+    if (w <= 0 || h <= 0) return;
     renderer.setSize(w, h, false);
     const span = Math.max(9.2, (17 * h) / w) / zoom;
     Object.assign(cam, {
