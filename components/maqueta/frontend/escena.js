@@ -29,7 +29,7 @@ export function crear(host, simplify) {
     mesh(new T.SphereGeometry(r, 16, 12), c, x, y, z, parent);
   const ivory = 0xf4ede0,
     wood = 0xab8054,
-    sage = 0x8eaa93;
+    sage = 0x86a9e8;
   box(16, 0.23, 6.6, 0xcabca6, 0, -0.16, 0);
   box(15.9, 0.1, 6.5, ivory, 0, 0, 0);
   box(14, 0.035, 0.045, 0xc69c52, 0, 0.08, 2.65);

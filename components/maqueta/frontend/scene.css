@@ -1,4 +1,5 @@
 @import url("/app/static/tokens.css");
+@font-face { font-family: Urbanist; src: url('/app/static/fonts/urbanist-variable.ttf'); font-weight: 100 900; font-display: swap; }
 * {
   box-sizing: border-box;
 }
@@ -11,7 +12,7 @@ body {
 }
 main {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--surface-warm);
 }
@@ -33,23 +34,24 @@ header {
 }
 small { display: none; }
 h2 {
+  font-family: Urbanist, system-ui, sans-serif;
   font-size: 24px;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.035em;
   margin: 2px 0;
 }
 button,
 select {
   cursor: pointer;
-  border: 1px solid #d9d1c3;
-  background: #fffdf9;
-  color: #443925;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
   border-radius: 8px;
   padding: 7px 10px;
 }
 button:hover,
 button:focus-visible {
-  border-color: #8f6a2a;
+  border-color: var(--primary);
 }
 #stage {
   position: relative;
@@ -78,17 +80,17 @@ svg {
 .room span {
   display: block;
   font-size: 0.85em;
-  color: #66563a;
+  color: var(--muted);
 }
 #controls {
   background: white;
-  border-top: 1px solid #e6dfd3;
+  border-top: 1px solid var(--border);
   flex-wrap: wrap;
 }
 input {
   min-width: 60px;
   flex: 1;
-  accent-color: #8f6a2a;
+  accent-color: var(--primary);
 }
 output {
   font-variant-numeric: tabular-nums;
@@ -131,7 +133,7 @@ main:fullscreen #stage {
 }
 button, select { min-height: 44px; }
 #drawing { touch-action: pan-y; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #753e4e; outline-offset: 2px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 550px) {
   header, footer, #controls { padding: 12px; gap: 8px; }
   header { align-items: flex-start; flex-wrap: wrap; }

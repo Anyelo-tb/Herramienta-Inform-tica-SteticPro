@@ -69,10 +69,11 @@ procedures = [item for item in snapshot.get("procedures", []) if bool(item.get("
 procedure_by_id = {int(item["id"]): item for item in procedures}
 
 if day_agenda["uses_snapshot"]:
-    st.info(
-        "Esta jornada utiliza los ajustes guardados al confirmar su primera cita. "
-        "Los cambios posteriores en Configuración no modifican esta agenda."
-    )
+    with st.expander("Ajustes de esta jornada"):
+        st.write(
+            "Esta jornada utiliza los ajustes guardados al confirmar su primera cita. "
+            "Los cambios posteriores en Configuración no modifican esta agenda."
+        )
 if day_agenda.get("jornada"):
     state_label = {
         "abierta": "Abierta",
@@ -88,7 +89,7 @@ if pending and pending.get("day") != selected_day.isoformat():
     pending = None
 
 st.subheader("Agendar una cita")
-with st.container():
+with st.container(border=True, key="agenda_booking"):
     if not procedures:
         st.warning("No hay procedimientos activos en la configuración de esta jornada.")
         st.page_link("pages/01_Configuracion.py", label="Ir a Configuración", icon=":material/tune:")

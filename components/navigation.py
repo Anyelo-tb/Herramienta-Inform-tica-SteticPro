@@ -23,7 +23,7 @@ def configure_page(title):
     css = (static / "tokens.css").read_text() + (static / "tema.css").read_text()
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
     with st.sidebar:
-        st.html('<div class="firma">Punto Láser<span class="firma-punto">.</span><small>SteticPro · Gestión del centro</small></div>')
+        st.html('<div class="firma">Punto<br>Láser<span class="firma-punto">.</span><small>SteticPro</small></div>')
         for heading, entries in [("Atención diaria", NAV[:3]), ("Resultados", NAV[3:6]), ("Administración", NAV[6:])]:
             st.caption(heading)
             for path, label, icon in entries:
@@ -42,4 +42,4 @@ def configure_page(title):
 
 
 def render_page_header(title):
-    st.title(title)
+    st.html(f'<header class="page-heading"><h1>{escape(title)}</h1></header>')

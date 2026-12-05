@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 from html import escape
 from components.maqueta import mostrar_centro
-from components.navigation import configure_page, render_page_header, NAV
+from components.navigation import configure_page, NAV
 from database.connection import initialize_database
 from database.seed import seed_initial_data
 from services.completitud_service import get_completion_status
@@ -14,13 +14,36 @@ configure_page("Recepción")
 initialize_database()
 seed_initial_data()
 now = datetime.now(ZoneInfo("America/Bogota"))
-render_page_header("Inicio")
-st.caption(f"{now.strftime('%d/%m/%Y')} · Recepción")
+agenda = get_day_agenda(now.date())
+appointments = [item for item in agenda["appointments"] if item["estado"] == "confirmada"]
+parameters = agenda["snapshot"].get("parameters") or {}
+schedule_label = (
+    f'Atención de {parameters["apertura"]} a {parameters["cierre"]}'
+    if parameters.get("apertura") and parameters.get("cierre")
+    else "Define el horario en Ajustes del centro."
+)
+weekdays = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+st.html(
+    '<header class="reception-heading"><div><h1>Inicio</h1>'
+    f'<p>{escape(schedule_label)}</p></div>'
+    f'<div class="day-stamp"><span>{weekdays[now.weekday()]}</span><strong>{now.day:02d}</strong>'
+    f'<span>{months[now.month - 1]} · {now.year}</span></div></header>'
+)
 a, b = st.columns(2)
 a.page_link(NAV[1][0], label="Agendar una cita", icon=":material/calendar_month:")
 b.page_link(NAV[2][0], label="Ver la jornada de hoy", icon=":material/schedule:")
-agenda = get_day_agenda(now.date())
-appointments = [item for item in agenda["appointments"] if item["estado"] == "confirmada"]
+cabin_links = []
+for cabin in agenda["snapshot"].get("cabins", []):
+    booked = [item for item in appointments if item["c_n"] == cabin["id"]]
+    minutes = sum(item["delta_reservado"] for item in booked)
+    cabin_links.append(
+        f'<article class="cabin-summary"><span class="cabin-number" aria-hidden="true">{cabin["id"]:02d}</span>'
+        f'<div><strong>{escape(cabin["nombre"])}</strong><span>{len(booked)} citas · {minutes} min reservados</span></div>'
+        '</article>'
+    )
+if cabin_links:
+    st.html('<section class="cabin-strip" aria-label="Resumen de reservas por cabina">' + ''.join(cabin_links) + '</section>')
 center, daily = st.columns([2.1, 1], gap="large")
 with center:
     payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
@@ -39,8 +62,8 @@ with daily:
                 f'<small>Cita #{item["numero_dia"]} · Cabina {item["c_n"]}</small></div></article>'
             )
     else:
-        st.write("Tu agenda de hoy está libre.")
-        st.caption("Las citas que confirmes para esta fecha aparecerán aquí, en orden de atención.")
+        st.html('<div class="agenda-empty"><strong>Un día por organizar.</strong><p>Las citas de hoy aparecerán aquí con su hora, tratamiento y cabina.</p></div>')
+        st.page_link(NAV[1][0], label="Agendar la primera cita", icon=":material/add:")
 status = get_completion_status()
 missing = len(status["scheduling_missing"]) + sum(len(p["missing"]) for p in status["procedures"])
 if missing:

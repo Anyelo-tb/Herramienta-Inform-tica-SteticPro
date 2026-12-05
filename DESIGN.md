@@ -2,25 +2,25 @@
 name: SteticPro
 description: Gestión visual de Punto Láser
 colors:
-  primary: "#753e4e"
-  primary-hover: "#5c2e3b"
-  ink: "#38272e"
-  muted: "#76616a"
-  page: "#fcf7f3"
+  primary: "#1a4be0"
+  primary-hover: "#153bb3"
+  ink: "#111111"
+  muted: "#555b66"
+  page: "#ffffff"
   surface: "#ffffff"
-  surface-warm: "#f5e8df"
-  border: "#e4d6cf"
-  nav: "#402b34"
-  nav-text: "#fff1e8"
-  selected: "#f2d9ca"
-  focus: "#aa8242"
+  surface-warm: "#edf2ff"
+  border: "#d7dce5"
+  nav: "#f4f4f4"
+  nav-text: "#111111"
+  selected: "#dfe8ff"
+  focus: "#1a4be0"
 typography:
   display:
-    fontFamily: "Jost, system-ui, sans-serif"
-    fontSize: "2.5rem"
-    fontWeight: 650
-    lineHeight: 1.12
-    letterSpacing: "-0.025em"
+    fontFamily: "Urbanist, system-ui, sans-serif"
+    fontSize: "3.4rem"
+    fontWeight: 600
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
   body:
     fontFamily: "Nunito, system-ui, sans-serif"
 rounded:
@@ -40,21 +40,21 @@ components:
 
 ## Overview
 
-La interfaz sirve al personal de recepción que agenda, registra servicios y revisa jornadas. El rediseño favorece una superficie amplia y visual, con la vista del centro como elemento principal de Inicio, de acuerdo con la preferencia del usuario.
+La interfaz sirve al personal de recepción que agenda, registra servicios y revisa jornadas. Su carácter gráfico se apoya en azul intenso, letras geométricas y la distribución real de tres cabinas. Inicio reúne fecha, reservas por cabina, vista del centro y citas de la jornada. La identidad es expresiva, con controles estables y legibles para el trabajo diario.
 
 ## Colors
 
-Vino para acciones y navegación, fondos piel y superficies blancas. Los valores reutilizables se definen en static/tokens.css, se inyectan en la página y se importan en el iframe. El texto secundario oscuro se usa sobre superficies claras, incluido el desplegable de preferencias.
+Azul para acciones, selección y cabecera de recepción. Blanco y gris claro organizan las superficies. El tono melocotón acompaña estados vacíos y recursos de máquina. Los valores reutilizables se definen en static/tokens.css, se inyectan en la página y se importan en el iframe. El texto secundario oscuro se usa sobre superficies claras, incluido el desplegable de preferencias.
 
 ## Typography
 
-Jost identifica los títulos y la marca. Nunito acompaña controles y datos. Los títulos principales usan 2.5rem en escritorio y 2rem en móvil. El contenido tiene un ancho máximo de 1480px y márgenes de 3rem en escritorio y 1rem en móvil.
+Urbanist identifica los títulos, la marca y los números de cabina. Nunito acompaña controles y datos. El título de recepción utiliza 5.5rem en escritorio y 3.5rem en móvil. Los títulos de módulo utilizan 3.4rem y 2.5rem respectivamente. El contenido tiene un ancho máximo de 1560px y márgenes de 2.5rem en escritorio y 1rem en móvil.
 
 Las fuentes locales usan font-display swap. Los datos horarios utilizan cifras tabulares.
 
 ## Layout
 
-El menú agrupa atención diaria, resultados y administración. Las preferencias de visualización viven en un desplegable. Inicio reúne la vista interactiva del centro y una lista de citas confirmadas a su derecha. Cada fila muestra hora, cliente, tratamiento, número diario y cabina. En móvil ambos componentes se apilan. Agenda conserva el formulario de programación como componente principal y Jornada de hoy conserva el registro por cita.
+El menú agrupa atención diaria, resultados y administración. La marca se compone en dos líneas. Las preferencias de visualización viven en un desplegable. Inicio abre con la fecha y el título sobre azul, seguido por las acciones y el resumen real de reservas de cada cabina. Las cantidades expresan citas confirmadas y minutos reservados. La vista interactiva del centro y la lista de citas ocupan la siguiente fila. En móvil ambos componentes se apilan. Agenda delimita el formulario con una superficie azul clara y ofrece los ajustes guardados en un desplegable. Jornada de hoy conserva el registro por cita.
 
 Los cronogramas y tablas presentan datos reales guardados. Las transiciones de controles son breves y se desactivan con la preferencia de movimiento reducido.
 
