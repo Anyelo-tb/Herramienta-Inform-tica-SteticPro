@@ -92,3 +92,7 @@ El menú utiliza enlaces nativos con aria-current para la página activa. La maq
 ## Do's and Don'ts
 
 Usar los colores compartidos al ampliar el cronograma o la maqueta. Mantener los nombres accesibles sincronizados con las acciones. Conservar una alternativa legible para citas breves y nombres largos. Verificar teclado y móvil al cambiar la escena.
+
+### Alternativas de Agenda
+
+El horario sugerido usa un panel azul claro con el origen explícito en la heurística constructiva, hora de mayor tamaño, cabina y duración. Las alternativas usan tarjetas blancas en filas de hasta tres columnas que se apilan en móvil. Cada tarjeta tiene un botón nativo de selección; el borde y el texto del botón indican la opción elegida. La confirmación es una acción posterior única. El conteo de combinaciones factibles y el control de cantidad preceden a los horarios. El control cambia solo la selección visual de alternativas y mantiene intacto el resultado del motor.

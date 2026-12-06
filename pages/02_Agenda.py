@@ -11,6 +11,7 @@ from components.lenguaje import termino, pendiente
 
 from components.agenda.linea_tiempo import render_agenda_timeline
 from components.agenda.opciones import opciones_para_mostrar
+from components.agenda.tarjeta_horario import render_tarjeta
 from database.connection import initialize_database
 from database.seed import seed_initial_data
 from services.agenda_service import (
@@ -202,42 +203,46 @@ with booking_tab:
             elif "agenda_suggestions" in st.session_state:
                 st.info("No se encontraron fechas disponibles en el horizonte consultado.")
         else:
-            recommendation = result.recommendation
-            st.success("Horario sugerido")
-            st.markdown(
-                f"### {_clock_range(recommendation, opening)}"
+            selection_key = f"agenda_selected_candidate_index_{pending.get('revision', 0)}"
+            controls = st.columns([3, 1])
+            with controls[0]:
+                st.markdown("### Horarios disponibles")
+                st.markdown(f"**{result.feasible_slots_count} combinaciones factibles** de cabina y horario.")
+            with controls[1]:
+                alternatives_count = st.number_input(
+                    "Alternativas a mostrar", min_value=0, max_value=12, value=3, step=1,
+                    key="agenda_alternatives_count",
+                    help="Cambia cuántas alternativas ves. La recomendación de la heurística se conserva.",
+                )
+            shown_options = opciones_para_mostrar(result, int(alternatives_count))
+            if st.session_state.get(selection_key, 0) >= len(shown_options):
+                st.session_state[selection_key] = 0
+            selected_index = st.session_state.get(selection_key, 0)
+            render_tarjeta(
+                result.recommendation, opening, title="Horario sugerido",
+                selected=selected_index == 0, selection_key=selection_key, index=0,
+                recommended=True,
             )
             _show_block_breakdown(result.block)
-            st.caption(
-                f"Revisamos {result.feasible_slots_count} combinaciones factibles. "
-                "Mostramos hasta tres alternativas con cambios de hora o cabina."
-            )
-
-            shown_options = opciones_para_mostrar(result)
             if len(shown_options) > 1:
-                st.markdown("**Otras franjas factibles (no recomendadas)**")
-                alternative_columns = st.columns(min(3, len(shown_options) - 1))
-                for alternative_index, alternative in enumerate(shown_options[1:], start=1):
-                    with alternative_columns[(alternative_index - 1) % len(alternative_columns)]:
-                        st.markdown(
-                            f"**Alternativa {alternative_index}**\n\n"
-                            f"{_format_candidate(alternative, opening)}"
-                        )
-
-            selected_index = st.selectbox(
-                "Bloque que deseas confirmar",
-                options=list(range(len(shown_options))),
-                format_func=lambda index: (
-                    ("RECOMENDADO · " if index == 0 else f"ALTERNATIVA {index} · ")
-                    + _format_candidate(shown_options[index], opening)
-                ),
-                key=f"agenda_selected_candidate_index_{pending.get('revision', 0)}",
-            )
+                st.markdown("#### Otras alternativas factibles")
+                for row_start in range(1, len(shown_options), 3):
+                    columns = st.columns(min(3, len(shown_options) - row_start))
+                    for index, column in enumerate(columns, start=row_start):
+                        with column:
+                            render_tarjeta(
+                                shown_options[index], opening, title=f"Alternativa {index}",
+                                selected=selected_index == index,
+                                selection_key=selection_key, index=index,
+                            )
+            if len(shown_options) - 1 < alternatives_count:
+                st.caption(
+                    f"Hay {len(shown_options) - 1} alternativas diferenciadas para esta búsqueda. "
+                    "En la misma cabina se muestran inicios separados al menos 30 minutos."
+                )
             chosen = shown_options[selected_index]
-            st.info(
-                f"Vista previa: **{_clock_range(chosen, opening)}**. "
-                "La confirmación volverá a validar que el bloque siga disponible."
-            )
+            st.markdown(f"**Horario a confirmar:** {_clock_range(chosen, opening)}")
+            st.caption("Al confirmar comprobaremos de nuevo que siga disponible.")
             confirm_clicked = st.button(
                 "Confirmar cita",
                 type="primary",

@@ -138,3 +138,16 @@
   .cabin-number { font-size: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .stApp *, .stApp *::before, .stApp *::after { transition: none !important; animation: none !important; } }
+
+/* Horarios de Agenda: recomendación, alternativas y selección. */
+[class*="st-key-booking_slot_"] { background: var(--surface); border-radius: 14px; }
+[class*="st-key-booking_slot_recommended_"] { background: var(--surface-warm); }
+[class*="st-key-booking_slot_"][class*="_selected"] { border-color: var(--primary) !important; }
+.booking-slot h3 { margin: 0; padding: 0; font-size: 1rem; letter-spacing: 0; }
+.booking-slot .slot-origin { margin: .35rem 0 0; color: var(--primary-hover); font-size: .95rem; }
+.booking-slot .slot-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; margin: 1rem 0 .75rem; font: 600 2rem/1.2 Urbanist, sans-serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+.booking-slot.recommended .slot-time { font-size: clamp(2rem, 4vw, 3rem); }
+.booking-slot .slot-time span { color: var(--muted); font-size: .75em; }
+.slot-facts { display: flex; flex-wrap: wrap; gap: .5rem 1rem; color: var(--ink); }
+.slot-facts span:first-child { font-weight: 700; }
+.booking-slot .slot-slack { margin: .75rem 0 0; color: var(--muted); font-size: .875rem; }

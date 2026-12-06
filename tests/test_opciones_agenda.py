@@ -23,3 +23,11 @@ def test_another_cabin_is_useful_even_at_a_nearby_time():
     result = SimpleNamespace(recommendation=options[0], options=options)
     assert opciones_para_mostrar(result) == [options[0], options[2]]
     assert opciones_para_mostrar(SimpleNamespace(recommendation=None)) == []
+
+
+def test_configurable_count_preserves_the_original_recommendation():
+    options = tuple(slot(start) for start in range(180))
+    result = SimpleNamespace(recommendation=options[0], options=options)
+    assert opciones_para_mostrar(result, 0) == [options[0]]
+    assert len(opciones_para_mostrar(result, 5)) == 6
+    assert opciones_para_mostrar(result, 5)[0] is result.recommendation
