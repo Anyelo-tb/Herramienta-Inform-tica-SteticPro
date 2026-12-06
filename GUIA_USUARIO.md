@@ -8,7 +8,7 @@ Comparación de políticas presenta **Resultados** y **Agendas**, con las descar
 
 ## Recepción de hoy
 
-La vista del centro aparece primero, junto a las citas de hoy, y se abre en 3D. Puedes cambiar a **Vista simple** desde sus controles. Si el navegador no puede cargar el modo 3D, se conserva el plano simple.
+La vista del centro aparece primero, ocupa todo el ancho disponible y se abre en 3D. Las citas de hoy se muestran debajo. Puedes cambiar a **Vista simple** desde sus controles. Si el navegador no puede cargar el modo 3D, se conserva el plano simple.
 
 **Recordatorios a clientes** muestra a quién contactar cuando faltan dos horas o menos para su cita. Incluye cliente, teléfono, hora de la cita, hora prevista del aviso y cabina. **Próximos avisos de hoy** permite anticipar los contactos posteriores. Se excluyen las citas canceladas o finalizadas, los horarios transcurridos y los clientes que ya llegaron. La sección se actualiza cada minuto mientras Recepción está abierta, usando la hora de Bogotá. El contacto lo realiza el personal; la aplicación no envía mensajes ni registra que un aviso haya sido enviado.
 

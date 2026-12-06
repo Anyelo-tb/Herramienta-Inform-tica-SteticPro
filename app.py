@@ -33,10 +33,8 @@ st.html(
     f'<div class="day-stamp"><span>{weekdays[now.weekday()]}</span><strong>{now.day:02d}</strong>'
     f'<span>{months[now.month - 1]} · {now.year}</span></div></header>'
 )
-center, daily = st.columns([2.1, 1], gap="large")
-with center:
-    payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
-with daily, st.container(border=True, key="section_today"):
+payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
+with st.container(border=True, key="section_today"):
     st.subheader("Citas de hoy")
     if appointments:
         st.caption(f"{len(appointments)} citas confirmadas")
