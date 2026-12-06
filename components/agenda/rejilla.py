@@ -41,7 +41,9 @@ def render_rejilla(p):
         return minute_offset_to_clock(int(minute), p["reloj_apertura"])
 
     height = max(420, int(total * 1.5))
-    ticks = sorted(set(range(0, total + 1, 60)) | {total})
+    opening_minute = int(p["reloj_apertura"][:2]) * 60 + int(p["reloj_apertura"][3:])
+    first_tick = (-opening_minute) % 30
+    ticks = sorted(set(range(first_tick, total + 1, 30)) | {0, total})
     hour_labels = ''.join(
         f'<time class="hour-label" style="top:{100 * tick / total}%">{escape(hora(tick))}</time>'
         for tick in ticks
