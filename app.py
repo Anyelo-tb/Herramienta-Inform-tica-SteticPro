@@ -5,6 +5,7 @@ import streamlit as st
 from html import escape
 from components.maqueta import mostrar_centro
 from components.navigation import configure_page, NAV
+from components.recordatorios import render_client_reminders
 from database.connection import initialize_database
 from database.seed import seed_initial_data
 from services.completitud_service import get_completion_status
@@ -32,9 +33,6 @@ st.html(
     f'<div class="day-stamp"><span>{weekdays[now.weekday()]}</span><strong>{now.day:02d}</strong>'
     f'<span>{months[now.month - 1]} · {now.year}</span></div></header>'
 )
-a, b = st.columns(2)
-a.page_link(NAV[1][0], label="Agendar una cita", icon=":material/calendar_month:")
-b.page_link(NAV[2][0], label="Ver la jornada de hoy", icon=":material/schedule:")
 reception = build_reception_summary(get_day_execution(now.date()))
 next_column, progress_column = st.columns([1.2, 1], gap="medium")
 with next_column, st.container(border=True, key="section_next_appointment"):
@@ -68,6 +66,7 @@ with progress_column, st.container(border=True, key="section_day_progress"):
         st.caption("El progreso aparecerá al agendar la primera cita de hoy.")
     if reception["counts"]["pendientes"]:
         st.html('<a class="reception-action" href="/Ejecucion?pendientes=1">Ver registros pendientes</a>')
+render_client_reminders()
 cabin_links = []
 for cabin in agenda["snapshot"].get("cabins", []):
     booked = [item for item in appointments if item["c_n"] == cabin["id"]]

@@ -8,6 +8,8 @@ Comparación de políticas presenta **Resultados** y **Agendas**, con las descar
 
 ## Recepción de hoy
 
+**Recordatorios a clientes** muestra a quién contactar cuando faltan dos horas o menos para su cita. Incluye cliente, teléfono, hora de la cita, hora prevista del aviso y cabina. **Próximos avisos de hoy** permite anticipar los contactos posteriores. Se excluyen las citas canceladas o finalizadas, los horarios transcurridos y los clientes que ya llegaron. La sección se actualiza cada minuto mientras Recepción está abierta, usando la hora de Bogotá. El contacto lo realiza el personal; la aplicación no envía mensajes ni registra que un aviso haya sido enviado.
+
 En Inicio, **Próxima cita** presenta la primera cita por horario que aún requiere inicio de atención. Incluye cliente, tratamiento, hora programada y cabina. Las citas con hora transcurrida siguen visibles mientras estén pendientes. **Registrar esta cita** abre el registro de la jornada.
 
 **Progreso de la jornada** cuenta pendientes, atendidas, canceladas e inasistencias. La barra representa las citas con un estado final registrado, incluidas cancelaciones e inasistencias. **Ver registros pendientes** abre Jornada de hoy con el filtro de pendientes activado. Desactiva **Mostrar solo citas pendientes** para consultar todos los registros.
