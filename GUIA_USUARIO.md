@@ -14,7 +14,7 @@ En Inicio, **Próxima cita** presenta la primera cita por horario que aún requi
 
 ## Acciones directas
 
-Agenda muestra el horario recomendado y hasta tres alternativas con cambios de hora o cabina. En una misma cabina, las opciones mostradas se separan al menos 30 minutos para facilitar la elección. **Consultar una hora específica** permite comprobar cualquier minuto dentro de la ventana solicitada y seleccionarlo si está disponible. La selección visual no modifica la recomendación ni el orden calculado por la heurística. El cronograma marca las medias horas y cada bloque conserva sus horas exactas.
+Agenda muestra el horario recomendado y hasta tres alternativas con cambios de hora o cabina. En una misma cabina, las opciones mostradas se separan al menos 30 minutos para facilitar la elección. Los campos **Desde** y **Hasta** del formulario principal delimitan la ventana en la que debe caber la cita completa. La selección visual no modifica la recomendación ni el orden calculado por la heurística. El cronograma marca las medias horas y cada bloque conserva sus horas exactas.
 
 El bloque reservado se calcula como **alistamiento + duración habitual + limpieza de la máquina**, con limpieza únicamente cuando el procedimiento usa láser. El total se redondea hacia arriba al minuto entero. Ya no se solicita variación del procedimiento ni factor de seguridad. Las citas existentes conservan sus horarios y minutos reservados, incluidos los usados al comparar políticas. Las sugerencias de duración se basan en la media de los servicios reales atendidos.
 

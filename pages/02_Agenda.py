@@ -11,7 +11,6 @@ from components.lenguaje import termino, pendiente
 
 from components.agenda.linea_tiempo import render_agenda_timeline
 from components.agenda.opciones import opciones_para_mostrar
-from services.validation import clock_to_minutes, validate_clock_time
 from database.connection import initialize_database
 from database.seed import seed_initial_data
 from services.agenda_service import (
@@ -225,37 +224,14 @@ with booking_tab:
                             f"{_format_candidate(alternative, opening)}"
                         )
 
-            default_index = 0
-            with st.expander("Consultar una hora específica"):
-                exact_time = st.text_input(
-                    "Hora deseada (HH:mm)", placeholder="Ej. 09:17",
-                    key=f"agenda_exact_time_{pending.get('revision', 0)}",
-                    help="Comprueba la disponibilidad dentro de la ventana solicitada.",
-                )
-                if exact_time.strip():
-                    try:
-                        clock = validate_clock_time(exact_time, "Hora deseada")
-                        offset = clock_to_minutes(clock) - clock_to_minutes(opening)
-                        exact_option = next((slot for slot in result.options if slot.start_minute == offset), None)
-                        if exact_option is None:
-                            st.warning("La cita completa no está disponible a esa hora dentro de la ventana solicitada.")
-                        else:
-                            if exact_option not in shown_options:
-                                shown_options.append(exact_option)
-                            default_index = shown_options.index(exact_option)
-                            st.success(f"Disponible: {_clock_range(exact_option, opening)}")
-                    except ValueError as exc:
-                        st.error(str(exc))
-
             selected_index = st.selectbox(
                 "Bloque que deseas confirmar",
                 options=list(range(len(shown_options))),
                 format_func=lambda index: (
-                    ("RECOMENDADO · " if index == 0 else "HORA ELEGIDA · " if index == default_index and exact_time.strip() else f"ALTERNATIVA {index} · ")
+                    ("RECOMENDADO · " if index == 0 else f"ALTERNATIVA {index} · ")
                     + _format_candidate(shown_options[index], opening)
                 ),
-                index=default_index,
-                key=f"agenda_selected_candidate_index_{pending.get('revision', 0)}_{exact_time.strip()}",
+                key=f"agenda_selected_candidate_index_{pending.get('revision', 0)}",
             )
             chosen = shown_options[selected_index]
             st.info(
