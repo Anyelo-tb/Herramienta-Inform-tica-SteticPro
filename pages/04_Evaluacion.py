@@ -135,17 +135,20 @@ st.markdown(
     f"**Horario:** {inputs['apertura']}–{inputs['cierre']} · "
     f"**Evaluada:** {evaluation['calculada_en']}"
 )
-st.caption(f"Origen de los pesos: {evaluation['fuente_pesos']}")
 
 with st.container(border=True, key="section_evaluation_summary"):
     st.subheader("Cómo salió la jornada")
-    if result["z1_waiting_minutes"] is not None:
-        st.write(f"En promedio, cada cliente atendido esperó {_minutes(result['z1_waiting_minutes'])}.")
-    metric_columns = st.columns(4)
+    st.write("Promedios:")
+    metric_columns = st.columns(3)
     metric_columns[0].metric(termino("Z1"), _minutes(result["z1_waiting_minutes"]))
     metric_columns[1].metric(termino("Z2"), _minutes(result["z2_overtime_minutes"]))
     metric_columns[2].metric(termino("Z3"), _minutes(result["z3_idle_minutes"]))
-    metric_columns[3].metric(termino("Z"), _minutes(result["z_total"]))
+    st.html(
+        '<div class="evaluation-score">'
+        '<span>Puntaje de la jornada · Z</span>'
+        f'<strong>{_minutes(result["z_total"])}</strong>'
+        '</div>'
+    )
 
     st.caption(
         f"Atendidas: {result['attended_count']} · "
@@ -194,8 +197,8 @@ with st.container(border=True, key="section_cabin_results"):
             {
                 "Cabina": item["cabin_id"],
                 "Citas atendidas": item["service_count"],
-                "F_c · Fin último servicio": _minutes(item["last_finish_minute"]),
-                "U_c · Trabajo efectivo": _minutes(item["workload_minutes"]),
+                "Fin último servicio": _minutes(item["last_finish_minute"]),
+                "Trabajo efectivo": _minutes(item["workload_minutes"]),
                 "Tiempo extra": _minutes(item["overtime_minutes"]),
                 "Tiempo inactivo": _minutes(item["idle_minutes"]),
             }

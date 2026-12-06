@@ -12,9 +12,13 @@
 .page-heading { padding-bottom: 1rem; border-bottom: 2px solid var(--ink); margin-bottom: 1rem; }
 .page-heading h1 { margin: 0; }
 [data-testid='stSidebar'] { background: var(--nav); border-right: 1px solid var(--border); }
-.firma { color: var(--ink); font-size: 2.5rem; line-height: .93; margin: .5rem 0 2rem; }
+.firma { color: var(--ink); font-size: 3rem; line-height: .98; margin: .5rem 0 2rem; }
 .firma-punto { color: var(--primary); }
-.firma small { display: block; font: 600 .85rem Nunito, sans-serif; margin-top: .9rem; letter-spacing: .02em; color: var(--muted); }
+.firma small { display: block; font: 700 1.15rem Nunito, sans-serif; margin-top: .9rem; letter-spacing: .02em; color: var(--muted); }
+.firma-descripcion { display: block; margin-top: .5rem; font: 600 1rem/1.4 Nunito, sans-serif; letter-spacing: 0; color: var(--nav-muted); }
+.evaluation-score { margin: .75rem 0 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-warm); text-align: center; }
+.evaluation-score span { display: block; color: var(--ink); font-weight: 600; }
+.evaluation-score strong { display: block; margin-top: .35rem; color: var(--primary); font: 600 2rem/1.2 Urbanist, sans-serif; font-variant-numeric: tabular-nums; }
 .nav-link { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .75rem; border-radius: 8px; color: var(--nav-text) !important; text-decoration: none; overflow-wrap: anywhere; transition: background .18s ease; }
 .nav-link:hover { background: var(--nav-hover); }
 .nav-link[aria-current='page'] { background: var(--primary); color: white !important; font-weight: 700; }

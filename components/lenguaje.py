@@ -8,7 +8,7 @@ TERMINOS = {
     "snapshot": "Reglas de la jornada", "heurística": "Sugerencia",
     "Best-Fit": "Menos tiempo perdido", "Least-Loaded": "Cabina con menos carga",
     "Z": "Puntaje de la jornada", "Z1": "Espera de clientes",
-    "Z2": "Horas extra del equipo", "Z3": "Tiempo sin atender",
+    "Z2": "Tiempo extra servidores", "Z3": "Tiempo inactivo servidores",
     "recurso compartido": "Máquina láser",
 }
 
