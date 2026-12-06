@@ -146,7 +146,7 @@ Para la fecha elegida, con las citas ya confirmadas de ese día:
 1. **Dimensionar el bloque:** `Δ_i = ρ_i + μ_i + m_i·δ`.
 2. **Filtrar franjas factibles (doble calendario).** Para cada cabina `c`:
    - Calcular los **huecos libres** de la cabina: intervalos de `[0,T]` no ocupados por citas confirmadas de esa cabina ni por buffers `B`. Los buffers y los límites de la jornada cuentan como bordes del hueco.
-   - Para cada hueco de tamaño `≥ Δ_i`, generar los inicios candidatos `s` alineados a la grilla de tiempo (parámetro `g`, minutos; editable) tales que `[s, s+Δ_i]` quede dentro del hueco y dentro de la ventana horaria preferida.
+   - Para cada hueco de tamaño `≥ Δ_i`, generar los inicios candidatos `s` en cada minuto entero disponible tales que `[s, s+Δ_i]` quede dentro del hueco y dentro de la ventana horaria preferida.
    - Si `m_i = 1`, descartar los candidatos en los que el calendario global de la máquina no esté **completamente libre** en `[s, s+Δ_i]` (considerando los bloques completos `Δ` de las demás citas con máquina, que ya incluyen `δ`).
 3. **Best-Fit:** entre las franjas factibles, escoger la que deje el **menor tiempo sobrante** = `tamaño del hueco − Δ_i`. Se favorecen así las franjas adyacentes a citas, buffers o límites de la jornada.
 4. **Least-Loaded:** cuando varias cabinas ofrecen franjas equivalentes bajo Best-Fit (mismo sobrante), asignar la cabina con **menos minutos reservados** en el día hasta ese momento.
@@ -179,7 +179,7 @@ Para la fecha elegida, con las citas ya confirmadas de ese día:
 
 | Entidad | Campos principales |
 |---|---|
-| `Parametros` (versionado) | `apertura` (HH:mm), `cierre` (HH:mm) → `T`; `k`; `delta` (δ); `tau` (τ); `grilla_g`; `w1`, `w2`, `w3`; lista de `BloqueBuffer` (inicio, fin en minutos desde apertura, etiqueta); ajustes de simulación (sección 9) |
+| `Parametros` (versionado) | `apertura` (HH:mm), `cierre` (HH:mm) → `T`; `delta` (δ); `tau` (τ); `w1`, `w2`, `w3`; lista de `BloqueBuffer` (inicio, fin en minutos desde apertura, etiqueta); ajustes de simulación (sección 9) |
 | `Procedimiento` | `nombre`, `categoria`, `mu` (μ), `rho` (ρ), `requiere_maquina` (m), `activo` |
 | `Cabina` | `id` (1–3), `nombre`, `colaboradora` (nombre) |
 | `Cliente` | `nombre`, `telefono` (opcional). Datos mínimos; sin historia clínica |
@@ -259,7 +259,7 @@ Pantalla "Evaluación" (jornadas cerradas):
 Pantalla "Configuración", con secciones:
 
 ### 8.1 Parámetros globales
-Apertura, cierre (→ `T`), `δ`, `τ`, grilla `g`, pesos `w1, w2, w3`. Cada campo con unidad, descripción corta del papel en el modelo (tomada de la sección 3) y texto de ayuda sobre su efecto.
+Apertura, cierre (→ `T`), `δ`, `τ`, pesos `w1, w2, w3`. Cada campo con unidad, descripción corta del papel en el modelo (tomada de la sección 3) y texto de ayuda sobre su efecto.
 
 ### 8.2 Bloques buffer `B`
 Lista editable de bloques fijos (inicio, fin, etiqueta, p. ej. "almuerzo"). **[CONFIRMAR]** si los buffers son iguales todos los días o varían por día de la semana.
@@ -271,7 +271,7 @@ CRUD completo: nombre, categoría, `μ`, `ρ`, usa máquina, activo. Mostrar `Δ
 Las 3 cabinas, con nombre de la colaboradora asignada (solo informativo en v1).
 
 ### 8.5 Estado de completitud
-Panel "Parámetros por definir" que lista qué campos están vacíos. **Mientras falte algún parámetro requerido para calcular `Δ` o `Z`, la app bloquea "Nueva cita" y "Evaluación"** y enlaza a donde completarlo. Requeridos para agendar: apertura, cierre, `δ` (si hay procedimientos con máquina), `g`, y `ρ`, `μ` del procedimiento elegido. Requeridos además para evaluar: `τ`, `w1..w3`.
+Panel "Parámetros por definir" que lista qué campos están vacíos. **Mientras falte algún parámetro requerido para calcular `Δ` o `Z`, la app bloquea "Nueva cita" y "Evaluación"** y enlaza a donde completarlo. Requeridos para agendar: apertura, cierre, `δ` (si hay procedimientos con máquina), y `ρ`, `μ` del procedimiento elegido. Requeridos además para evaluar: `τ`, `w1..w3`.
 
 ### 8.6 Sugerencia de μ a partir de datos reales
 Con las duraciones reales registradas (`fin_real − I_n`) por procedimiento, mostrar la duración media observada junto al valor configurado, con un botón para **aplicar** (nunca se aplica solo). Mostrar el tamaño de muestra.
@@ -299,7 +299,7 @@ Para que la comparación sea justa, **todas las agendas comparadas se enfrentan 
 | **R** | Real | `Z` calculado con los tiempos realmente registrados (sección 7) |
 | **P** | Planeado reproducido | La agenda que produjo la app (`s_n, c_n` confirmados), ejecutada en el simulador con los `d_n` y duraciones observados. Sirve para ver cuánto del `Z` real viene de la agenda y cuánto de cómo se operó |
 | **H** | Heurística con orden aleatorio | Por réplica: permutar al azar el orden de llegada de las solicitudes del día y aplicar la **misma heurística** (sección 4) con los mismos parámetros → agenda → simulador. Mide la sensibilidad al orden de llegada |
-| **A** | Agenda aleatoria factible | Por réplica: permutar solicitudes y, para cada una, elegir al azar uniformemente entre todas las combinaciones factibles (cabina, inicio en grilla) respetando restricciones 1–5 → simulador. Es la línea base "sin criterio" |
+| **A** | Agenda aleatoria factible | Por réplica: permutar solicitudes y, para cada una, elegir al azar uniformemente entre todas las combinaciones factibles (cabina, inicio al minuto) respetando restricciones 1–5 → simulador. Es la línea base "sin criterio" |
 | **S** *(opcional)* | Práctica sin buffers | Misma heurística pero con `Δ = μ` (sin ρ, sin δ), para aproximar la práctica actual y mostrar el efecto de los buffers. **[CONFIRMAR]** si se incluye |
 
 Con `N ≈ 20` citas es imposible enumerar todas las permutaciones: se usa **muestreo aleatorio** con `n_replicas` configurable y `seed` fijo para reproducibilidad.

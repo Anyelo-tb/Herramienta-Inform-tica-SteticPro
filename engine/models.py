@@ -102,13 +102,12 @@ class Procedure:
 class PlanningParameters:
     """Parámetros usados por el planeador.
 
-    delta y grid_minutes aceptan None para representar configuración incompleta.
+    delta acepta None para representar configuración incompleta.
     delta solo es obligatorio cuando el procedimiento solicitado usa la máquina.
     """
 
     horizon_minutes: int
     delta_minutes: float | None
-    grid_minutes: int | None
 
     def __post_init__(self) -> None:
         horizon = _require_integer(self.horizon_minutes, "La duración de jornada T")
@@ -117,10 +116,6 @@ class PlanningParameters:
         if self.delta_minutes is not None:
             if _require_finite_number(self.delta_minutes, "δ") < 0:
                 raise EngineValidationError("δ no puede ser negativo.")
-        if self.grid_minutes is not None:
-            grid = _require_integer(self.grid_minutes, "La grilla g")
-            if grid <= 0:
-                raise EngineValidationError("La grilla g debe ser un entero positivo.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,14 +190,14 @@ class PreferredWindow:
 
 @dataclass(frozen=True, slots=True)
 class BlockCalculation:
-    """Desglose auditable del bloque teórico y del bloque ajustado a la grilla."""
+    """Desglose auditable del bloque teórico y del bloque redondeado al minuto superior."""
 
     rho_minutes: float
     mu_minutes: float
     machine_margin_minutes: float
     raw_minutes: float
     reserved_minutes: int
-    grid_rounding_minutes: float
+    rounding_minutes: float
 
 
 @dataclass(frozen=True, slots=True)

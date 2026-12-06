@@ -20,10 +20,11 @@ from services.validation import ValidationError
 def test_legacy_safety_parameters_are_not_used_in_new_snapshots(database_path):
     from repositories.agenda_repository import read_current_configuration
     with database_connection(database_path) as connection:
-        connection.execute("UPDATE parametros SET k = 9")
+        connection.execute("UPDATE parametros SET k = 9, grilla_g = 15")
         connection.execute("UPDATE procedimientos SET sigma = 90, rho = 5")
         snapshot = read_current_configuration(connection)
     assert "k" not in snapshot["parameters"]
+    assert "grilla_g" not in snapshot["parameters"]
     assert all("sigma" not in item for item in snapshot["procedures"])
     procedure = {"mu": 20, "rho": 5, "sigma": 90, "requiere_maquina": False}
     assert delta_preview(procedure, {"k": 9}) == 25
@@ -53,7 +54,7 @@ def test_global_parameters_can_be_saved_partially_without_filling_blanks(databas
 
     assert parameters["apertura"] == "08:00"
     assert parameters["cierre"] == "17:00"
-    assert parameters["grilla_g"] == 5
+    assert parameters["grilla_g"] is None
     assert parameters["k"] is None
     assert parameters["delta"] is None
     assert parameters["tau"] is None
@@ -72,10 +73,6 @@ def test_global_parameters_accept_comma_decimal_and_validate_ranges(database_pat
 
     with pytest.raises(ValidationError, match="posterior"):
         save_parameters({"apertura": "17:00", "cierre": "08:00"}, database_path)
-    with pytest.raises(ValidationError, match="entero"):
-        save_parameters({"grilla_g": "2,5"}, database_path)
-    with pytest.raises(ValidationError, match="mayor que 0"):
-        save_parameters({"grilla_g": "0"}, database_path)
 
 
 def test_global_parameters_reject_invalid_clock_format(database_path):

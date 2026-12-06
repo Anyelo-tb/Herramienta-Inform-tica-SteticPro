@@ -42,17 +42,7 @@ def _render_delta_preview(
     if preview is None:
         st.caption("Completa los tiempos del tratamiento para calcular la reserva.")
     else:
-        grid = parameters.get("grilla_g")
-        if grid is not None and grid > 0:
-            rounded_block = math.ceil(preview / grid) * grid
-            raw_col, rounded_col = st.columns(2)
-            with raw_col:
-                st.metric(termino("Δ"), f"{preview:g} min")
-            with rounded_col:
-                st.metric("Bloque ajustado a grilla", f"{rounded_block:g} min")
-        else:
-            st.metric(termino("Δ"), f"{preview:g} min")
-            st.caption("El ajuste a la grilla se mostrará cuando g esté definido.")
+        st.metric(termino("Δ"), f"{math.ceil(preview):g} min")
 
 
 def render_procedures() -> None:

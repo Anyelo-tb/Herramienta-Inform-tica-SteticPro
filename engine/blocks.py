@@ -16,16 +16,10 @@ from engine.models import (
 def calculate_reserved_block(
     procedure: Procedure, parameters: PlanningParameters
 ) -> BlockCalculation:
-    """Calcula Δ = ρ + μ + m·δ y lo redondea hacia arriba a g.
-
-    El ajuste a la grilla se hace sobre la duración, no sobre los componentes
-    individuales. Los inicios candidatos también se alinean a múltiplos de g
-    desde t=0 (apertura).
-    """
+    """Calcula Δ = ρ + μ + m·δ y redondea el total al minuto entero superior."""
     required = {
         "ρ del procedimiento": procedure.rho_minutes,
         "μ del procedimiento": procedure.mu_minutes,
-        "grilla g": parameters.grid_minutes,
     }
     missing = [label for label, value in required.items() if value is None]
     if procedure.requires_machine and parameters.delta_minutes is None:
@@ -36,18 +30,17 @@ def calculate_reserved_block(
         )
 
     # Los valores entran desde formularios/BD como números decimales; Decimal(str())
-    # evita errores binarios al redondear, por ejemplo, múltiplos exactos de la grilla.
+    # evita errores binarios al redondear, por ejemplo, minutos enteros exactos.
     rho = Decimal(str(procedure.rho_minutes))
     mu = Decimal(str(procedure.mu_minutes))
     machine_margin = (
         Decimal(str(parameters.delta_minutes)) if procedure.requires_machine else Decimal("0")
     )
-    grid = Decimal(str(parameters.grid_minutes))
 
     raw = rho + mu + machine_margin
     if raw <= 0:
         raise EngineValidationError("El bloque reservado calculado debe ser positivo.")
-    reserved = int((raw / grid).to_integral_value(rounding=ROUND_CEILING) * grid)
+    reserved = int(raw.to_integral_value(rounding=ROUND_CEILING))
     reserved_decimal = Decimal(reserved)
 
     return BlockCalculation(
@@ -56,5 +49,5 @@ def calculate_reserved_block(
         machine_margin_minutes=float(machine_margin),
         raw_minutes=float(raw),
         reserved_minutes=reserved,
-        grid_rounding_minutes=float(reserved_decimal - raw),
+        rounding_minutes=float(reserved_decimal - raw),
     )

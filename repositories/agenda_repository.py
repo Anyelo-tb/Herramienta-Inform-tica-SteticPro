@@ -19,6 +19,7 @@ def read_current_configuration(connection: sqlite3.Connection) -> dict[str, Any]
     # Las columnas antiguas se conservan en SQLite para respaldos históricos.
     # Las jornadas nuevas registran únicamente los parámetros del modelo vigente.
     parameters.pop("k", None)
+    parameters.pop("grilla_g", None)
     procedures = [
         dict(row)
         for row in connection.execute(

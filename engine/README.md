@@ -7,7 +7,7 @@ El paquete `engine/` contiene lógica pura: recibe datos y parámetros y devuelv
 - El tiempo se expresa como minutos enteros desde la apertura (`t = 0`).
 - Los intervalos ocupados se representan como `[inicio, fin)`: bloques contiguos pueden tocarse en un extremo sin solaparse.
 - `Δ = ρ + μ + m·δ`.
-- La duración `Δ` se redondea **hacia arriba** al siguiente múltiplo de la grilla `g`.
+- La duración `Δ` se redondea **hacia arriba** al minuto entero superior.
 - Los inicios candidatos son múltiplos de `g` desde la apertura.
 - Best-Fit mide el sobrante del hueco de cabina; la máquina láser solo filtra factibilidad.
 - El calendario de máquina reserva el bloque completo `Δ` de cada cita confirmada que la necesita.

@@ -21,7 +21,7 @@ def save_global_parameters(
     values: dict[str, Any], database_path: str | Path | None = None
 ) -> None:
     allowed_columns = (
-        "apertura", "cierre", "delta", "tau", "grilla_g", "w1", "w2", "w3"
+        "apertura", "cierre", "delta", "tau", "w1", "w2", "w3"
     )
     assignments = ", ".join(f"{column} = ?" for column in allowed_columns)
     params = [values.get(column) for column in allowed_columns]

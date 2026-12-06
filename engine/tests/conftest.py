@@ -10,7 +10,6 @@ from engine.models import PlanningParameters, Procedure
 # SOLO DE PRUEBA: no representan parámetros aprobados para Punto Láser Center.
 TEST_ONLY_HORIZON_MINUTES = 120
 TEST_ONLY_DELTA_MINUTES = 5.0
-TEST_ONLY_GRID_MINUTES = 5
 TEST_ONLY_MU_MINUTES = 10.0
 TEST_ONLY_RHO_MINUTES = 3.0
 
@@ -20,7 +19,7 @@ def test_parameters() -> PlanningParameters:
     return PlanningParameters(
         horizon_minutes=TEST_ONLY_HORIZON_MINUTES,
         delta_minutes=TEST_ONLY_DELTA_MINUTES,
-        grid_minutes=TEST_ONLY_GRID_MINUTES,
+
     )
 
 

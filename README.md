@@ -77,7 +77,7 @@ El esquema actual es la versión 6. Las migraciones agregan `bloques_buffer` (Fa
 
 Tablas:
 
-- `parametros`: apertura, cierre, `δ`, `τ`, grilla y pesos. Los campos comienzan en `NULL`.
+- `parametros`: apertura, cierre, `δ`, `τ` y pesos. Los campos comienzan en `NULL`.
 - `procedimientos`: catálogo inicial de la sección 5.2. Se precargan únicamente nombre, categoría, `μ` y el indicador de uso de máquina; `ρ` permanece en `NULL`.
 - `cabinas`: cabinas 1, 2 y 3; el nombre de la colaboradora queda vacío.
 - `bloques_buffer`: bloques de tiempo configurados por el usuario para el horario general. No se precargan buffers.
@@ -98,9 +98,9 @@ Los procedimientos se pueden editar, crear y desactivar. La desactivación conse
 - Un cambio de apertura o cierre se rechaza si deja un buffer existente fuera del horario.
 - Los parámetros numéricos vacíos se guardan como `NULL`; no se sustituyen por valores supuestos.
 - Los valores numéricos aceptan punto o coma como separador decimal.
-- `ρ` se configura por procedimiento. La vista previa de `Δ` aparece solo cuando están definidos todos sus componentes. Cuando `g` está definido, la pantalla muestra también el bloque ajustado hacia arriba al siguiente múltiplo de la grilla; la planeación efectiva se realiza desde el motor de la Fase 2.
+- `ρ` se configura por procedimiento. La vista previa de `Δ` aparece solo cuando están definidos todos sus componentes. La pantalla muestra el bloque redondeado hacia arriba al minuto entero; la planeación efectiva se realiza desde el motor de la Fase 2.
 - Los buffers tienen una configuración general común a todos los días; no se implementaron calendarios por día de la semana.
-- Para agendar se requieren apertura, cierre, grilla `g`, `τ` (se congela para clasificar puntualidad durante la ejecución), `δ` cuando hay procedimientos activos con máquina, y `μ`, `ρ` del procedimiento seleccionado.
+- Para agendar se requieren apertura, cierre, `τ` (se congela para clasificar puntualidad durante la ejecución), `δ` cuando hay procedimientos activos con máquina, y `μ`, `ρ` del procedimiento seleccionado.
 - Para evaluar se requieren `τ` y los pesos `w1`, `w2`, `w3`.
 
 ## Decisiones de arquitectura

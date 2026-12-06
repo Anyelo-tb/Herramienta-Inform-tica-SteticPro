@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -36,9 +37,6 @@ def save_parameters(
         "cierre": closing,
         "delta": parse_optional_number(raw_values.get("delta"), "Margen δ", minimum=0),
         "tau": parse_optional_number(raw_values.get("tau"), "Tolerancia τ", minimum=0),
-        "grilla_g": parse_optional_number(
-            raw_values.get("grilla_g"), "Grilla g", strictly_greater_than=0, integer=True
-        ),
         "w1": parse_optional_number(raw_values.get("w1"), "Peso w1", minimum=0),
         "w2": parse_optional_number(raw_values.get("w2"), "Peso w2", minimum=0),
         "w3": parse_optional_number(raw_values.get("w3"), "Peso w3", minimum=0),
@@ -194,4 +192,4 @@ def delta_preview(
     machine_margin = parameters.get("delta") if procedure.get("requiere_maquina") else 0
     if machine_margin is None:
         return None
-    return float(procedure["rho"]) + float(procedure["mu"]) + float(machine_margin)
+    return float(Decimal(str(procedure["rho"])) + Decimal(str(procedure["mu"])) + Decimal(str(machine_margin)))

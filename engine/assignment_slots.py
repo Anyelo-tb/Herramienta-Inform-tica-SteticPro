@@ -33,10 +33,6 @@ def _validate_window(window: PreferredWindow, horizon: int) -> tuple[int, int]:
     return start, end
 
 
-def _first_grid_point_at_or_after(minute: int, grid: int) -> int:
-    return ((minute + grid - 1) // grid) * grid
-
-
 def _candidate_is_machine_free(
     interval: TimeInterval, machine_intervals: Sequence[TimeInterval]
 ) -> bool:
@@ -94,9 +90,6 @@ def recommend_slots(
 
     window = preferred_window or PreferredWindow()
     window_start, window_end = _validate_window(window, parameters.horizon_minutes)
-    grid = parameters.grid_minutes
-    # calculate_reserved_block ya comprueba que g esté definido.
-    assert grid is not None
 
     machine_intervals = machine_busy_intervals(appointments) if procedure.requires_machine else ()
     cabin_loads = {
@@ -124,7 +117,7 @@ def recommend_slots(
 
             earliest_start = max(gap.start_minute, window_start)
             latest_start = min(gap.end_minute - duration, window_end - duration)
-            start = _first_grid_point_at_or_after(earliest_start, grid)
+            start = earliest_start
 
             while start <= latest_start:
                 interval = TimeInterval(start, start + duration)
@@ -143,7 +136,7 @@ def recommend_slots(
                             cabin_load_minutes=cabin_loads[cabin_id],
                         )
                     )
-                start += grid
+                start += 1
 
     keys = {
         "best_fit": lambda candidate: (

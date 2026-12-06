@@ -68,8 +68,6 @@ def build_simulation_inputs(
         raise SimulationValidationError("El horario del snapshot no define una jornada válida.")
 
     try:
-        if parameters_data.get("grilla_g") is None:
-            raise SimulationValidationError("Falta la grilla g en el snapshot de la jornada.")
         if parameters_data.get("tau") is None:
             raise SimulationValidationError("Falta τ en el snapshot de la jornada.")
         planning_parameters = PlanningParameters(
@@ -79,7 +77,6 @@ def build_simulation_inputs(
                 if parameters_data.get("delta") is not None
                 else None
             ),
-            grid_minutes=int(parameters_data["grilla_g"]),
         )
         tolerance = float(parameters_data["tau"])
         if tolerance < 0:

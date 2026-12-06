@@ -102,8 +102,8 @@ def test_preferred_window_contains_entire_reserved_block(
         preferred_window=PreferredWindow(start_minute=22, end_minute=50),
     )
     assert result.recommendation is not None
-    assert result.recommendation.start_minute == 25
-    assert result.recommendation.end_minute == 40
+    assert result.recommendation.start_minute == 22
+    assert result.recommendation.end_minute == 35
 
 
 def test_invalid_preferred_window_is_rejected(test_non_machine_procedure, test_parameters):

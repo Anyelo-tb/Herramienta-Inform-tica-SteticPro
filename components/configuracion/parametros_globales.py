@@ -43,20 +43,13 @@ def render_global_parameters() -> None:
             )
 
         st.markdown("**Márgenes de tiempo**")
-        first_row = st.columns(2)
+        first_row = st.columns(1)
         with first_row[0]:
             delta_value = st.text_input(
                 termino("δ") + " (min)",
                 value=_display(parameters.get("delta")),
                 placeholder="Sin definir",
                 help="Margen adicional asociado al uso de la máquina láser.",
-            )
-        with first_row[1]:
-            grid_value = st.text_input(
-                termino("g") + " (min)",
-                value=_display(parameters.get("grilla_g")),
-                placeholder="Sin definir",
-                help="Intervalo de minutos utilizado para alinear los inicios candidatos.",
             )
 
         st.markdown("**Cómo evaluar el día**")
@@ -101,7 +94,6 @@ def render_global_parameters() -> None:
                     "apertura": opening,
                     "cierre": closing,
                     "delta": delta_value,
-                    "grilla_g": grid_value,
                     "tau": tau_value,
                     "w1": w1_value,
                     "w2": w2_value,

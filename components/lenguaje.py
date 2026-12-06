@@ -3,7 +3,7 @@ import streamlit as st
 TERMINOS = {
     "Δ": "Tiempo reservado", "ρ": "Alistamiento", "μ": "Duración habitual",
     "δ": "Limpieza de la máquina", "τ": "Espera máxima por retraso",
-    "B": "Pausa del centro", "g": "Intervalo entre inicios",
+    "B": "Pausa del centro",
     "snapshot": "Reglas de la jornada", "heurística": "Sugerencia",
     "Best-Fit": "Menos tiempo perdido", "Least-Loaded": "Cabina con menos carga",
     "Z": "Puntaje de la jornada", "Z1": "Espera de clientes",
@@ -19,7 +19,7 @@ def termino(simbolo):
 
 def pendiente(texto):
     """Traduce al presentar los motivos que provienen de los servicios."""
-    for simbolo in ("μ", "ρ", "δ", "τ", "grilla", "Grilla"):
+    for simbolo in ("μ", "ρ", "δ", "τ"):
         if simbolo in texto:
-            return termino({"grilla": "g", "Grilla": "g"}.get(simbolo, simbolo))
+            return termino(simbolo)
     return texto

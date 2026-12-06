@@ -94,7 +94,6 @@ def _validate_and_build_inputs(
         raise AgendaValidationError("El procedimiento no existe o está inactivo para esta jornada.")
 
     required_global = {
-        "grilla g": parameters_data.get("grilla_g"),
         # Se congela en el snapshot para aplicar la regla de tardanza durante ejecución.
         "tolerancia τ": parameters_data.get("tau"),
     }
@@ -123,11 +122,6 @@ def _validate_and_build_inputs(
         delta_minutes=(
             float(parameters_data["delta"])
             if parameters_data.get("delta") is not None
-            else None
-        ),
-        grid_minutes=(
-            int(parameters_data["grilla_g"])
-            if parameters_data.get("grilla_g") is not None
             else None
         ),
     )
@@ -467,8 +461,6 @@ def get_procedure_readiness(
         missing.append("Hora de apertura")
     if parameters.get("cierre") is None:
         missing.append("Hora de cierre")
-    if parameters.get("grilla_g") is None:
-        missing.append("Grilla de tiempo g")
     if parameters.get("tau") is None:
         missing.append("Tolerancia de impuntualidad τ (necesaria para ejecutar la jornada)")
     has_active_machine_procedure = any(
