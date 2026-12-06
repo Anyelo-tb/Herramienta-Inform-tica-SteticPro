@@ -79,7 +79,7 @@ Debe poder arrancarse con un solo comando documentado en el README (por ejemplo 
 
 ### 3.1 Notación
 
-**Parámetros:** `N` conjunto de citas del día; `n ∈ N`; `i(n)` procedimiento de la cita; `T` duración de la jornada; `m_i ∈ {0,1}` si requiere máquina; `Δ_i` tiempo total reservado; `τ` tolerancia máxima de retraso; `B` bloques buffer fijos de la jornada (no asignables); `μ_i` duración media de la duración del procedimiento `i`; `δ` margen fijo de higienización de la máquina tras cada uso; `ρ` tiempo de alistamiento y bioseguridad por procedimiento; `w1, w2, w3` pesos de la función objetivo.
+**Parámetros:** `N` conjunto de citas del día; `n ∈ N`; `i(n)` procedimiento de la cita; `T` duración de la jornada; `m_i ∈ {0,1}` si requiere máquina; `Δ_i` tiempo total reservado; `τ` tolerancia máxima de retraso; `B` bloques buffer fijos de la jornada (no asignables); `μ_i` duración media de la duración del procedimiento `i`; `δ` tiempo fijo de limpieza y preparación de la máquina depiladora láser después de cada uso; `ρ` tiempo de alistamiento y bioseguridad por procedimiento; `w1, w2, w3` pesos de la función objetivo.
 
 **Variables de decisión:** `s_n` inicio programado; `[s_n, s_n + Δ_i(n)]` bloque reservado; `c_n` cabina asignada.
 

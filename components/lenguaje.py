@@ -2,7 +2,7 @@ import streamlit as st
 
 TERMINOS = {
     "Δ": "Tiempo reservado", "ρ": "Alistamiento", "μ": "Duración habitual",
-    "δ": "Limpieza de la máquina", "τ": "Espera máxima por retraso",
+    "δ": "Limpieza y preparación de la máquina depiladora láser después de cada uso", "τ": "Espera máxima por retraso",
     "B": "Pausa del centro",
     "snapshot": "Reglas de la jornada", "heurística": "Sugerencia",
     "Best-Fit": "Menos tiempo perdido", "Least-Loaded": "Cabina con menos carga",

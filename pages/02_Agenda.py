@@ -45,7 +45,7 @@ def _format_candidate(slot, opening: str) -> str:
 
 def _show_block_breakdown(block) -> None:
     st.write(f"{block.rho_minutes:g} min de alistamiento + {block.mu_minutes:g} de servicio + "
-             f"{block.machine_margin_minutes:g} de limpieza. "
+             f"{block.machine_margin_minutes:g} de limpieza y preparación de la máquina depiladora láser después de su uso. "
              f"Tiempo reservado: {block.reserved_minutes} min.")
 
 

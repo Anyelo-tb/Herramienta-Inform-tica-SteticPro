@@ -49,7 +49,7 @@ def render_global_parameters() -> None:
                 termino("δ") + " (min)",
                 value=_display(parameters.get("delta")),
                 placeholder="Sin definir",
-                help="Margen adicional asociado al uso de la máquina láser.",
+                help="Tiempo fijo en minutos para limpiar y preparar la máquina depiladora láser después de cada uso. Solo se suma a los procedimientos que la requieren.",
             )
 
         st.markdown("**Cómo evaluar el día**")

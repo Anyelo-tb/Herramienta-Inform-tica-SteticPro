@@ -166,9 +166,9 @@ def simulate_execution(
     tau = _finite(tolerance_minutes, "La tolerancia τ")
     if tau < 0:
         raise EngineValidationError("La tolerancia τ no puede ser negativa.")
-    delta = 0.0 if machine_margin_minutes is None else _finite(machine_margin_minutes, "El margen δ")
+    delta = 0.0 if machine_margin_minutes is None else _finite(machine_margin_minutes, "El tiempo de limpieza y preparación de la máquina depiladora láser después de cada uso (δ)")
     if delta < 0:
-        raise EngineValidationError("El margen δ no puede ser negativo.")
+        raise EngineValidationError("El tiempo de limpieza y preparación de la máquina depiladora láser después de cada uso (δ) no puede ser negativo.")
 
     observation_by_id = {item.appointment_id: item for item in observations}
     if len(observation_by_id) != len(observations):

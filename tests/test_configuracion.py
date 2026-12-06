@@ -265,7 +265,7 @@ def test_active_procedure_completeness_and_machine_delta_dependency(database_pat
         database_path,
     )
     status = get_completion_status(database_path)
-    assert "Margen de higienización de máquina δ" in status["scheduling_missing"]
+    assert "Limpieza y preparación de la máquina depiladora láser después de cada uso (δ)" in status["scheduling_missing"]
 
     # Completar los procedimientos precargados para comprobar el cambio de estado.
     for procedure in repository.list_procedures(database_path):

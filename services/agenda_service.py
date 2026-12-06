@@ -103,7 +103,7 @@ def _validate_and_build_inputs(
         for item in procedures_data
     )
     if has_active_machine_procedure and parameters_data.get("delta") is None:
-        missing_global.append("margen de higienización δ")
+        missing_global.append("limpieza y preparación de la máquina depiladora láser después de cada uso (δ)")
     if missing_global:
         raise MissingPlanningParameters(
             "Faltan parámetros globales para agendar: " + ", ".join(missing_global) + "."
@@ -468,7 +468,7 @@ def get_procedure_readiness(
         for item in procedures
     )
     if has_active_machine_procedure and parameters.get("delta") is None:
-        missing.append("Margen de higienización de máquina δ")
+        missing.append("Limpieza y preparación de la máquina depiladora láser después de cada uso (δ)")
     for field, label in (
         ("mu", "Duración nominal μ"),
         ("rho", "Alistamiento y bioseguridad ρ"),

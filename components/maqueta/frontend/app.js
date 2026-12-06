@@ -86,7 +86,7 @@ function draw() {
     sub.textContent =
       r.estado === "Libre" && r.siguiente
         ? "Libre hasta " + clock(r.siguiente.inicio)
-        : r.estado;
+        : r.estado === "Limpieza" ? "Limpieza y preparación postuso" : r.estado;
     b.title = [
       r.cabina.colaboradora,
       r.cita?.cliente,

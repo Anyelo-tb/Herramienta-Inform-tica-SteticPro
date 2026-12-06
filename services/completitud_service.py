@@ -34,7 +34,7 @@ def get_completion_status(database_path: str | Path | None = None) -> dict[str, 
         if parameters.get(field) is None
     ]
     if any(procedure["requiere_maquina"] for procedure in procedures) and parameters.get("delta") is None:
-        scheduling_missing.append("Margen de higienización de máquina δ")
+        scheduling_missing.append("Limpieza y preparación de la máquina depiladora láser después de cada uso (δ)")
 
     procedure_status = []
     for procedure in procedures:

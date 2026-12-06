@@ -23,7 +23,7 @@ def calculate_reserved_block(
     }
     missing = [label for label, value in required.items() if value is None]
     if procedure.requires_machine and parameters.delta_minutes is None:
-        missing.append("margen de higienización δ")
+        missing.append("limpieza y preparación de la máquina depiladora láser después de cada uso (δ)")
     if missing:
         raise MissingPlanningParameters(
             "No se puede calcular el bloque reservado. Faltan: " + ", ".join(missing) + "."

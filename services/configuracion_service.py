@@ -35,7 +35,7 @@ def save_parameters(
     values: dict[str, Any] = {
         "apertura": opening,
         "cierre": closing,
-        "delta": parse_optional_number(raw_values.get("delta"), "Margen δ", minimum=0),
+        "delta": parse_optional_number(raw_values.get("delta"), "Limpieza y preparación de la máquina depiladora láser después de cada uso (δ)", minimum=0),
         "tau": parse_optional_number(raw_values.get("tau"), "Tolerancia τ", minimum=0),
         "w1": parse_optional_number(raw_values.get("w1"), "Peso w1", minimum=0),
         "w2": parse_optional_number(raw_values.get("w2"), "Peso w2", minimum=0),
