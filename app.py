@@ -34,23 +34,6 @@ st.html(
     f'<span>{months[now.month - 1]} · {now.year}</span></div></header>'
 )
 payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
-with st.container(border=True, key="section_today"):
-    st.subheader("Citas de hoy")
-    if appointments:
-        st.caption(f"{len(appointments)} citas confirmadas")
-        procedures = {int(p["id"]): p["nombre"] for p in agenda["snapshot"].get("procedures", [])}
-        opening = agenda["snapshot"]["parameters"]["apertura"]
-        for item in appointments:
-            clock = minute_offset_to_clock(item["s_n"], opening)
-            st.html(
-                f'<article class="cita-recepcion"><time>{escape(clock)}</time><div>'
-                f'<strong>{escape(item["cliente_nombre"])}</strong>'
-                f'<p>{escape(procedures.get(item["procedimiento_id"], ""))}</p>'
-                f'<small>Cita #{item["numero_dia"]} · Cabina {item["c_n"]}</small></div></article>'
-            )
-    else:
-        st.html('<div class="agenda-empty"><strong>Un día por organizar.</strong><p>Las citas de hoy aparecerán aquí con su hora, tratamiento y cabina.</p></div>')
-        st.page_link(NAV[1][0], label="Agendar la primera cita", icon=":material/add:")
 cabin_links = []
 for cabin in agenda["snapshot"].get("cabins", []):
     booked = [item for item in appointments if item["c_n"] == cabin["id"]]

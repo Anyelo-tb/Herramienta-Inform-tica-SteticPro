@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+from html import escape
 from typing import Any
 
 import streamlit as st
@@ -43,29 +45,32 @@ def _render_appointment_card(
     appointment = event["appointment"]
     procedure = event["procedure"]
     state = appointment["estado"]
-    label = "Cancelada · el espacio quedó libre" if state == "cancelada" else "Agendada"
-    with st.container(border=True):
-        st.markdown(f"**{event['start_clock']} – {event['end_clock']}**")
-        st.write(f"{appointment['cliente_nombre']} · {procedure.get('nombre', 'Procedimiento histórico')}")
-        st.caption(
-            f"{label} · Cita #{appointment['numero_dia']} · Origen: {appointment['origen']}"
+    details, action = st.columns([5, 1])
+    with details:
+        status = " · Cancelada" if state == "cancelada" else ""
+        st.html(
+            f'<article id="cita-{int(appointment["id"])}" class="cita-recepcion">'
+            f'<time title="{event["start_clock"]}–{event["end_clock"]}">{event["start_clock"]}</time><div>'
+            f'<strong>{escape(appointment["cliente_nombre"])}</strong>'
+            f'<p>{escape(procedure.get("nombre", "Procedimiento histórico"))}</p>'
+            f'<small>Cita #{appointment["numero_dia"]} · Cabina {appointment["c_n"]}{status}</small>'
+            '</div></article>'
         )
-        if allow_cancel and state == "confirmada":
-            with st.expander("Opciones de la cita"):
-                st.warning("La cancelación libera el horario y no se puede deshacer desde Agenda.")
-                if st.button(
-                    "Confirmar cancelación",
-                    key=f"cancel_appointment_{appointment['id']}",
-                    type="secondary",
-                ):
-                    try:
-                        cancel_appointment(int(appointment["id"]))
-                        st.session_state["agenda_flash_message"] = (
-                            f"La cita #{appointment['numero_dia']} fue cancelada y su bloque quedó disponible."
-                        )
-                        st.rerun()
-                    except ValueError as exc:
-                        st.error(str(exc))
+    with action:
+        if state == "confirmada":
+            if st.button(
+                "Cancelar cita", key=f"cancel_appointment_{appointment['id']}",
+                disabled=not allow_cancel, use_container_width=True,
+                help="Cancela la cita y libera su horario. Disponible solo en jornadas abiertas.",
+            ):
+                try:
+                    cancel_appointment(int(appointment["id"]))
+                    st.session_state["agenda_cancel_message"] = (
+                        f"La cita #{appointment['numero_dia']} fue cancelada y su bloque quedó disponible."
+                    )
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
 
 
 def render_agenda_timeline(
@@ -88,11 +93,21 @@ def render_agenda_timeline(
         p["cabinas"] = [{"id": i, "nombre": f"Cabina {i}"} for i in range(1, 4)]
     render_rejilla(p)
     citas = agenda["appointments"]
-    if citas:
-        st.subheader("Opciones de las citas")
+    with st.container(border=True, key="section_agenda_appointments"):
+        title = "Citas de hoy" if requested_day == datetime.now(ZoneInfo("America/Bogota")).date() else "Citas del día"
+        st.subheader(title)
+        confirmed = sum(cita["estado"] == "confirmada" for cita in citas)
+        st.caption(f"{confirmed} citas confirmadas")
+        message = st.session_state.pop("agenda_cancel_message", None)
+        if message:
+            st.success(message)
+        if not citas:
+            st.write("Las citas de esta fecha aparecerán aquí al agendarlas.")
+        allow_cancel = (agenda.get("jornada") or {}).get("estado") == "abierta"
+        if citas:
+            st.caption("Cancelar una cita libera su horario. Esta acción no se puede deshacer desde Agenda.")
         for cita in citas:
-            numero = int(cita["id"])
-            st.html(f'<span id="cita-{numero}"></span>')
-            with st.expander(f"Cita #{cita['numero_dia']} · {cita['cliente_nombre']}"):
-                _render_appointment_card(_appointment_event(cita, _procedure_map(agenda["snapshot"]), p["reloj_apertura"]),
-                                         allow_cancel=True, requested_day=requested_day)
+            _render_appointment_card(
+                _appointment_event(cita, _procedure_map(agenda["snapshot"]), p["reloj_apertura"]),
+                allow_cancel=allow_cancel, requested_day=requested_day,
+            )
