@@ -33,6 +33,37 @@ st.html(
     f'<div class="day-stamp"><span>{weekdays[now.weekday()]}</span><strong>{now.day:02d}</strong>'
     f'<span>{months[now.month - 1]} · {now.year}</span></div></header>'
 )
+center, daily = st.columns([2.1, 1], gap="large")
+with center:
+    payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
+with daily, st.container(border=True, key="section_today"):
+    st.subheader("Citas de hoy")
+    if appointments:
+        st.caption(f"{len(appointments)} citas confirmadas")
+        procedures = {int(p["id"]): p["nombre"] for p in agenda["snapshot"].get("procedures", [])}
+        opening = agenda["snapshot"]["parameters"]["apertura"]
+        for item in appointments:
+            clock = minute_offset_to_clock(item["s_n"], opening)
+            st.html(
+                f'<article class="cita-recepcion"><time>{escape(clock)}</time><div>'
+                f'<strong>{escape(item["cliente_nombre"])}</strong>'
+                f'<p>{escape(procedures.get(item["procedimiento_id"], ""))}</p>'
+                f'<small>Cita #{item["numero_dia"]} · Cabina {item["c_n"]}</small></div></article>'
+            )
+    else:
+        st.html('<div class="agenda-empty"><strong>Un día por organizar.</strong><p>Las citas de hoy aparecerán aquí con su hora, tratamiento y cabina.</p></div>')
+        st.page_link(NAV[1][0], label="Agendar la primera cita", icon=":material/add:")
+cabin_links = []
+for cabin in agenda["snapshot"].get("cabins", []):
+    booked = [item for item in appointments if item["c_n"] == cabin["id"]]
+    minutes = sum(item["delta_reservado"] for item in booked)
+    cabin_links.append(
+        f'<article class="cabin-summary"><span class="cabin-number" aria-hidden="true">{cabin["id"]:02d}</span>'
+        f'<div><strong>{escape(cabin["nombre"])}</strong><span>{len(booked)} citas · {minutes} min reservados</span></div>'
+        '</article>'
+    )
+if cabin_links:
+    st.html('<section class="cabin-strip" aria-label="Resumen de reservas por cabina">' + ''.join(cabin_links) + '</section>')
 reception = build_reception_summary(get_day_execution(now.date()))
 next_column, progress_column = st.columns([1.2, 1], gap="medium")
 with next_column, st.container(border=True, key="section_next_appointment"):
@@ -67,37 +98,6 @@ with progress_column, st.container(border=True, key="section_day_progress"):
     if reception["counts"]["pendientes"]:
         st.html('<a class="reception-action" href="/Ejecucion?pendientes=1">Ver registros pendientes</a>')
 render_client_reminders()
-cabin_links = []
-for cabin in agenda["snapshot"].get("cabins", []):
-    booked = [item for item in appointments if item["c_n"] == cabin["id"]]
-    minutes = sum(item["delta_reservado"] for item in booked)
-    cabin_links.append(
-        f'<article class="cabin-summary"><span class="cabin-number" aria-hidden="true">{cabin["id"]:02d}</span>'
-        f'<div><strong>{escape(cabin["nombre"])}</strong><span>{len(booked)} citas · {minutes} min reservados</span></div>'
-        '</article>'
-    )
-if cabin_links:
-    st.html('<section class="cabin-strip" aria-label="Resumen de reservas por cabina">' + ''.join(cabin_links) + '</section>')
-center, daily = st.columns([2.1, 1], gap="large")
-with center:
-    payload, event = mostrar_centro(now.date(), "inicio", agenda=agenda)
-with daily, st.container(border=True, key="section_today"):
-    st.subheader("Citas de hoy")
-    if appointments:
-        st.caption(f"{len(appointments)} citas confirmadas")
-        procedures = {int(p["id"]): p["nombre"] for p in agenda["snapshot"].get("procedures", [])}
-        opening = agenda["snapshot"]["parameters"]["apertura"]
-        for item in appointments:
-            clock = minute_offset_to_clock(item["s_n"], opening)
-            st.html(
-                f'<article class="cita-recepcion"><time>{escape(clock)}</time><div>'
-                f'<strong>{escape(item["cliente_nombre"])}</strong>'
-                f'<p>{escape(procedures.get(item["procedimiento_id"], ""))}</p>'
-                f'<small>Cita #{item["numero_dia"]} · Cabina {item["c_n"]}</small></div></article>'
-            )
-    else:
-        st.html('<div class="agenda-empty"><strong>Un día por organizar.</strong><p>Las citas de hoy aparecerán aquí con su hora, tratamiento y cabina.</p></div>')
-        st.page_link(NAV[1][0], label="Agendar la primera cita", icon=":material/add:")
 status = get_completion_status()
 missing = len(status["scheduling_missing"]) + sum(len(p["missing"]) for p in status["procedures"])
 if missing:

@@ -9,6 +9,7 @@ let p,
   t = 0,
   scene,
   simple = matchMedia("(max-width: 550px), (prefers-reduced-motion: reduce)").matches,
+  viewInitialized = false,
   sceneLoading,
   sceneFailed = false,
   timer,
@@ -217,6 +218,10 @@ window.addEventListener("message", (e) => {
   if (e.source !== parent || e.data.type !== "streamlit:render") return;
   clearInterval(handshake);
   p = e.data.args.payload;
+  if (!viewInitialized) {
+    if (e.data.args.modo === "inicio") simple = false;
+    viewInitialized = true;
+  }
   range.max = p.cierre_min ?? 0;
   if (lastDate !== p.fecha + "-" + (p.propuesta?.inicio ?? "")) {
     stop();

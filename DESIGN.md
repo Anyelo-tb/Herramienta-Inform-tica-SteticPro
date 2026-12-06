@@ -65,7 +65,7 @@ Las pantallas largas utilizan dos o tres pestañas principales. Los nombres expr
 
 Cierre del día utiliza una página vertical con paneles sucesivos para el resumen, los detalles y el cronograma, de acuerdo con la preferencia del usuario para este módulo.
 
-El menú agrupa atención diaria, resultados y administración. La marca se compone en dos líneas. Las preferencias de visualización viven en un desplegable. Inicio abre con la fecha y el título sobre azul, seguido por las acciones y el resumen real de reservas de cada cabina. Las cantidades expresan citas confirmadas y minutos reservados. La vista interactiva del centro y la lista de citas ocupan la siguiente fila. En móvil ambos componentes se apilan. Agenda delimita el formulario con una superficie azul clara y ofrece los ajustes guardados en un desplegable. Jornada de hoy conserva el registro por cita.
+El menú agrupa atención diaria, resultados y administración. La marca se compone en dos líneas. Las preferencias de visualización viven en un desplegable. Inicio abre con la fecha y el título sobre azul, seguido por la vista interactiva del centro y las citas de hoy, y después el resumen real de reservas de cada cabina. Las cantidades expresan citas confirmadas y minutos reservados. La próxima cita, el progreso y los recordatorios aparecen después de la vista del centro. En móvil ambos componentes se apilan. Agenda delimita el formulario con una superficie azul clara y ofrece los ajustes guardados en un desplegable. Jornada de hoy conserva el registro por cita.
 
 Los cronogramas y tablas presentan datos reales guardados. Las transiciones de controles son breves y se desactivan con la preferencia de movimiento reducido.
 
@@ -87,7 +87,7 @@ Los botones principales usan azul intenso y los secundarios azul oscuro, ambos c
 
 Los paneles agrupan tareas completas, incluyendo ajustes, resumen de evaluación, detalles por cabina y cita, resultados simulados, cronograma, validación y respaldos. Los formularios y desplegables internos usan un fondo tenue para distinguir la edición de la lectura.
 
-El menú utiliza enlaces nativos con aria-current para la página activa. La maqueta conserva los botones de cabina durante la reproducción para mantener el foco. El botón de reproducción cambia su nombre accesible y estado al pausar. En móvil y con movimiento reducido, el plano simple se muestra primero. Three.js se descarga al solicitar 3D. Un fallo de carga mantiene el plano disponible. El arrastre horizontal de la escena admite desplazamiento vertical de la página y limpia su estado al cancelar, perder captura o perder foco de ventana.
+El menú utiliza enlaces nativos con aria-current para la página activa. La maqueta conserva los botones de cabina durante la reproducción para mantener el foco. El botón de reproducción cambia su nombre accesible y estado al pausar. En Recepción, la maqueta inicia en 3D tanto en escritorio como en móvil. En las demás vistas, el plano simple se muestra primero en móvil o con movimiento reducido. Three.js se carga cuando se activa el modo 3D. Un fallo de carga mantiene el plano disponible. El arrastre horizontal de la escena admite desplazamiento vertical de la página y limpia su estado al cancelar, perder captura o perder foco de ventana.
 
 ## Do's and Don'ts
 
