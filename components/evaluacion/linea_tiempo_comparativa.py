@@ -29,6 +29,19 @@ def render_comparison_timeline(inputs: dict[str, Any], result: dict[str, Any]) -
         for suffix in ("Programado", "Real"):
             y_order.append(f"Cabina {cabin_id} · {suffix}")
 
+    opening_minute = int(opening[:2]) * 60 + int(opening[3:])
+    for pause in inputs.get("pauses", []):
+        start_clock, end_clock = pause["inicio_hora"], pause["fin_hora"]
+        start = int(start_clock[:2]) * 60 + int(start_clock[3:]) - opening_minute
+        end = int(end_clock[:2]) * 60 + int(end_clock[3:]) - opening_minute
+        for cabin_id in (1, 2, 3):
+            if pause.get("cabina_id") in (None, cabin_id):
+                rows.append({
+                    "fila": f"Cabina {cabin_id} · Programado", "tipo": "Pausa planificada",
+                    "inicio": start, "fin": end, "inicio_hora": start_clock, "fin_hora": end_clock,
+                    "cita": pause["etiqueta"], "estado": "No asignable",
+                })
+
     for appointment in inputs.get("appointments", []):
         appointment_id = int(appointment["appointment_id"])
         cabin_id = int(appointment["cabin_id"])
@@ -92,7 +105,8 @@ def render_comparison_timeline(inputs: dict[str, Any], result: dict[str, Any]) -
                 "axis": {"title": "Minutos desde la apertura", "grid": True},
             },
             "x2": {"field": "fin"},
-            "color": {"field": "tipo", "type": "nominal", "legend": {"title": "Intervalo"}},
+            "color": {"field": "tipo", "type": "nominal", "legend": {"title": "Intervalo"},
+                      "scale": {"domain": ["Bloque reservado", "Servicio real", "Pausa planificada"], "range": ["#1a4be0", "#26766b", "#68768d"]}},
             "tooltip": [
                 {"field": "cita", "type": "nominal", "title": "Cita"},
                 {"field": "tipo", "type": "nominal", "title": "Tipo"},
@@ -106,4 +120,5 @@ def render_comparison_timeline(inputs: dict[str, Any], result: dict[str, Any]) -
     st.caption(
         "Cada cabina tiene una fila para el bloque reservado y otra para la atención real. "
         "Las citas no atendidas conservan su bloque programado, sin intervalo real."
+        " Las pausas aparecen en la fila programada de las cabinas afectadas."
     )

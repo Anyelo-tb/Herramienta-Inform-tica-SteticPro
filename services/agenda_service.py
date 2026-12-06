@@ -27,6 +27,7 @@ from engine.models import (
     TimeInterval,
 )
 from engine.planner import recommend_slots
+from engine.calendars import validate_calendar_inputs
 from repositories import agenda_repository as repository
 from services.validation import clock_to_minutes, validate_clock_time
 
@@ -362,12 +363,43 @@ def get_day_agenda(
             connection, requested_day
         )
         appointments = repository.list_day_appointments(connection, requested_day)
+        current_buffers = repository.read_current_configuration(connection)["buffers"]
+    def pause_values(items):
+        return sorted((item["etiqueta"], item["inicio_hora"], item["fin_hora"], item.get("cabina_id") or 0) for item in items)
     return {
         "snapshot": snapshot,
         "uses_snapshot": uses_snapshot,
         "jornada": jornada,
         "appointments": appointments,
+        "pauses_differ": bool(jornada and jornada["estado"] == "abierta" and pause_values(snapshot.get("buffers", [])) != pause_values(current_buffers)),
     }
+
+
+def apply_current_pauses(requested_day: date, database_path: str | Path | None = None) -> None:
+    """Actualiza solo las pausas de una jornada abierta si sus citas siguen siendo factibles."""
+    try:
+        with database_connection(database_path) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            snapshot, jornada, _ = _load_effective_configuration(connection, requested_day)
+            if not jornada or jornada["estado"] != "abierta":
+                raise AgendaValidationError("Solo se pueden actualizar pausas de jornadas abiertas.")
+            current_buffers = repository.read_current_configuration(connection)["buffers"]
+            opening = clock_to_minutes(snapshot["parameters"]["apertura"])
+            horizon = clock_to_minutes(snapshot["parameters"]["cierre"]) - opening
+            buffers = tuple(
+                BufferBlock(TimeInterval(clock_to_minutes(item["inicio_hora"]) - opening, clock_to_minutes(item["fin_hora"]) - opening), item["etiqueta"], item.get("cabina_id"))
+                for item in current_buffers
+            )
+            procedures = {int(item["id"]): item for item in snapshot["procedures"]}
+            appointments = tuple(
+                ScheduledAppointment(f"#{item['numero_dia']}", item["procedimiento_id"], item["s_n"], item["delta_reservado"], item["c_n"], bool(procedures[item["procedimiento_id"]]["requiere_maquina"]))
+                for item in repository.list_day_appointments(connection, requested_day, confirmed_only=True)
+            )
+            validate_calendar_inputs(PlanningParameters(horizon, None), appointments, buffers)
+            snapshot["buffers"] = current_buffers
+            connection.execute("UPDATE jornadas SET snapshot_json = ? WHERE id = ?", (json.dumps(snapshot, ensure_ascii=False), jornada["id"]))
+    except (EngineValidationError, sqlite3.Error) as exc:
+        raise AgendaValidationError(f"No se actualizaron las pausas: {exc}") from exc
 
 
 def cancel_appointment(

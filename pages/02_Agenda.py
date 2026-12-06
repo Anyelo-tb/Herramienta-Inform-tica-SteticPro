@@ -15,6 +15,7 @@ from components.agenda.tarjeta_horario import render_tarjeta
 from database.connection import initialize_database
 from database.seed import seed_initial_data
 from services.agenda_service import (
+    apply_current_pauses,
     AgendaValidationError,
     confirm_appointment,
     get_day_agenda,
@@ -281,6 +282,15 @@ with booking_tab:
 with schedule_tab:
     with st.container(border=True, key="section_agenda_schedule"):
         st.subheader(f"Agenda del día · {selected_day.strftime('%d/%m/%Y')}")
+        if day_agenda.get("pauses_differ"):
+            st.info("Las pausas de Configuración cambiaron después de crear esta jornada. El cronograma conserva las pausas guardadas en ella.")
+            if st.button("Aplicar pausas actuales a esta jornada", key="agenda_apply_pauses"):
+                try:
+                    apply_current_pauses(selected_day)
+                    st.session_state.pop("agenda_pending_search", None)
+                    st.rerun()
+                except AgendaValidationError as exc:
+                    st.error(str(exc))
         if not day_agenda.get("appointments"):
             st.info("Todavía no hay citas registradas para esta fecha.")
         else:

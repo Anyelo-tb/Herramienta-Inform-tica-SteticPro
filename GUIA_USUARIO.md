@@ -26,6 +26,8 @@ En **Ajustes del centro → Recursos → Pausas del centro**, agrega una pausa c
 
 Estas pausas se repiten diariamente y se guardan con las reglas de cada jornada al agendarla. Editarlas afecta a jornadas nuevas; las agendas ya construidas conservan su configuración original. Las pausas antiguas continúan aplicándose a todo el centro hasta que las edites.
 
+Si modificaste las pausas después de agendar, **Agenda → Agenda del día** muestra **Aplicar pausas actuales a esta jornada**. La acción actualiza únicamente las pausas de una jornada abierta, comprobando el horario y las citas ya confirmadas. Si hay cruces, informa el problema y conserva la agenda anterior. Las jornadas cerradas mantienen sus pausas históricas. En **Cierre del día → Planeado vs. real**, las pausas se representan en las filas programadas de las cabinas correspondientes; no se registran como servicios reales.
+
 Para agendar una cita, completa el nombre y el teléfono del cliente. Ambos campos son obligatorios.
 
 Pulsa el botón de la acción para cancelar por tolerancia, registrar una inasistencia, cerrar o reabrir una jornada, y calcular con los pesos vigentes. Los botones se habilitan cuando los datos permiten realizar la acción.

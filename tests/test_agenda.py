@@ -70,6 +70,37 @@ def prepare_ready_configuration(database_path):
         )
 
 
+def test_applying_current_pauses_updates_open_day_without_moving_appointments(database_path):
+    from services.agenda_service import apply_current_pauses
+    prepare_ready_configuration(database_path)
+    plan = plan_appointment(REQUESTED_DAY, machine_procedure_id(database_path), database_path=database_path)
+    slot = plan["result"].recommendation
+    confirm_appointment(REQUESTED_DAY, customer_name="Prueba", customer_phone="3001234567", procedure_id=machine_procedure_id(database_path), selected_start_minute=slot.start_minute, selected_cabin_id=slot.cabin_id, database_path=database_path)
+    before = get_day_agenda(REQUESTED_DAY, database_path)
+    create_buffer({"etiqueta": "Almuerzo", "inicio_hora": "12:00", "fin_hora": "13:00", "cabina_id": 2}, database_path)
+    assert get_day_agenda(REQUESTED_DAY, database_path)["pauses_differ"]
+    apply_current_pauses(REQUESTED_DAY, database_path)
+    after = get_day_agenda(REQUESTED_DAY, database_path)
+    assert not after["pauses_differ"]
+    assert after["snapshot"]["buffers"][0]["cabina_id"] == 2
+    assert after["appointments"] == before["appointments"]
+
+
+def test_applying_conflicting_pauses_is_rejected_atomically(database_path):
+    from services.agenda_service import apply_current_pauses
+    prepare_ready_configuration(database_path)
+    confirm_appointment(REQUESTED_DAY, customer_name="Prueba", customer_phone="3001234567", procedure_id=machine_procedure_id(database_path), selected_start_minute=0, selected_cabin_id=1, database_path=database_path)
+    before = get_day_agenda(REQUESTED_DAY, database_path)
+    create_buffer({"etiqueta": "Almuerzo", "inicio_hora": "08:00", "fin_hora": "09:00", "cabina_id": 1}, database_path)
+    with pytest.raises(AgendaValidationError, match="cruza"):
+        apply_current_pauses(REQUESTED_DAY, database_path)
+    assert get_day_agenda(REQUESTED_DAY, database_path)["snapshot"] == before["snapshot"]
+    with database_connection(database_path) as connection:
+        connection.execute("UPDATE jornadas SET estado = 'cerrada'")
+    with pytest.raises(AgendaValidationError, match="jornadas abiertas"):
+        apply_current_pauses(REQUESTED_DAY, database_path)
+
+
 def machine_procedure_id(database_path):
     procedures = configuracion_repository.list_procedures(database_path)
     return int(next(item for item in procedures if item["requiere_maquina"])["id"])

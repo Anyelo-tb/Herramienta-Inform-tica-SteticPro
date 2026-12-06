@@ -160,6 +160,7 @@ def build_evaluation_payload(
         "weights": asdict(weights),
         "appointments": [asdict(item) for item in appointments],
         "appointment_metadata": [metadata_by_id[key] for key in sorted(metadata_by_id)],
+        "pauses": [dict(item) for item in snapshot.get("buffers", [])],
     }
     return {
         "weights": asdict(weights),
@@ -247,9 +248,12 @@ def get_evaluation_for_day(
         jornada = ejecucion_repository.get_jornada(connection, requested_day)
         if jornada is None:
             return None
-        return evaluacion_repository.get_evaluation_by_jornada_id(
+        evaluation = evaluacion_repository.get_evaluation_by_jornada_id(
             connection, int(jornada["id"])
         )
+        if evaluation is not None:
+            evaluation["inputs"].setdefault("pauses", _load_snapshot(jornada).get("buffers", []))
+        return evaluation
 
 
 def list_closed_jornadas(
