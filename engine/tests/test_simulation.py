@@ -9,7 +9,6 @@ from engine.simulation import build_random_order_schedule, run_simulation
 WEIGHTS_TEST = ObjectiveWeights(w1=1, w2=1, w3=1)
 PARAMETERS_TEST = PlanningParameters(
     horizon_minutes=120,
-    k=0,
     delta_minutes=5,
     grid_minutes=5,
 )
@@ -17,7 +16,6 @@ PROCEDURE_TEST = Procedure(
     procedure_id=1,
     name="Facial de prueba",
     mu_minutes=20,
-    sigma_minutes=0,
     rho_minutes=0,
     requires_machine=False,
 )
@@ -25,7 +23,6 @@ LASER_TEST = Procedure(
     procedure_id=2,
     name="Láser de prueba",
     mu_minutes=10,
-    sigma_minutes=0,
     rho_minutes=0,
     requires_machine=True,
 )
@@ -245,9 +242,9 @@ def test_incomplete_replicas_are_counted_and_not_included_in_mean():
         )
         for index, (duration, (start, cabin)) in enumerate(zip(durations, original_slots))
     )
-    params = PlanningParameters(horizon_minutes=10, k=0, delta_minutes=5, grid_minutes=1)
+    params = PlanningParameters(horizon_minutes=10,  delta_minutes=5, grid_minutes=1)
     procedures = {
-        duration: Procedure(duration, f"Procedimiento {duration} de prueba", duration, 0, 0, False)
+        duration: Procedure(duration, f"Procedimiento {duration} de prueba", duration,  0, False)
         for duration in set(durations)
     }
     result = run_simulation(

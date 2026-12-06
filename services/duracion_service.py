@@ -1,4 +1,4 @@
-"""Estimaciones sugeridas de μ y σ a partir de atenciones reales cerradas."""
+"""Estimaciones sugeridas de μ a partir de atenciones reales cerradas."""
 
 from __future__ import annotations
 
@@ -18,10 +18,9 @@ class DurationSuggestionError(ValueError):
 def get_duration_suggestions(
     database_path: str | Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Calcula media y desviación estándar muestral sin cambiar la configuración.
+    """Calcula la duración media sin cambiar la configuración.
 
-    Solo considera ejecuciones atendidas de jornadas cerradas. La desviación
-    estándar muestral requiere al menos dos observaciones.
+    Solo considera ejecuciones atendidas de jornadas cerradas.
     """
     raw_rows = configuracion_repository.get_duration_observations(database_path)
     grouped: dict[int, dict[str, Any]] = {}
@@ -34,7 +33,6 @@ def get_duration_suggestions(
                 "name": row["nombre"],
                 "category": row["categoria"],
                 "current_mu": row["mu_configurada"],
-                "current_sigma": row["sigma_configurada"],
                 "durations": [],
             },
         )
@@ -53,8 +51,6 @@ def get_duration_suggestions(
         sample_size = len(durations)
         item["sample_size"] = sample_size
         item["observed_mu"] = statistics.fmean(durations) if sample_size else None
-        item["observed_sigma"] = statistics.stdev(durations) if sample_size >= 2 else None
-        item["sigma_method"] = "Desviación estándar muestral (n−1)" if sample_size >= 2 else None
         results.append(item)
     return results
 
@@ -64,9 +60,9 @@ def apply_duration_suggestion(
     field: str,
     database_path: str | Path | None = None,
 ) -> float:
-    """Aplica μ o σ observada solo tras una acción explícita del usuario."""
-    if field not in {"mu", "sigma"}:
-        raise DurationSuggestionError("El campo debe ser μ o σ.")
+    """Aplica μ observada solo tras una acción explícita del usuario."""
+    if field != "mu":
+        raise DurationSuggestionError("El campo debe ser μ.")
     suggestions = {
         int(item["procedure_id"]): item
         for item in get_duration_suggestions(database_path)
@@ -74,12 +70,10 @@ def apply_duration_suggestion(
     suggestion = suggestions.get(int(procedure_id))
     if suggestion is None:
         raise DurationSuggestionError("No se encontró el procedimiento seleccionado.")
-    key = "observed_mu" if field == "mu" else "observed_sigma"
+    key = "observed_mu"
     value = suggestion.get(key)
     if value is None:
-        if field == "mu":
-            raise DurationSuggestionError("No hay duraciones reales válidas para estimar μ.")
-        raise DurationSuggestionError("Se necesitan al menos dos atenciones reales para estimar σ.")
+        raise DurationSuggestionError("No hay duraciones reales válidas para estimar μ.")
     configuracion_repository.update_procedure_duration_field(
         int(procedure_id), field, float(value), database_path
     )

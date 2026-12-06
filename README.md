@@ -77,8 +77,8 @@ El esquema actual es la versión 6. Las migraciones agregan `bloques_buffer` (Fa
 
 Tablas:
 
-- `parametros`: apertura, cierre, `k`, `δ`, `τ`, grilla y pesos. Los campos comienzan en `NULL`.
-- `procedimientos`: catálogo inicial de la sección 5.2. Se precargan únicamente nombre, categoría, `μ` y el indicador de uso de máquina; `σ` y `ρ` permanecen en `NULL`.
+- `parametros`: apertura, cierre, `δ`, `τ`, grilla y pesos. Los campos comienzan en `NULL`.
+- `procedimientos`: catálogo inicial de la sección 5.2. Se precargan únicamente nombre, categoría, `μ` y el indicador de uso de máquina; `ρ` permanece en `NULL`.
 - `cabinas`: cabinas 1, 2 y 3; el nombre de la colaboradora queda vacío.
 - `bloques_buffer`: bloques de tiempo configurados por el usuario para el horario general. No se precargan buffers.
 - `clientes`: nombre obligatorio y teléfono opcional.
@@ -100,7 +100,7 @@ Los procedimientos se pueden editar, crear y desactivar. La desactivación conse
 - Los valores numéricos aceptan punto o coma como separador decimal.
 - `ρ` se configura por procedimiento. La vista previa de `Δ` aparece solo cuando están definidos todos sus componentes. Cuando `g` está definido, la pantalla muestra también el bloque ajustado hacia arriba al siguiente múltiplo de la grilla; la planeación efectiva se realiza desde el motor de la Fase 2.
 - Los buffers tienen una configuración general común a todos los días; no se implementaron calendarios por día de la semana.
-- Para agendar se requieren apertura, cierre, `k`, grilla `g`, `τ` (se congela para clasificar puntualidad durante la ejecución), `δ` cuando hay procedimientos activos con máquina, y `μ`, `σ`, `ρ` del procedimiento seleccionado.
+- Para agendar se requieren apertura, cierre, grilla `g`, `τ` (se congela para clasificar puntualidad durante la ejecución), `δ` cuando hay procedimientos activos con máquina, y `μ`, `ρ` del procedimiento seleccionado.
 - Para evaluar se requieren `τ` y los pesos `w1`, `w2`, `w3`.
 
 ## Decisiones de arquitectura
@@ -180,7 +180,7 @@ La página `06_Historial.py` reúne las jornadas registradas, muestra la evoluci
 
 La misma página permite descargar un respaldo consistente de SQLite y restaurar un archivo SteticPro. La restauración comprueba integridad y relaciones foráneas, migra esquemas anteriores compatibles y guarda una copia automática de la base actual en `data/backups/` antes de sustituirla. Los archivos de datos y respaldos locales están excluidos de Git: no los subas al repositorio porque contienen información operativa y datos de clientes.
 
-En Configuración se muestra una estimación de duración por procedimiento basada únicamente en atenciones reales de jornadas cerradas. `μ` es la media observada y `σ` la desviación estándar muestral (`n−1`, requiere al menos dos observaciones). Cada campo se aplica mediante un botón explícito; las sugerencias no se ejecutan automáticamente y no modifican los snapshots históricos.
+En Configuración se muestra una estimación de duración por procedimiento basada únicamente en atenciones reales de jornadas cerradas. `μ` es la duración media observada. Se aplica mediante un botón explícito; las sugerencias no se ejecutan automáticamente y no modifican los snapshots históricos.
 
 El modo de generación de jornadas sintéticas sigue diferido. La simulación de esta versión continúa limitada a R/P/H sobre las citas de una jornada existente.
 

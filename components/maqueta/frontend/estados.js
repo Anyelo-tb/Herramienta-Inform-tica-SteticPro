@@ -47,10 +47,8 @@ export function estados(p, t) {
             ? "Alistamiento"
             : dt < a.alistamiento + a.servicio
               ? "En servicio"
-              : dt < a.alistamiento + a.servicio + a.margen
-                ? "Margen"
-                : dt <
-                    a.alistamiento + a.servicio + a.margen + a.limpieza_maquina
+              : dt <
+                    a.alistamiento + a.servicio + a.limpieza_maquina
                   ? "Limpieza"
                   : "Tiempo reservado";
       }

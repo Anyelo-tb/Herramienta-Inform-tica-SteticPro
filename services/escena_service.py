@@ -27,7 +27,7 @@ def construir_payload_escena(agenda_dia, *, modo, propuesta=None, ejecuciones=No
             block = json.loads(cita.get("registro_decision") or "{}")["block"]
             item["partes"] = {k: block[v] for k, v in [
                 ("alistamiento","rho_minutes"), ("servicio","mu_minutes"),
-                ("margen","k_sigma_minutes"), ("limpieza_maquina","machine_margin_minutes")]}
+                ("limpieza_maquina","machine_margin_minutes")]}
         except (ValueError, KeyError, TypeError):
             pass
         if row := reales.get(cita["id"]):

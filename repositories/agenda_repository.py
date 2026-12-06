@@ -16,12 +16,17 @@ def read_current_configuration(connection: sqlite3.Connection) -> dict[str, Any]
         "SELECT * FROM parametros ORDER BY version DESC LIMIT 1"
     ).fetchone()
     parameters = dict(parameters_row) if parameters_row else {}
+    # Las columnas antiguas se conservan en SQLite para respaldos históricos.
+    # Las jornadas nuevas registran únicamente los parámetros del modelo vigente.
+    parameters.pop("k", None)
     procedures = [
         dict(row)
         for row in connection.execute(
             "SELECT * FROM procedimientos ORDER BY id"
         ).fetchall()
     ]
+    for procedure in procedures:
+        procedure.pop("sigma", None)
     buffers = [
         dict(row)
         for row in connection.execute(

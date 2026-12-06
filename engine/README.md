@@ -6,7 +6,7 @@ El paquete `engine/` contiene lógica pura: recibe datos y parámetros y devuelv
 
 - El tiempo se expresa como minutos enteros desde la apertura (`t = 0`).
 - Los intervalos ocupados se representan como `[inicio, fin)`: bloques contiguos pueden tocarse en un extremo sin solaparse.
-- `Δ = ρ + μ + k·σ + m·δ`.
+- `Δ = ρ + μ + m·δ`.
 - La duración `Δ` se redondea **hacia arriba** al siguiente múltiplo de la grilla `g`.
 - Los inicios candidatos son múltiplos de `g` desde la apertura.
 - Best-Fit mide el sobrante del hueco de cabina; la máquina láser solo filtra factibilidad.
@@ -42,3 +42,5 @@ Los valores numéricos de las pruebas están identificados como **solo de prueba
 - Una réplica donde no se ubican todas las solicitudes se marca incompleta y no entra al promedio H. Se cuentan las réplicas completas/incompletas y las citas que quedaron sin ubicar.
 - Las salidas individuales por réplica no se guardan. Persisten el resumen, la seed y los insumos mínimos que permiten repetir la corrida.
 - No se implementan en esta versión los escenarios A/S, distribuciones sintéticas, histogramas, percentiles, bootstrap, intervalos de confianza ni veredictos estadísticos avanzados.
+
+El bloque vigente no incluye variación ni factor de seguridad. Las citas confirmadas y las comparaciones históricas conservan sus minutos reservados originales. Las columnas antiguas de SQLite permanecen solo por compatibilidad con los datos y respaldos existentes; no se solicitan ni se usan en el cálculo actual.

@@ -20,7 +20,6 @@ def _text_or_blank(value: Any) -> str:
 def _render_delta_preview(
     name: str,
     mu: str,
-    sigma: str,
     rho: str,
     requires_machine: bool | None,
     parameters: dict[str, Any],
@@ -33,7 +32,6 @@ def _render_delta_preview(
             {
                 "nombre": name,
                 "mu": parse_optional_number(mu, "μ", strictly_greater_than=0),
-                "sigma": parse_optional_number(sigma, "σ", minimum=0),
                 "rho": parse_optional_number(rho, "ρ", minimum=0),
                 "requiere_maquina": int(requires_machine),
             },
@@ -73,16 +71,12 @@ def render_procedures() -> None:
     with st.expander("Agregar procedimiento", expanded=False):
         name = st.text_input("Nombre del procedimiento", key=new_key("nombre"))
         category = st.text_input("Categoría", key=new_key("categoria"))
-        row_one = st.columns(3)
+        row_one = st.columns(2)
         with row_one[0]:
             mu = st.text_input(
                 termino("μ") + " (min)", placeholder="Obligatoria", key=new_key("mu")
             )
         with row_one[1]:
-            sigma = st.text_input(
-                termino("σ") + " (min)", placeholder="Sin definir", key=new_key("sigma")
-            )
-        with row_one[2]:
             rho = st.text_input(
                 termino("ρ") + " (min)", placeholder="Sin definir", key=new_key("rho")
             )
@@ -95,7 +89,7 @@ def render_procedures() -> None:
         )
         active = st.toggle("Procedimiento activo", value=True, key=new_key("active"))
         _render_delta_preview(
-            name, mu, sigma, rho,
+            name, mu, rho,
             None if machine_choice == "Sin definir" else machine_choice == "Sí",
             configuration,
         )
@@ -108,7 +102,6 @@ def render_procedures() -> None:
                         "nombre": name,
                         "categoria": category,
                         "mu": mu,
-                        "sigma": sigma,
                         "rho": rho,
                         "requiere_maquina": (
                             None if machine_choice == "Sin definir" else machine_choice == "Sí"
@@ -145,7 +138,6 @@ def render_procedures() -> None:
                 "nombre": _text_or_blank(procedure["nombre"]),
                 "categoria": _text_or_blank(procedure["categoria"]),
                 "mu": _text_or_blank(procedure["mu"]),
-                "sigma": _text_or_blank(procedure["sigma"]),
                 "rho": _text_or_blank(procedure["rho"]),
             }
             for field, value in values.items():
@@ -161,12 +153,10 @@ def render_procedures() -> None:
 
             name = st.text_input("Nombre", key=f"{key_prefix}_nombre")
             category = st.text_input("Categoría", key=f"{key_prefix}_categoria")
-            row_one = st.columns(3)
+            row_one = st.columns(2)
             with row_one[0]:
                 mu = st.text_input(termino("μ") + " (min)", key=f"{key_prefix}_mu")
             with row_one[1]:
-                sigma = st.text_input(termino("σ") + " (min)", key=f"{key_prefix}_sigma")
-            with row_one[2]:
                 rho = st.text_input(termino("ρ") + " (min)", key=f"{key_prefix}_rho")
             flags = st.columns(2)
             with flags[0]:
@@ -174,7 +164,7 @@ def render_procedures() -> None:
             with flags[1]:
                 active = st.toggle("Activo", key=active_key)
 
-            _render_delta_preview(name, mu, sigma, rho, machine, configuration)
+            _render_delta_preview(name, mu, rho, machine, configuration)
             if st.button(
                 "Guardar procedimiento", key=f"save_{procedure_id}",
             ):
@@ -185,7 +175,6 @@ def render_procedures() -> None:
                             "nombre": name,
                             "categoria": category,
                             "mu": mu,
-                            "sigma": sigma,
                             "rho": rho,
                             "requiere_maquina": machine,
                             "activo": active,

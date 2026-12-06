@@ -68,15 +68,12 @@ def build_simulation_inputs(
         raise SimulationValidationError("El horario del snapshot no define una jornada válida.")
 
     try:
-        if parameters_data.get("k") is None:
-            raise SimulationValidationError("Falta k en el snapshot de la jornada.")
         if parameters_data.get("grilla_g") is None:
             raise SimulationValidationError("Falta la grilla g en el snapshot de la jornada.")
         if parameters_data.get("tau") is None:
             raise SimulationValidationError("Falta τ en el snapshot de la jornada.")
         planning_parameters = PlanningParameters(
             horizon_minutes=horizon,
-            k=float(parameters_data["k"]),
             delta_minutes=(
                 float(parameters_data["delta"])
                 if parameters_data.get("delta") is not None
@@ -105,7 +102,6 @@ def build_simulation_inputs(
                 procedure_id=procedure_id,
                 name=str(item["nombre"]),
                 mu_minutes=(float(item["mu"]) if item.get("mu") is not None else None),
-                sigma_minutes=(float(item["sigma"]) if item.get("sigma") is not None else None),
                 rho_minutes=(float(item["rho"]) if item.get("rho") is not None else None),
                 requires_machine=bool(item.get("requiere_maquina", 0)),
                 active=bool(item.get("activo", 1)),
@@ -193,7 +189,6 @@ def build_simulation_inputs(
             label
             for label, value in (
                 ("μ", procedure.mu_minutes),
-                ("σ", procedure.sigma_minutes),
                 ("ρ", procedure.rho_minutes),
             )
             if value is None

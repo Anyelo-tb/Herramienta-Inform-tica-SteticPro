@@ -14,6 +14,8 @@ En Inicio, **Próxima cita** presenta la primera cita por horario que aún requi
 
 ## Acciones directas
 
+El bloque reservado se calcula como **alistamiento + duración habitual + limpieza de la máquina**, con limpieza únicamente cuando el procedimiento usa láser. El total se redondea hacia arriba al intervalo configurado. Ya no se solicita variación del procedimiento ni factor de seguridad. Las citas existentes conservan sus horarios y minutos reservados, incluidos los usados al comparar políticas. Las sugerencias de duración se basan en la media de los servicios reales atendidos.
+
 En **Ajustes del centro → Recursos → Pausas del centro**, agrega una pausa con el nombre **Almuerzo**, elige la cabina en **Aplicar a** y define inicio y fin. Puedes registrar horarios diferentes para cada cabina. **Todo el centro** bloquea las tres cabinas. Las pausas de cabinas distintas pueden coincidir; las de una misma cabina no pueden cruzarse. El cronograma muestra cada pausa en su cabina, sin bloquear la máquina láser de las demás.
 
 Estas pausas se repiten diariamente y se guardan con las reglas de cada jornada al agendarla. Editarlas afecta a jornadas nuevas; las agendas ya construidas conservan su configuración original. Las pausas antiguas continúan aplicándose a todo el centro hasta que las edites.

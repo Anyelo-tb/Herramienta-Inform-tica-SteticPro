@@ -34,7 +34,6 @@ def save_parameters(
     values: dict[str, Any] = {
         "apertura": opening,
         "cierre": closing,
-        "k": parse_optional_number(raw_values.get("k"), "Factor k", minimum=0),
         "delta": parse_optional_number(raw_values.get("delta"), "Margen δ", minimum=0),
         "tau": parse_optional_number(raw_values.get("tau"), "Tolerancia τ", minimum=0),
         "grilla_g": parse_optional_number(
@@ -120,7 +119,6 @@ def _procedure_values(raw_values: dict[str, object]) -> dict[str, Any]:
     if mu is None:
         raise ValidationError("La duración nominal μ es obligatoria y debe ser mayor que cero.")
 
-    sigma = parse_optional_number(raw_values.get("sigma"), "Desviación estándar σ", minimum=0)
     rho = parse_optional_number(raw_values.get("rho"), "Alistamiento y bioseguridad ρ", minimum=0)
     requires_machine_raw = raw_values.get("requiere_maquina")
     if requires_machine_raw is None or requires_machine_raw == "":
@@ -129,7 +127,6 @@ def _procedure_values(raw_values: dict[str, object]) -> dict[str, Any]:
         "nombre": name,
         "categoria": category,
         "mu": mu,
-        "sigma": sigma,
         "rho": rho,
         "requiere_maquina": int(bool(requires_machine_raw)),
         "activo": int(bool(raw_values.get("activo", True))),
@@ -191,12 +188,10 @@ def delta_preview(
     procedure: dict[str, Any], parameters: dict[str, Any]
 ) -> float | None:
     """Calcula Δ solo cuando todos sus componentes están definidos; no inventa valores."""
-    required_values = (procedure.get("rho"), procedure.get("mu"), procedure.get("sigma"), parameters.get("k"))
+    required_values = (procedure.get("rho"), procedure.get("mu"))
     if any(value is None for value in required_values):
         return None
     machine_margin = parameters.get("delta") if procedure.get("requiere_maquina") else 0
     if machine_margin is None:
         return None
-    return float(procedure["rho"]) + float(procedure["mu"]) + (
-        float(parameters["k"]) * float(procedure["sigma"])
-    ) + float(machine_margin)
+    return float(procedure["rho"]) + float(procedure["mu"]) + float(machine_margin)

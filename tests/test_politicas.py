@@ -10,8 +10,8 @@ from engine.planner import recommend_slots
 
 
 def test_policies_use_distinct_priorities_and_preserve_default():
-    proc=Procedure(procedure_id=1,name='Prueba',mu_minutes=10,sigma_minutes=0,rho_minutes=0,requires_machine=False)
-    params=PlanningParameters(horizon_minutes=60,k=0,delta_minutes=0,grid_minutes=5)
+    proc=Procedure(procedure_id=1,name='Prueba',mu_minutes=10,rho_minutes=0,requires_machine=False)
+    params=PlanningParameters(horizon_minutes=60, delta_minutes=0,grid_minutes=5)
     busy=[ScheduledAppointment(appointment_id=1,procedure_id=1,start_minute=0,reserved_minutes=30,cabin_id=1,requires_machine=False)]
     expected={'best_fit':(1,30),'first_fit':(1,30),'earliest_fit':(2,0),'least_loaded':(2,0),'worst_fit':(2,0)}
     for policy,pair in expected.items():

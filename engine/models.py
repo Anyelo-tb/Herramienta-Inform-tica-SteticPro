@@ -76,7 +76,6 @@ class Procedure:
     procedure_id: Hashable
     name: str
     mu_minutes: float | None
-    sigma_minutes: float | None
     rho_minutes: float | None
     requires_machine: bool
     active: bool = True
@@ -86,7 +85,6 @@ class Procedure:
             raise EngineValidationError("El procedimiento debe tener un nombre.")
         for value, label, strictly_positive in (
             (self.mu_minutes, "μ", True),
-            (self.sigma_minutes, "σ", False),
             (self.rho_minutes, "ρ", False),
         ):
             if value is None:
@@ -104,12 +102,11 @@ class Procedure:
 class PlanningParameters:
     """Parámetros usados por el planeador.
 
-    k, delta y grid_minutes aceptan None para representar configuración incompleta.
+    delta y grid_minutes aceptan None para representar configuración incompleta.
     delta solo es obligatorio cuando el procedimiento solicitado usa la máquina.
     """
 
     horizon_minutes: int
-    k: float | None
     delta_minutes: float | None
     grid_minutes: int | None
 
@@ -117,9 +114,6 @@ class PlanningParameters:
         horizon = _require_integer(self.horizon_minutes, "La duración de jornada T")
         if horizon <= 0:
             raise EngineValidationError("La duración de jornada T debe ser positiva.")
-        if self.k is not None:
-            if _require_finite_number(self.k, "k") < 0:
-                raise EngineValidationError("k no puede ser negativo.")
         if self.delta_minutes is not None:
             if _require_finite_number(self.delta_minutes, "δ") < 0:
                 raise EngineValidationError("δ no puede ser negativo.")
@@ -205,9 +199,6 @@ class BlockCalculation:
 
     rho_minutes: float
     mu_minutes: float
-    k: float
-    sigma_minutes: float
-    k_sigma_minutes: float
     machine_margin_minutes: float
     raw_minutes: float
     reserved_minutes: int

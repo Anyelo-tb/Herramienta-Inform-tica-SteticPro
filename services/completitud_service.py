@@ -10,7 +10,6 @@ from repositories import configuracion_repository as repository
 GLOBAL_SCHEDULING_FIELDS = {
     "apertura": "Hora de apertura",
     "cierre": "Hora de cierre",
-    "k": "Factor de seguridad k",
     "grilla_g": "Grilla de tiempo g",
     # τ también es necesario para clasificar la puntualidad en la ejecución real.
     "tau": "Tolerancia de impuntualidad τ (necesaria para ejecutar la jornada)",
@@ -23,7 +22,6 @@ EVALUATION_FIELDS = {
 }
 PROCEDURE_FIELDS = {
     "mu": "Duración nominal μ",
-    "sigma": "Desviación estándar σ",
     "rho": "Alistamiento y bioseguridad ρ",
 }
 

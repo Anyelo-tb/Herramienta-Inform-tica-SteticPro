@@ -102,8 +102,7 @@ def test_duration_suggestions_use_only_closed_attended_real_services(database_pa
     )
     assert suggestion["sample_size"] == 2
     assert suggestion["observed_mu"] == 40
-    assert suggestion["observed_sigma"] == pytest.approx(statistics.stdev([30, 50]))
-    assert suggestion["sigma_method"] == "Desviación estándar muestral (n−1)"
+    assert "observed_sigma" not in suggestion
 
 
 def test_duration_suggestion_does_not_apply_without_explicit_action(database_path):
@@ -136,13 +135,8 @@ def test_duration_suggestion_fields_are_applied_separately(database_path):
     assert procedure["mu"] == 40
     assert procedure["sigma"] is None
 
-    applied_sigma = apply_duration_suggestion(procedure_id, "sigma", database_path)
-    procedure = next(
-        item for item in configuracion_repository.list_procedures(database_path)
-        if item["id"] == procedure_id
-    )
-    assert applied_sigma == pytest.approx(statistics.stdev([30, 50]))
-    assert procedure["sigma"] == pytest.approx(applied_sigma)
+    with pytest.raises(DurationSuggestionError, match="campo debe ser μ"):
+        apply_duration_suggestion(procedure_id, "sigma", database_path)
 
 
 def test_sigma_requires_at_least_two_observations(database_path):
@@ -157,8 +151,8 @@ def test_sigma_requires_at_least_two_observations(database_path):
     )
     assert suggestion["sample_size"] == 1
     assert suggestion["observed_mu"] == 30
-    assert suggestion["observed_sigma"] is None
-    with pytest.raises(DurationSuggestionError, match="al menos dos"):
+    assert "observed_sigma" not in suggestion
+    with pytest.raises(DurationSuggestionError, match="campo debe ser μ"):
         apply_duration_suggestion(procedure_id, "sigma", database_path)
 
 

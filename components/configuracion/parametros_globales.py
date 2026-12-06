@@ -43,22 +43,15 @@ def render_global_parameters() -> None:
             )
 
         st.markdown("**Márgenes de tiempo**")
-        first_row = st.columns(3)
+        first_row = st.columns(2)
         with first_row[0]:
-            k_value = st.text_input(
-                termino("k"),
-                value=_display(parameters.get("k")),
-                placeholder="Sin definir",
-                help="Reserva tiempo adicional según la variación del tratamiento.",
-            )
-        with first_row[1]:
             delta_value = st.text_input(
                 termino("δ") + " (min)",
                 value=_display(parameters.get("delta")),
                 placeholder="Sin definir",
                 help="Margen adicional asociado al uso de la máquina láser.",
             )
-        with first_row[2]:
+        with first_row[1]:
             grid_value = st.text_input(
                 termino("g") + " (min)",
                 value=_display(parameters.get("grilla_g")),
@@ -107,7 +100,6 @@ def render_global_parameters() -> None:
                 {
                     "apertura": opening,
                     "cierre": closing,
-                    "k": k_value,
                     "delta": delta_value,
                     "grilla_g": grid_value,
                     "tau": tau_value,

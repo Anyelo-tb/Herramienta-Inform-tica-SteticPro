@@ -21,7 +21,7 @@ def save_global_parameters(
     values: dict[str, Any], database_path: str | Path | None = None
 ) -> None:
     allowed_columns = (
-        "apertura", "cierre", "k", "delta", "tau", "grilla_g", "w1", "w2", "w3"
+        "apertura", "cierre", "delta", "tau", "grilla_g", "w1", "w2", "w3"
     )
     assignments = ", ".join(f"{column} = ?" for column in allowed_columns)
     params = [values.get(column) for column in allowed_columns]
@@ -97,11 +97,11 @@ def create_procedure(
         cursor = connection.execute(
             """
             INSERT INTO procedimientos
-                (nombre, categoria, mu, sigma, rho, requiere_maquina, activo)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+                (nombre, categoria, mu, rho, requiere_maquina, activo)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
             (
-                values["nombre"], values["categoria"], values["mu"], values["sigma"],
+                values["nombre"], values["categoria"], values["mu"],
                 values["rho"], values["requiere_maquina"], values["activo"],
             ),
         )
@@ -115,12 +115,12 @@ def update_procedure(
         connection.execute(
             """
             UPDATE procedimientos
-            SET nombre = ?, categoria = ?, mu = ?, sigma = ?, rho = ?,
+            SET nombre = ?, categoria = ?, mu = ?, rho = ?,
                 requiere_maquina = ?, activo = ?
             WHERE id = ?
             """,
             (
-                values["nombre"], values["categoria"], values["mu"], values["sigma"],
+                values["nombre"], values["categoria"], values["mu"],
                 values["rho"], values["requiere_maquina"], values["activo"], procedure_id,
             ),
         )
@@ -154,7 +154,7 @@ def get_duration_observations(
             """
             SELECT
                 p.id AS procedimiento_id, p.nombre, p.categoria,
-                p.mu AS mu_configurada, p.sigma AS sigma_configurada,
+                p.mu AS mu_configurada,
                 e.inicio_real, e.fin_real
             FROM procedimientos AS p
             LEFT JOIN citas AS c ON c.procedimiento_id = p.id
@@ -175,10 +175,10 @@ def update_procedure_duration_field(
     value: float,
     database_path: str | Path | None = None,
 ) -> None:
-    """Aplica únicamente μ o σ; no altera ρ ni el resto del procedimiento."""
-    if field not in {"mu", "sigma"}:
-        raise ValueError("Solo se pueden actualizar μ o σ desde las sugerencias.")
-    column = "mu" if field == "mu" else "sigma"
+    """Aplica únicamente μ; no altera ρ ni el resto del procedimiento."""
+    if field != "mu":
+        raise ValueError("Solo se pueden actualizar μ desde las sugerencias.")
+    column = "mu"
     with database_connection(database_path) as connection:
         connection.execute(
             f"UPDATE procedimientos SET {column} = ? WHERE id = ?",

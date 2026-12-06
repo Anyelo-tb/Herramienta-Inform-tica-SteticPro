@@ -94,7 +94,6 @@ def _validate_and_build_inputs(
         raise AgendaValidationError("El procedimiento no existe o está inactivo para esta jornada.")
 
     required_global = {
-        "k": parameters_data.get("k"),
         "grilla g": parameters_data.get("grilla_g"),
         # Se congela en el snapshot para aplicar la regla de tardanza durante ejecución.
         "tolerancia τ": parameters_data.get("tau"),
@@ -115,14 +114,12 @@ def _validate_and_build_inputs(
         procedure_id=int(procedure_row["id"]),
         name=str(procedure_row["nombre"]),
         mu_minutes=procedure_row.get("mu"),
-        sigma_minutes=procedure_row.get("sigma"),
         rho_minutes=procedure_row.get("rho"),
         requires_machine=bool(procedure_row.get("requiere_maquina")),
         active=bool(procedure_row.get("activo", 1)),
     )
     planning_parameters = PlanningParameters(
         horizon_minutes=horizon,
-        k=float(parameters_data["k"]) if parameters_data.get("k") is not None else None,
         delta_minutes=(
             float(parameters_data["delta"])
             if parameters_data.get("delta") is not None
@@ -470,8 +467,6 @@ def get_procedure_readiness(
         missing.append("Hora de apertura")
     if parameters.get("cierre") is None:
         missing.append("Hora de cierre")
-    if parameters.get("k") is None:
-        missing.append("Factor de seguridad k")
     if parameters.get("grilla_g") is None:
         missing.append("Grilla de tiempo g")
     if parameters.get("tau") is None:
@@ -484,7 +479,6 @@ def get_procedure_readiness(
         missing.append("Margen de higienización de máquina δ")
     for field, label in (
         ("mu", "Duración nominal μ"),
-        ("sigma", "Desviación estándar σ"),
         ("rho", "Alistamiento y bioseguridad ρ"),
     ):
         if selected.get(field) is None:

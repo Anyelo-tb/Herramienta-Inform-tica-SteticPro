@@ -17,6 +17,18 @@ from services.configuracion_service import (
 from services.validation import ValidationError
 
 
+def test_legacy_safety_parameters_are_not_used_in_new_snapshots(database_path):
+    from repositories.agenda_repository import read_current_configuration
+    with database_connection(database_path) as connection:
+        connection.execute("UPDATE parametros SET k = 9")
+        connection.execute("UPDATE procedimientos SET sigma = 90, rho = 5")
+        snapshot = read_current_configuration(connection)
+    assert "k" not in snapshot["parameters"]
+    assert all("sigma" not in item for item in snapshot["procedures"])
+    procedure = {"mu": 20, "rho": 5, "sigma": 90, "requiere_maquina": False}
+    assert delta_preview(procedure, {"k": 9}) == 25
+
+
 def test_lunch_breaks_can_overlap_only_in_different_cabins(database_path):
     save_parameters({"apertura": "08:00", "cierre": "17:00"}, database_path)
     for cabin_id in (1, 2):
@@ -54,7 +66,7 @@ def test_global_parameters_accept_comma_decimal_and_validate_ranges(database_pat
         database_path,
     )
     parameters = repository.get_global_parameters(database_path)
-    assert parameters["k"] == 1.5
+    assert parameters["k"] is None
     assert parameters["delta"] == 2.5
     assert parameters["w2"] == 0
 
@@ -155,7 +167,7 @@ def test_procedure_crud_preserves_empty_sigma_and_rho(database_path):
     )
     assert updated["nombre"] == "Procedimiento de prueba editado"
     assert updated["mu"] == 35
-    assert updated["sigma"] == 4
+    assert updated["sigma"] is None
     assert updated["rho"] == 5
     assert updated["requiere_maquina"] == 1
     assert updated["activo"] == 0
@@ -193,22 +205,22 @@ def test_cabin_names_and_staff_can_be_edited(database_path):
 def test_delta_preview_requires_every_component_and_does_not_invent_values():
     procedure = {"mu": 20, "sigma": None, "rho": 5, "requiere_maquina": False}
     parameters = {"k": 2, "delta": None}
-    assert delta_preview(procedure, parameters) is None
+    assert delta_preview(procedure, parameters) == 25
 
     procedure["sigma"] = 3
-    assert delta_preview(procedure, parameters) == 31
+    assert delta_preview(procedure, parameters) == 25
 
     procedure["requiere_maquina"] = True
     assert delta_preview(procedure, parameters) is None
     parameters["delta"] = 4
-    assert delta_preview(procedure, parameters) == 35
+    assert delta_preview(procedure, parameters) == 29
 
 
 def test_completion_panel_distinguishes_scheduling_and_evaluation_requirements(database_path):
     status = get_completion_status(database_path)
     assert not status["scheduling_global_ready"]
     assert not status["evaluation_ready"]
-    assert "Factor de seguridad k" in status["scheduling_missing"]
+    assert "Factor de seguridad k" not in status["scheduling_missing"]
     assert "Tolerancia de impuntualidad τ" in status["evaluation_missing"]
 
     procedure = repository.list_procedures(database_path)[0]

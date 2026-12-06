@@ -7,7 +7,7 @@
 ## 0. Instrucciones de trabajo para Claude Code
 
 1. **Lee este documento completo antes de escribir código.** Luego propón un plan por fases (sección 12) y espera confirmación antes de empezar la Fase 1.
-2. **Nunca inventes parámetros del modelo.** Los valores de ρ, δ, k, τ, B, pesos w, σ de cada procedimiento, hora de apertura/cierre, etc. **los define el usuario desde la interfaz** (sección 8). No pongas valores por defecto en el código; en la base de datos esos campos nacen vacíos (`NULL`) y la app debe impedir agendar mientras falte alguno (sección 8.5). Los únicos datos precargados son los de la sección 5.2, que provienen del informe.
+2. **Nunca inventes parámetros del modelo.** Los valores de ρ, δ, τ, pausas de cada cabina, pesos w, hora de apertura/cierre, etc. **los define el usuario desde la interfaz** (sección 8). No pongas valores por defecto en el código; en la base de datos esos campos nacen vacíos (`NULL`) y la app debe impedir agendar mientras falte alguno (sección 8.5). Los únicos datos precargados son los de la sección 5.2, que provienen del informe.
 3. **Separa el motor matemático de la interfaz.** Todo el modelo (heurística, ejecución, función objetivo, simulación) vive en un paquete `engine/` en código puro: sin acceso a base de datos, sin HTTP, sin hora del sistema. Recibe datos y parámetros, devuelve resultados. Debe ser determinista dado un `seed`.
 4. **Pruebas obligatorias para el motor** (sección 11). Cada fase termina con pruebas en verde y un resumen de lo construido, y te detienes para revisión.
 5. **Todo texto visible al usuario va en español** (Colombia). Zona horaria `America/Bogota`. Fechas `DD/MM/AAAA`, horas en formato 24 h (`HH:mm`).
@@ -79,7 +79,7 @@ Debe poder arrancarse con un solo comando documentado en el README (por ejemplo 
 
 ### 3.1 Notación
 
-**Parámetros:** `N` conjunto de citas del día; `n ∈ N`; `i(n)` procedimiento de la cita; `T` duración de la jornada; `m_i ∈ {0,1}` si requiere máquina; `Δ_i` tiempo total reservado; `τ` tolerancia máxima de retraso; `B` bloques buffer fijos de la jornada (no asignables); `μ_i, σ_i` media y desviación estándar de la duración del procedimiento `i`; `k` factor de seguridad; `δ` margen fijo de higienización de la máquina tras cada uso; `ρ` tiempo de alistamiento y bioseguridad por procedimiento; `w1, w2, w3` pesos de la función objetivo.
+**Parámetros:** `N` conjunto de citas del día; `n ∈ N`; `i(n)` procedimiento de la cita; `T` duración de la jornada; `m_i ∈ {0,1}` si requiere máquina; `Δ_i` tiempo total reservado; `τ` tolerancia máxima de retraso; `B` bloques buffer fijos de la jornada (no asignables); `μ_i` duración media de la duración del procedimiento `i`; `δ` margen fijo de higienización de la máquina tras cada uso; `ρ` tiempo de alistamiento y bioseguridad por procedimiento; `w1, w2, w3` pesos de la función objetivo.
 
 **Variables de decisión:** `s_n` inicio programado; `[s_n, s_n + Δ_i(n)]` bloque reservado; `c_n` cabina asignada.
 
@@ -88,7 +88,7 @@ Debe poder arrancarse con un solo comando documentado en el README (por ejemplo 
 ### 3.2 Bloque reservado
 
 ```
-Δ_i = ρ + μ_i + k·σ_i + m_i·δ
+Δ_i = ρ + μ_i + m_i·δ
 ```
 
 `ρ` aplica a todos los procedimientos (alistamiento y bioseguridad). El término `m_i·δ` solo aplica si el procedimiento usa la máquina. **Nota:** en el informe `ρ` es un único valor por procedimiento ("tiempo de alistamiento y bioseguridad para cada procedimiento"), por lo que en la app **`ρ` se define por procedimiento** (campo editable en cada uno), no como un valor global. **[CONFIRMAR]**
@@ -143,7 +143,7 @@ Nombre en el informe: **Heurística Constructiva de Asignación en Línea con Bu
 
 Para la fecha elegida, con las citas ya confirmadas de ese día:
 
-1. **Dimensionar el bloque:** `Δ_i = ρ_i + μ_i + k·σ_i + m_i·δ`.
+1. **Dimensionar el bloque:** `Δ_i = ρ_i + μ_i + m_i·δ`.
 2. **Filtrar franjas factibles (doble calendario).** Para cada cabina `c`:
    - Calcular los **huecos libres** de la cabina: intervalos de `[0,T]` no ocupados por citas confirmadas de esa cabina ni por buffers `B`. Los buffers y los límites de la jornada cuentan como bordes del hueco.
    - Para cada hueco de tamaño `≥ Δ_i`, generar los inicios candidatos `s` alineados a la grilla de tiempo (parámetro `g`, minutos; editable) tales que `[s, s+Δ_i]` quede dentro del hueco y dentro de la ventana horaria preferida.
@@ -167,7 +167,7 @@ Para la fecha elegida, con las citas ya confirmadas de ese día:
 
 - Selector de fecha.
 - **Línea de tiempo con 3 columnas (cabinas)** + una fila/columna adicional para la **máquina láser**; los buffers `B` se dibujan sombreados y no clicables; las citas muestran cliente, procedimiento y bloque reservado completo.
-- Panel "Nueva cita": formulario de la 4.1 → tarjeta con la **recomendación** (hora, cabina, `Δ` desglosado en ρ + μ + k·σ + δ, sobrante, regla aplicada) y las alternativas → botón **Confirmar**.
+- Panel "Nueva cita": formulario de la 4.1 → tarjeta con la **recomendación** (hora, cabina, `Δ` desglosado en ρ + μ + m·δ, sobrante, regla aplicada) y las alternativas → botón **Confirmar**.
 - Vista previa del bloque recomendado resaltado sobre la línea de tiempo antes de confirmar.
 - Banner bloqueante si faltan parámetros por definir (8.5).
 
@@ -180,7 +180,7 @@ Para la fecha elegida, con las citas ya confirmadas de ese día:
 | Entidad | Campos principales |
 |---|---|
 | `Parametros` (versionado) | `apertura` (HH:mm), `cierre` (HH:mm) → `T`; `k`; `delta` (δ); `tau` (τ); `grilla_g`; `w1`, `w2`, `w3`; lista de `BloqueBuffer` (inicio, fin en minutos desde apertura, etiqueta); ajustes de simulación (sección 9) |
-| `Procedimiento` | `nombre`, `categoria`, `mu` (μ), `sigma` (σ), `rho` (ρ), `requiere_maquina` (m), `activo` |
+| `Procedimiento` | `nombre`, `categoria`, `mu` (μ), `rho` (ρ), `requiere_maquina` (m), `activo` |
 | `Cabina` | `id` (1–3), `nombre`, `colaboradora` (nombre) |
 | `Cliente` | `nombre`, `telefono` (opcional). Datos mínimos; sin historia clínica |
 | `Jornada` | `fecha`, `estado` (`abierta` → `en_ejecucion` → `cerrada`), `parametros_snapshot_id` |
@@ -193,7 +193,7 @@ Para la fecha elegida, con las citas ya confirmadas de ese día:
 
 ### 5.2 Datos precargados (provienen del informe, Tabla 1)
 
-Solo se precarga `nombre`, `categoria` y `mu` (tiempo de ejecución nominal, minutos). **`sigma`, `rho` y `requiere_maquina` se precargan con `requiere_maquina = 1` únicamente para depilación láser, y `sigma`/`rho` quedan vacíos.**
+Solo se precarga `nombre`, `categoria` y `mu` (tiempo de ejecución nominal, minutos). **`requiere_maquina = 1` únicamente para depilación láser; `rho` queda vacío.**
 
 | Categoría | Procedimiento | μ (min) | Usa máquina |
 |---|---|---|---|
@@ -259,22 +259,22 @@ Pantalla "Evaluación" (jornadas cerradas):
 Pantalla "Configuración", con secciones:
 
 ### 8.1 Parámetros globales
-Apertura, cierre (→ `T`), `k`, `δ`, `τ`, grilla `g`, pesos `w1, w2, w3`. Cada campo con unidad, descripción corta del papel en el modelo (tomada de la sección 3) y texto de ayuda sobre su efecto (ej. "k alto → bloques más largos: protege de retrasos pero aumenta inactividad Z3").
+Apertura, cierre (→ `T`), `δ`, `τ`, grilla `g`, pesos `w1, w2, w3`. Cada campo con unidad, descripción corta del papel en el modelo (tomada de la sección 3) y texto de ayuda sobre su efecto.
 
 ### 8.2 Bloques buffer `B`
 Lista editable de bloques fijos (inicio, fin, etiqueta, p. ej. "almuerzo"). **[CONFIRMAR]** si los buffers son iguales todos los días o varían por día de la semana.
 
 ### 8.3 Procedimientos
-CRUD completo: nombre, categoría, `μ`, `σ`, `ρ`, usa máquina, activo. Mostrar `Δ` calculado en vivo con los parámetros actuales como ayuda de verificación.
+CRUD completo: nombre, categoría, `μ`, `ρ`, usa máquina, activo. Mostrar `Δ` calculado en vivo con los parámetros actuales como ayuda de verificación.
 
 ### 8.4 Cabinas y colaboradoras
 Las 3 cabinas, con nombre de la colaboradora asignada (solo informativo en v1).
 
 ### 8.5 Estado de completitud
-Panel "Parámetros por definir" que lista qué campos están vacíos. **Mientras falte algún parámetro requerido para calcular `Δ` o `Z`, la app bloquea "Nueva cita" y "Evaluación"** y enlaza a donde completarlo. Requeridos para agendar: apertura, cierre, `k`, `δ` (si hay procedimientos con máquina), `g`, y `ρ`, `μ`, `σ` del procedimiento elegido. Requeridos además para evaluar: `τ`, `w1..w3`.
+Panel "Parámetros por definir" que lista qué campos están vacíos. **Mientras falte algún parámetro requerido para calcular `Δ` o `Z`, la app bloquea "Nueva cita" y "Evaluación"** y enlaza a donde completarlo. Requeridos para agendar: apertura, cierre, `δ` (si hay procedimientos con máquina), `g`, y `ρ`, `μ` del procedimiento elegido. Requeridos además para evaluar: `τ`, `w1..w3`.
 
-### 8.6 Sugerencia de μ y σ a partir de datos reales
-Con las duraciones reales registradas (`fin_real − I_n`) por procedimiento, mostrar media y desviación observadas junto al valor configurado, con un botón para **aplicar** (nunca se aplica solo). Mostrar el tamaño de muestra.
+### 8.6 Sugerencia de μ a partir de datos reales
+Con las duraciones reales registradas (`fin_real − I_n`) por procedimiento, mostrar la duración media observada junto al valor configurado, con un botón para **aplicar** (nunca se aplica solo). Mostrar el tamaño de muestra.
 
 ### 8.7 Ajustes de simulación
 `n_replicas`, `seed`, distribuciones (sección 9.3), umbrales del veredicto (9.6).
@@ -300,7 +300,7 @@ Para que la comparación sea justa, **todas las agendas comparadas se enfrentan 
 | **P** | Planeado reproducido | La agenda que produjo la app (`s_n, c_n` confirmados), ejecutada en el simulador con los `d_n` y duraciones observados. Sirve para ver cuánto del `Z` real viene de la agenda y cuánto de cómo se operó |
 | **H** | Heurística con orden aleatorio | Por réplica: permutar al azar el orden de llegada de las solicitudes del día y aplicar la **misma heurística** (sección 4) con los mismos parámetros → agenda → simulador. Mide la sensibilidad al orden de llegada |
 | **A** | Agenda aleatoria factible | Por réplica: permutar solicitudes y, para cada una, elegir al azar uniformemente entre todas las combinaciones factibles (cabina, inicio en grilla) respetando restricciones 1–5 → simulador. Es la línea base "sin criterio" |
-| **S** *(opcional)* | Práctica sin buffers | Misma heurística pero con `Δ = μ` (sin ρ, sin k·σ, sin δ), para aproximar la práctica actual y mostrar el efecto de los buffers. **[CONFIRMAR]** si se incluye |
+| **S** *(opcional)* | Práctica sin buffers | Misma heurística pero con `Δ = μ` (sin ρ, sin δ), para aproximar la práctica actual y mostrar el efecto de los buffers. **[CONFIRMAR]** si se incluye |
 
 Con `N ≈ 20` citas es imposible enumerar todas las permutaciones: se usa **muestreo aleatorio** con `n_replicas` configurable y `seed` fijo para reproducibilidad.
 
@@ -312,7 +312,7 @@ Dado una agenda `(s_n, c_n)`, los `d_n` y las duraciones reales `x_n`:
 - Para cada cabina, atender en orden de `s_n`. Inicio real: **`I_n = max(a_n, s_n, fin real previo en la cabina, liberación de la máquina si m=1)`**. **[CONFIRMAR]** (el informe no especifica explícitamente si el servicio puede empezar antes de `s_n` ni cómo se maneja la máquina en ejecución; esta es la regla propuesta).
 - `fin_n = I_n + x_n`. Luego se calculan `F_c`, `U_c` y `Z1, Z2, Z3, Z` con las fórmulas de 3.4.
 
-Para el **modo sintético** (9.7) donde no hay observaciones, `d_n` y `x_n` se muestrean de distribuciones configurables por el usuario: opciones `empírica` (remuestreo de datos reales ya registrados), `normal truncada` con `μ_i, σ_i`, o `lognormal`. **No hay distribución por defecto**: el usuario elige. **[CONFIRMAR]**
+Para el **modo sintético** (9.7) donde no hay observaciones, `d_n` y `x_n` se muestrean de distribuciones configurables por el usuario: opción `empírica` (remuestreo de datos reales ya registrados). **No hay distribución por defecto**: el usuario elige. **[CONFIRMAR]**
 
 ### 9.4 Agendas que no caben
 
@@ -397,7 +397,7 @@ Pruebas de endpoints para el flujo completo: configurar → agendar → ejecutar
 | **4** | Módulo de **Ejecución** (registro de llegadas, inicios, fines; validaciones; cierre de jornada) | Una jornada puede ejecutarse y cerrarse |
 | **5** | **Función objetivo** y pantalla de Evaluación (pruebas 10–12) | `Z1, Z2, Z3, Z` correctos y trazables |
 | **6** | **Simulación simplificada** (R, P y H; órdenes aleatorios con seed; mismas observaciones; resumen sin estadísticas avanzadas) | Comparación de Z1, Z2, Z3 y Z entre la jornada real, la agenda original reproducida y el promedio de agendas reconstruidas |
-| **7** | Historial, exportaciones, respaldo/restauración y sugerencia de μ y σ | Historial y administración de datos disponibles; el modo sintético queda diferido |
+| **7** | Historial, exportaciones, respaldo/restauración y sugerencia de μ | Historial y administración de datos disponibles; el modo sintético queda diferido |
 | **8** | Pulido, documentación de usuario y guion de demostración para la sustentación | README final y datos demo marcados como sintéticos |
 
 ---
@@ -505,11 +505,11 @@ La Fase 7 incorpora historial de jornadas, exportación CSV/Excel, respaldo/rest
 - Antes de reemplazar la base actual, se conserva automáticamente una copia local en `data/backups/`. El reemplazo del archivo se realiza de forma atómica.
 - Los datos SQLite y los respaldos locales están excluidos de Git.
 
-### Sugerencias de μ y σ
+### Sugerencias de μ
 
 - La sección de Configuración agrupa duraciones reales de servicios atendidos en jornadas cerradas por procedimiento. No utiliza inasistencias, cancelaciones ni registros de jornadas abiertas.
-- `μ` sugerida es la media aritmética de las duraciones observadas. `σ` sugerida es la desviación estándar muestral (`n−1`); se requiere un mínimo de dos observaciones válidas para calcularla.
-- La interfaz muestra el tamaño de muestra y los valores configurados frente a los observados. Hay acciones separadas para aplicar `μ` y `σ`; ninguna sugerencia se aplica automáticamente.
+- `μ` sugerida es la media aritmética de las duraciones observadas.
+- La interfaz muestra el tamaño de muestra y los valores configurados frente a los observados. Hay una acción para aplicar `μ`; ninguna sugerencia se aplica automáticamente.
 - Aplicar una sugerencia actualiza únicamente el campo seleccionado del procedimiento vigente. No altera `ρ`, los demás parámetros ni snapshots de jornadas previas.
 
 ### Alcance diferido
