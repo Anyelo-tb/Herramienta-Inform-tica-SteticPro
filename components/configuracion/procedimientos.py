@@ -58,7 +58,11 @@ def render_procedures() -> None:
     new_form_version = st.session_state["new_proc_form_version"]
     new_key = lambda field: f"new_proc_{field}_{new_form_version}"
 
-    with st.expander("Agregar procedimiento", expanded=False):
+    with st.popover(
+        "Agregar procedimiento", icon=":material/add:", type="primary",
+        use_container_width=False,
+    ):
+        st.subheader("Nuevo procedimiento")
         name = st.text_input("Nombre del procedimiento", key=new_key("nombre"))
         category = st.text_input("Categoría", key=new_key("categoria"))
         row_one = st.columns(2)
