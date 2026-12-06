@@ -100,7 +100,7 @@ def test_initialize_database_can_be_repeated(tmp_path):
 
     with database_connection(path) as connection:
         version = connection.execute("PRAGMA user_version").fetchone()[0]
-    assert version == 7
+    assert version == 8
 
 
 def test_all_migrations_create_buffer_agenda_and_execution_tables(database_path):
@@ -114,7 +114,7 @@ def test_all_migrations_create_buffer_agenda_and_execution_tables(database_path)
         version = connection.execute("PRAGMA user_version").fetchone()[0]
 
     assert {"bloques_buffer", "clientes", "jornadas", "citas", "ejecuciones", "evaluaciones_jornada", "corridas_simulacion"}.issubset(table_names)
-    assert version == 7
+    assert version == 8
 
 
 def test_existing_version_four_database_migrates_evaluation_and_simulation_tables(tmp_path):
@@ -148,6 +148,6 @@ def test_existing_version_four_database_migrates_evaluation_and_simulation_table
         simulation_table = migrated.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name='corridas_simulacion'"
         ).fetchone()
-    assert version == 7
+    assert version == 8
     assert evaluation_table is not None
     assert simulation_table is not None

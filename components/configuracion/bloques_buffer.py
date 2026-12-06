@@ -1,4 +1,4 @@
-"""Editor de bloques buffer de un horario general."""
+"""Editor de pausas y almuerzos por cabina."""
 
 from __future__ import annotations
 
@@ -12,13 +12,17 @@ from services.validation import ValidationError
 def render_buffers() -> None:
     st.subheader("Pausas del centro")
     st.caption(
-        "Las pausas se aplican al horario general de todos los días. "
-        "No pueden asignarse a citas. Registra las horas en formato HH:mm."
+        "Configura almuerzos y otras pausas para una cabina o para todo el centro. "
+        "Se repiten cada día y bloquean las citas del recurso seleccionado. "
+        "Los cambios se aplican a jornadas nuevas; las ya agendadas conservan sus reglas."
     )
+    cabins = configuracion_repository.list_cabins()
+    cabin_names = {None: "Todo el centro", **{c["id"]: c["nombre"] for c in cabins}}
 
     with st.expander("Agregar una pausa", expanded=False):
         with st.form("form_nuevo_buffer"):
-            label = st.text_input("Etiqueta", placeholder="Ej. Almuerzo")
+            label = st.text_input("Nombre de la pausa", value="Almuerzo")
+            cabin_id = st.selectbox("Aplicar a", list(cabin_names), format_func=cabin_names.get, key="new_pause_cabin")
             start_col, end_col = st.columns(2)
             with start_col:
                 start = st.text_input("Hora inicial (HH:mm)", placeholder="HH:mm")
@@ -29,7 +33,7 @@ def render_buffers() -> None:
             )
         if submitted:
             try:
-                create_buffer({"etiqueta": label, "inicio_hora": start, "fin_hora": end})
+                create_buffer({"etiqueta": label, "inicio_hora": start, "fin_hora": end, "cabina_id": cabin_id})
             except ValidationError as exc:
                 st.error(str(exc))
             else:
@@ -41,16 +45,21 @@ def render_buffers() -> None:
         st.info("Todavía no hay pausas guardadas.")
         return
 
-    st.markdown("**Buffers registrados**")
+    st.markdown("**Pausas registradas**")
     for buffer in buffers:
         with st.expander(
-            f"{buffer['etiqueta']} · {buffer['inicio_hora']}–{buffer['fin_hora']}",
+            f"{buffer['etiqueta']} · {cabin_names.get(buffer.get('cabina_id'), 'Cabina')} · {buffer['inicio_hora']}–{buffer['fin_hora']}",
             expanded=False,
         ):
             form_key = f"form_buffer_{buffer['id']}"
             with st.form(form_key):
                 label = st.text_input(
                     "Etiqueta", value=buffer["etiqueta"], key=f"buffer_label_{buffer['id']}"
+                )
+                cabin_id = st.selectbox(
+                    "Aplicar a", list(cabin_names),
+                    index=list(cabin_names).index(buffer.get("cabina_id")),
+                    format_func=cabin_names.get, key=f"pause_cabin_{buffer['id']}",
                 )
                 start_col, end_col = st.columns(2)
                 with start_col:
@@ -76,7 +85,7 @@ def render_buffers() -> None:
                 try:
                     update_buffer(
                         buffer["id"],
-                        {"etiqueta": label, "inicio_hora": start, "fin_hora": end},
+                        {"etiqueta": label, "inicio_hora": start, "fin_hora": end, "cabina_id": cabin_id},
                     )
                 except ValidationError as exc:
                     st.error(str(exc))

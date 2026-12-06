@@ -131,10 +131,15 @@ class PlanningParameters:
 
 @dataclass(frozen=True, slots=True)
 class BufferBlock:
-    """Bloque no asignable que afecta globalmente a las tres cabinas."""
+    """Pausa de una cabina o de todo el centro cuando cabin_id es None."""
 
     interval: TimeInterval
-    label: str = "Buffer"
+    label: str = "Pausa"
+    cabin_id: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.cabin_id is not None and (isinstance(self.cabin_id, bool) or self.cabin_id not in (1, 2, 3)):
+            raise EngineValidationError("La cabina de la pausa no es válida.")
 
 
 @dataclass(frozen=True, slots=True)

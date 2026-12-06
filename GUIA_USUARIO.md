@@ -14,6 +14,10 @@ En Inicio, **Próxima cita** presenta la primera cita por horario que aún requi
 
 ## Acciones directas
 
+En **Ajustes del centro → Recursos → Pausas del centro**, agrega una pausa con el nombre **Almuerzo**, elige la cabina en **Aplicar a** y define inicio y fin. Puedes registrar horarios diferentes para cada cabina. **Todo el centro** bloquea las tres cabinas. Las pausas de cabinas distintas pueden coincidir; las de una misma cabina no pueden cruzarse. El cronograma muestra cada pausa en su cabina, sin bloquear la máquina láser de las demás.
+
+Estas pausas se repiten diariamente y se guardan con las reglas de cada jornada al agendarla. Editarlas afecta a jornadas nuevas; las agendas ya construidas conservan su configuración original. Las pausas antiguas continúan aplicándose a todo el centro hasta que las edites.
+
 Para agendar una cita, completa el nombre y el teléfono del cliente. Ambos campos son obligatorios.
 
 Pulsa el botón de la acción para cancelar por tolerancia, registrar una inasistencia, cerrar o reabrir una jornada, y calcular con los pesos vigentes. Los botones se habilitan cuando los datos permiten realizar la acción.

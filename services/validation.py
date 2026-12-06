@@ -83,8 +83,8 @@ def validate_buffer_interval(
     start_minute = clock_to_minutes(inicio)
     end_minute = clock_to_minutes(fin)
     if end_minute <= start_minute:
-        raise ValidationError("La hora final del buffer debe ser posterior a la inicial.")
+        raise ValidationError("La hora final de la pausa debe ser posterior a la inicial.")
     if apertura is not None and start_minute < clock_to_minutes(apertura):
-        raise ValidationError("El buffer no puede comenzar antes de la apertura.")
+        raise ValidationError("La pausa no puede comenzar antes de la apertura.")
     if cierre is not None and end_minute > clock_to_minutes(cierre):
-        raise ValidationError("El buffer no puede terminar después del cierre.")
+        raise ValidationError("La pausa no puede terminar después del cierre.")

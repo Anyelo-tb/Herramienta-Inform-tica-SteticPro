@@ -17,6 +17,21 @@ from services.configuracion_service import (
 from services.validation import ValidationError
 
 
+def test_lunch_breaks_can_overlap_only_in_different_cabins(database_path):
+    save_parameters({"apertura": "08:00", "cierre": "17:00"}, database_path)
+    for cabin_id in (1, 2):
+        create_buffer({"etiqueta": "Almuerzo", "inicio_hora": "12:00", "fin_hora": "13:00", "cabina_id": cabin_id}, database_path)
+    assert [b["cabina_id"] for b in repository.list_buffers(database_path)] == [1, 2]
+    from repositories.agenda_repository import read_current_configuration
+    with database_connection(database_path) as connection:
+        assert [b["cabina_id"] for b in read_current_configuration(connection)["buffers"]] == [1, 2]
+    for cabin_id in (None, 1):
+        with pytest.raises(ValidationError, match="cruza"):
+            create_buffer({"etiqueta": "Pausa", "inicio_hora": "12:30", "fin_hora": "13:30", "cabina_id": cabin_id}, database_path)
+    with pytest.raises(ValidationError, match="cabina válida"):
+        create_buffer({"etiqueta": "Almuerzo", "inicio_hora": "14:00", "fin_hora": "15:00", "cabina_id": 99}, database_path)
+
+
 def test_global_parameters_can_be_saved_partially_without_filling_blanks(database_path):
     save_parameters(
         {"apertura": "08:00", "cierre": "17:00", "k": "", "delta": "", "tau": "", "grilla_g": "5", "w1": "", "w2": "", "w3": ""},
@@ -221,7 +236,7 @@ def test_existing_version_one_database_migrates_to_version_five(tmp_path):
                 "SELECT name FROM sqlite_master WHERE type='table'"
             ).fetchall()
         }
-    assert version == 7
+    assert version == 8
     assert {"bloques_buffer", "clientes", "jornadas", "citas", "ejecuciones", "evaluaciones_jornada"}.issubset(tables)
 
 

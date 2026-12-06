@@ -25,7 +25,7 @@ def read_current_configuration(connection: sqlite3.Connection) -> dict[str, Any]
     buffers = [
         dict(row)
         for row in connection.execute(
-            "SELECT id, etiqueta, inicio_hora, fin_hora FROM bloques_buffer "
+            "SELECT id, etiqueta, inicio_hora, fin_hora, cabina_id FROM bloques_buffer "
             "ORDER BY inicio_hora, fin_hora, id"
         ).fetchall()
     ]

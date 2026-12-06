@@ -46,7 +46,7 @@ def save_global_parameters(
 def list_buffers(database_path: str | Path | None = None) -> list[dict[str, Any]]:
     with database_connection(database_path) as connection:
         rows = connection.execute(
-            "SELECT id, etiqueta, inicio_hora, fin_hora FROM bloques_buffer "
+            "SELECT id, etiqueta, inicio_hora, fin_hora, cabina_id FROM bloques_buffer "
             "ORDER BY inicio_hora, fin_hora, id"
         ).fetchall()
     return [dict(row) for row in rows]
@@ -57,8 +57,8 @@ def create_buffer(
 ) -> int:
     with database_connection(database_path) as connection:
         cursor = connection.execute(
-            "INSERT INTO bloques_buffer (etiqueta, inicio_hora, fin_hora) VALUES (?, ?, ?)",
-            (values["etiqueta"], values["inicio_hora"], values["fin_hora"]),
+            "INSERT INTO bloques_buffer (etiqueta, inicio_hora, fin_hora, cabina_id) VALUES (?, ?, ?, ?)",
+            (values["etiqueta"], values["inicio_hora"], values["fin_hora"], values.get("cabina_id")),
         )
         return int(cursor.lastrowid)
 
@@ -68,8 +68,8 @@ def update_buffer(
 ) -> None:
     with database_connection(database_path) as connection:
         connection.execute(
-            "UPDATE bloques_buffer SET etiqueta = ?, inicio_hora = ?, fin_hora = ? WHERE id = ?",
-            (values["etiqueta"], values["inicio_hora"], values["fin_hora"], buffer_id),
+            "UPDATE bloques_buffer SET etiqueta = ?, inicio_hora = ?, fin_hora = ?, cabina_id = ? WHERE id = ?",
+            (values["etiqueta"], values["inicio_hora"], values["fin_hora"], values.get("cabina_id"), buffer_id),
         )
 
 

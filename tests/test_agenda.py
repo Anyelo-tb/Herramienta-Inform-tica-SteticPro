@@ -104,7 +104,7 @@ def test_fase_three_and_four_migrations_create_agenda_and_execution_tables(datab
         }
         version = connection.execute("PRAGMA user_version").fetchone()[0]
     assert {"clientes", "jornadas", "citas", "ejecuciones"}.issubset(tables)
-    assert version == 7
+    assert version == 8
 
 
 def test_agenda_is_blocked_while_required_configuration_is_empty(database_path):

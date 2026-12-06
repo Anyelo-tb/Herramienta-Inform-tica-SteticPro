@@ -315,7 +315,7 @@ def test_simulated_execution_rejects_buffer_collision():
 
     observation = attended_observation(1, 0, 1)
     placement = ScheduledAppointment(1, 1, 0, 20, 1, False)
-    with pytest.raises(EngineValidationError, match="buffer"):
+    with pytest.raises(EngineValidationError, match="pausa"):
         simulate_execution(
             (placement,),
             (observation,),
@@ -325,3 +325,16 @@ def test_simulated_execution_rejects_buffer_collision():
             weights=WEIGHTS_TEST,
             buffers=(BufferBlock(TimeInterval(10, 15), "Almuerzo de prueba"),),
         )
+
+
+def test_simulated_execution_allows_lunch_in_another_cabin():
+    result = simulate_execution(
+        (ScheduledAppointment(1, 1, 0, 20, 1, False),),
+        (attended_observation(1, 0, 1),),
+        horizon_minutes=120,
+        tolerance_minutes=20,
+        machine_margin_minutes=5,
+        weights=WEIGHTS_TEST,
+        buffers=(BufferBlock(TimeInterval(10, 15), "Almuerzo", cabin_id=2),),
+    )
+    assert result is not None

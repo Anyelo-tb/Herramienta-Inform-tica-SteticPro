@@ -39,7 +39,7 @@ def construir_payload_escena(agenda_dia, *, modo, propuesta=None, ejecuciones=No
                 apertura_min=0, cierre_min=minutos(cierre)-origen if apertura and cierre else None,
                 reloj_apertura=apertura, cabinas=snapshot.get("cabins", []), citas=citas,
                 pausas=[dict(inicio=minutos(b["inicio_hora"])-origen, fin=minutos(b["fin_hora"])-origen,
-                            etiqueta=b["etiqueta"]) for b in snapshot.get("buffers", [])] if apertura else [],
+                            etiqueta=b["etiqueta"], cabina=b.get("cabina_id")) for b in snapshot.get("buffers", [])] if apertura else [],
                 propuesta=propuesta, minuto_actual=minuto_actual, ocultar_nombres=ocultar_nombres)
 
 

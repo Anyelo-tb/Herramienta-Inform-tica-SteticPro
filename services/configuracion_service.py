@@ -52,15 +52,18 @@ def _validate_buffer_values(
     database_path: str | Path | None,
     *,
     exclude_id: int | None = None,
-) -> dict[str, str]:
+) -> dict[str, object]:
     label = str(raw_values.get("etiqueta", "")).strip()
     if not label:
-        raise ValidationError("El nombre o etiqueta del buffer es obligatorio.")
-    opening = validate_clock_time(raw_values.get("inicio_hora"), "Inicio del buffer")
-    closing = validate_clock_time(raw_values.get("fin_hora"), "Fin del buffer")
+        raise ValidationError("El nombre o etiqueta de la pausa es obligatorio.")
+    opening = validate_clock_time(raw_values.get("inicio_hora"), "Inicio de la pausa")
+    closing = validate_clock_time(raw_values.get("fin_hora"), "Fin de la pausa")
     if opening is None or closing is None:
-        raise ValidationError("Debes indicar la hora inicial y final del buffer.")
+        raise ValidationError("Debes indicar la hora inicial y final de la pausa.")
 
+    cabin_id = raw_values.get("cabina_id")
+    if cabin_id is not None and (isinstance(cabin_id, bool) or cabin_id not in [c["id"] for c in repository.list_cabins(database_path)]):
+        raise ValidationError("Selecciona una cabina válida para la pausa.")
     parameters = repository.get_global_parameters(database_path)
     validate_buffer_interval(
         opening, closing, parameters.get("apertura"), parameters.get("cierre")
@@ -71,14 +74,16 @@ def _validate_buffer_values(
     for existing in repository.list_buffers(database_path):
         if exclude_id is not None and existing["id"] == exclude_id:
             continue
+        if cabin_id is not None and existing.get("cabina_id") not in (None, cabin_id):
+            continue
         other_start = clock_to_minutes(existing["inicio_hora"])
         other_end = clock_to_minutes(existing["fin_hora"])
         if start_minute < other_end and other_start < end_minute:
             raise ValidationError(
-                f"El buffer se cruza con «{existing['etiqueta']}» "
+                f"La pausa se cruza con «{existing['etiqueta']}» "
                 f"({existing['inicio_hora']}–{existing['fin_hora']})."
             )
-    return {"etiqueta": label, "inicio_hora": opening, "fin_hora": closing}
+    return {"etiqueta": label, "inicio_hora": opening, "fin_hora": closing, "cabina_id": cabin_id}
 
 
 def create_buffer(

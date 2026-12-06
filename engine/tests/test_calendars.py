@@ -13,6 +13,16 @@ from engine.models import (
 from engine.planner import recommend_slots
 
 
+def test_lunch_blocks_only_its_cabin(test_non_machine_procedure, test_parameters):
+    pauses = (
+        BufferBlock(TimeInterval(0, 120), "Almuerzo", cabin_id=1),
+        BufferBlock(TimeInterval(0, 120), "Almuerzo", cabin_id=2),
+    )
+    result = recommend_slots(procedure=test_non_machine_procedure, parameters=test_parameters, appointments=(), buffers=pauses)
+    assert result.recommendation is not None
+    assert all(slot.cabin_id == 3 for slot in result.options)
+
+
 def test_free_gaps_respect_day_boundaries_and_merge_busy_intervals():
     gaps = free_gaps(
         100,
@@ -71,7 +81,7 @@ def test_existing_appointment_cannot_overlap_buffer(
 ):
     existing = (ScheduledAppointment("TEST-A1", "TEST-OLD", 10, 20, 1, False),)
     buffers = (BufferBlock(TimeInterval(20, 30), "Buffer de prueba"),)
-    with pytest.raises(EngineValidationError, match="buffer"):
+    with pytest.raises(EngineValidationError, match="pausa"):
         recommend_slots(
             procedure=test_non_machine_procedure,
             parameters=test_parameters,
@@ -113,7 +123,7 @@ def test_overlapping_buffer_blocks_are_rejected(test_non_machine_procedure, test
         BufferBlock(TimeInterval(10, 30), "Buffer de prueba A"),
         BufferBlock(TimeInterval(20, 40), "Buffer de prueba B"),
     )
-    with pytest.raises(EngineValidationError, match="buffers.*se solapan"):
+    with pytest.raises(EngineValidationError, match="pausas.*se solapan"):
         recommend_slots(
             procedure=test_non_machine_procedure,
             parameters=test_parameters,

@@ -60,7 +60,7 @@ with agendas_tab:
             st.warning('Agenda incompleta. Citas sin ubicar: '+', '.join((str(result['appointment_numbers'][str(i)]) for i in selected['missing'])))
         payload=dict(cierre_min=result['horizon'],reloj_apertura=result['opening'],
             cabinas=[dict(id=i,nombre=f'Cabina {i}') for i in (1,2,3)],
-            pausas=[dict(inicio=b['interval']['start_minute'],fin=b['interval']['end_minute'],etiqueta=b['label']) for b in result['buffers']],
+            pausas=[dict(inicio=b['interval']['start_minute'],fin=b['interval']['end_minute'],etiqueta=b['label'],cabina=b.get('cabin_id')) for b in result['buffers']],
             citas=[dict(cabina=p['cabin_id'],inicio=p['start_minute'],fin=p['start_minute']+p['reserved_minutes'],
                         estado='agendada',usa_maquina=p['requires_machine'],procedimiento=f"Cita #{result['appointment_numbers'][str(p['appointment_id'])]}") for p in selected['placements']])
         render_rejilla(payload)

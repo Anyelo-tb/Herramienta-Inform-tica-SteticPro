@@ -43,6 +43,8 @@ def render_execution_timeline(execution: dict[str, Any]) -> None:
                 st.caption(str(cabin["colaboradora"]))
             events: list[tuple[int, int, dict[str, Any]]] = []
             for buffer in buffers:
+                if buffer.get("cabina_id") not in (None, cabin_id):
+                    continue
                 try:
                     start = _clock_offset(buffer["inicio_hora"], opening)
                     end = _clock_offset(buffer["fin_hora"], opening)
@@ -61,7 +63,7 @@ def render_execution_timeline(execution: dict[str, Any]) -> None:
                         buffer = event["buffer"]
                         st.markdown(f"**{buffer['inicio_hora']} – {buffer['fin_hora']}**")
                         st.write(f"▧ {buffer['etiqueta']}")
-                        st.caption("BLOQUE BUFFER")
+                        st.caption("PAUSA")
                         continue
                     item = event["item"]
                     procedure = procedures.get(int(item["procedimiento_id"]), {})

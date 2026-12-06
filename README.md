@@ -8,7 +8,7 @@ Se reutilizan el simulador de ejecución y la función objetivo con los pesos de
 
 Si falta `preferred_window` en el registro histórico de una cita, la comparación se bloquea. Una ventana con extremos explícitamente nulos significa ausencia de restricción. Una ventana desconocida debe recuperarse de una fuente original verificable antes de comparar esa jornada. El orden de confirmación representa el orden registrado disponible, pues no existe un registro separado del momento de solicitud.
 
-El esquema SQLite es la versión 7. La migración agrega `comparaciones_politicas`; las antiguas corridas de simulación se conservan para el historial. Este módulo no solicita semillas ni réplicas.
+El esquema SQLite es la versión 8. Incluye `comparaciones_politicas` y pausas configurables por cabina; las antiguas corridas de simulación se conservan para el historial. Este módulo no solicita semillas ni réplicas. Las pausas anteriores conservan su alcance de todo el centro. Para configurar almuerzos independientes, consulta **Pausas del centro** en [la guía de uso](GUIA_USUARIO.md).
 
 Aplicación interna para programar citas y evaluar agendas de Punto Láser Center S.A.S.
 

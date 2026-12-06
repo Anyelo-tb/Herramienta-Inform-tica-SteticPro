@@ -71,7 +71,7 @@ def cabin_busy_intervals(
         for appointment in appointments
         if appointment.cabin_id == cabin_id
     ]
-    return tuple(appointment_intervals + [buffer.interval for buffer in buffers])
+    return tuple(appointment_intervals + [buffer.interval for buffer in buffers if buffer.cabin_id in (None, cabin_id)])
 
 
 def machine_busy_intervals(
@@ -98,13 +98,12 @@ def validate_calendar_inputs(
     for buffer in ordered_buffers:
         if buffer.interval.end_minute > horizon:
             raise EngineValidationError(
-                f"El buffer «{buffer.label}» termina después del cierre de la jornada."
+                f"La pausa «{buffer.label}» termina después del cierre de la jornada."
             )
-    for previous, current in zip(ordered_buffers, ordered_buffers[1:]):
-        if previous.interval.overlaps(current.interval):
-            raise EngineValidationError(
-                f"Los buffers «{previous.label}» y «{current.label}» se solapan."
-            )
+    for i, previous in enumerate(ordered_buffers):
+        for current in ordered_buffers[i + 1:]:
+            if (previous.cabin_id is None or current.cabin_id is None or previous.cabin_id == current.cabin_id) and previous.interval.overlaps(current.interval):
+                raise EngineValidationError("Hay pausas que se solapan en una misma cabina.")
 
     for appointment in appointments:
         if appointment.interval.end_minute > horizon:
@@ -112,9 +111,9 @@ def validate_calendar_inputs(
                 f"La cita {appointment.appointment_id!r} termina después del cierre."
             )
         for buffer in buffers:
-            if appointment.interval.overlaps(buffer.interval):
+            if buffer.cabin_id in (None, appointment.cabin_id) and appointment.interval.overlaps(buffer.interval):
                 raise EngineValidationError(
-                    f"La cita {appointment.appointment_id!r} se cruza con el buffer «{buffer.label}»."
+                    f"La cita {appointment.appointment_id!r} se cruza con la pausa «{buffer.label}»."
                 )
 
     for cabin_id in CABIN_IDS:

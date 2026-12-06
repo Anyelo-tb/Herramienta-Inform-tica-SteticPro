@@ -1,7 +1,7 @@
 export function estados(p, t) {
-  const pausa = p.pausas.find((x) => x.inicio <= t && t < x.fin);
   let maquina = null;
   const rooms = p.cabinas.map((c) => {
+    const pausa = p.pausas.find((x) => (x.cabina == null || x.cabina === c.id) && x.inicio <= t && t < x.fin);
     const citas = p.citas.filter(
       (x) => x.cabina === c.id && x.estado !== "cancelada",
     );

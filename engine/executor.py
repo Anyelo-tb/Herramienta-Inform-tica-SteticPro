@@ -201,10 +201,11 @@ def simulate_execution(
     ))
     for buffer in ordered_buffers:
         if buffer.interval.end_minute > horizon_minutes:
-            raise EngineValidationError(f"El buffer «{buffer.label}» termina después del cierre.")
-    for previous, current in zip(ordered_buffers, ordered_buffers[1:]):
-        if previous.interval.overlaps(current.interval):
-            raise EngineValidationError("Hay bloques buffer que se solapan.")
+            raise EngineValidationError(f"La pausa «{buffer.label}» termina después del cierre.")
+    for i, previous in enumerate(ordered_buffers):
+        for current in ordered_buffers[i + 1:]:
+            if (previous.cabin_id is None or current.cabin_id is None or previous.cabin_id == current.cabin_id) and previous.interval.overlaps(current.interval):
+                raise EngineValidationError("Hay pausas que se solapan en una misma cabina.")
     # Valida capacidad, límites de jornada, buffers y máquina directamente.
     for placement in ordered_placements:
         if placement.interval.end_minute > horizon_minutes:
@@ -213,8 +214,8 @@ def simulate_execution(
         if placement.procedure_id != observation.procedure_id or placement.requires_machine != observation.requires_machine:
             raise EngineValidationError("La asignación no conserva el procedimiento y recurso de la cita original.")
         for buffer in ordered_buffers:
-            if placement.interval.overlaps(buffer.interval):
-                raise EngineValidationError(f"La asignación se cruza con el buffer «{buffer.label}».")
+            if buffer.cabin_id in (None, placement.cabin_id) and placement.interval.overlaps(buffer.interval):
+                raise EngineValidationError(f"La asignación se cruza con la pausa «{buffer.label}».")
     by_cabin: dict[int, list[ScheduledAppointment]] = {1: [], 2: [], 3: []}
     machine_jobs: list[ScheduledAppointment] = []
     for placement in ordered_placements:

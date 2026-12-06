@@ -19,7 +19,7 @@ def _resource_events(payload, cabin_id):
             style = "laser" if cabin_id is None else "cita"
             events.append((appointment, appointment["procedimiento"], style))
     if cabin_id is not None:
-        events.extend((pause, pause["etiqueta"], "pausa") for pause in payload["pausas"])
+        events.extend((pause, pause["etiqueta"], "pausa") for pause in payload["pausas"] if pause.get("cabina") in (None, cabin_id))
     proposal = payload.get("propuesta")
     if proposal:
         candidates = [(proposal, "Horario sugerido")]

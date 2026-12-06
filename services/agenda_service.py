@@ -137,20 +137,21 @@ def _validate_and_build_inputs(
 
     buffers: list[BufferBlock] = []
     for item in buffers_data:
-        start_clock = validate_clock_time(item.get("inicio_hora"), "Inicio del buffer")
-        end_clock = validate_clock_time(item.get("fin_hora"), "Fin del buffer")
+        start_clock = validate_clock_time(item.get("inicio_hora"), "Inicio de la pausa")
+        end_clock = validate_clock_time(item.get("fin_hora"), "Fin de la pausa")
         if start_clock is None or end_clock is None:
-            raise AgendaValidationError("Hay un buffer sin hora inicial o final.")
+            raise AgendaValidationError("Hay una pausa sin hora inicial o final.")
         start = _clock_offset(start_clock, opening)
         end = _clock_offset(end_clock, opening)
         if start < 0 or end > horizon or end <= start:
             raise AgendaValidationError(
-                f"El buffer «{item.get('etiqueta', 'Sin nombre')}» está fuera del horario de la jornada."
+                f"La pausa «{item.get('etiqueta', 'Sin nombre')}» está fuera del horario de la jornada."
             )
         buffers.append(
             BufferBlock(
                 interval=TimeInterval(start, end),
-                label=str(item.get("etiqueta") or "Buffer"),
+                label=str(item.get("etiqueta") or "Pausa"),
+                cabin_id=item.get("cabina_id"),
             )
         )
 

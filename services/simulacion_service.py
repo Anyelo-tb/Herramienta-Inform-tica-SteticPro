@@ -118,22 +118,23 @@ def build_simulation_inputs(
     buffers: list[BufferBlock] = []
     for item in snapshot.get("buffers", []):
         try:
-            start_clock = validate_clock_time(item.get("inicio_hora"), "Inicio del buffer")
-            end_clock = validate_clock_time(item.get("fin_hora"), "Fin del buffer")
+            start_clock = validate_clock_time(item.get("inicio_hora"), "Inicio de la pausa")
+            end_clock = validate_clock_time(item.get("fin_hora"), "Fin de la pausa")
             if start_clock is None or end_clock is None:
-                raise SimulationValidationError("Hay un buffer sin hora inicial o final en el snapshot.")
+                raise SimulationValidationError("Hay una pausa sin hora inicial o final en el snapshot.")
             start = clock_to_minutes(start_clock) - opening_minutes
             end = clock_to_minutes(end_clock) - opening_minutes
             buffers.append(
                 BufferBlock(
                     interval=TimeInterval(start, end),
-                    label=str(item.get("etiqueta") or "Buffer"),
+                    label=str(item.get("etiqueta") or "Pausa"),
+                    cabin_id=item.get("cabina_id"),
                 )
             )
         except (TypeError, ValueError, EngineValidationError) as exc:
             if isinstance(exc, SimulationValidationError):
                 raise
-            raise SimulationValidationError(f"Hay un buffer inválido en el snapshot: {exc}") from exc
+            raise SimulationValidationError(f"Hay una pausa inválida en el snapshot: {exc}") from exc
 
     observations: list[AppointmentObservation] = []
     for item in appointment_records:
