@@ -72,9 +72,9 @@ def render_rejilla(p):
             top, duration = posicion(event["inicio"], event["fin"], total)
             block_body = f'<time>{start}–{end}</time><strong>{safe_label}</strong>'
             attributes = f'title="{full_label}" class="bloque {style}" style="top:{top}%;height:{duration}%"'
-            target = f'#cita-{int(event["id"])}' if "id" in event else None
-            if target and (event["fin"] - event["inicio"]) * height / total >= 44:
-                blocks.append(f'<a href="{target}" aria-label="{full_label}" {attributes}>{block_body}</a>')
+            if style in ("cita", "laser"):
+                target = f'#cita-{int(event["id"])}'
+                blocks.append(f'<a href="{target}" target="_self" aria-label="{full_label}" {attributes}>{block_body}</a>')
             else:
                 blocks.append(f'<div tabindex="0" role="img" aria-label="{full_label}" {attributes}>{block_body}</div>')
 

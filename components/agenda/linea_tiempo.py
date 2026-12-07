@@ -49,10 +49,11 @@ def _render_appointment_card(
     with details:
         status = " · Cancelada" if state == "cancelada" else ""
         st.html(
-            f'<article id="cita-{int(appointment["id"])}" class="cita-recepcion">'
+            f'<article id="cita-{int(appointment["id"])}" class="cita-recepcion" tabindex="-1">'
             f'<time title="{event["start_clock"]}–{event["end_clock"]}">{event["start_clock"]}</time><div>'
             f'<strong>{escape(appointment["cliente_nombre"])}</strong>'
             f'<p>{escape(procedure.get("nombre", "Procedimiento histórico"))}</p>'
+            f'<p>Teléfono: {escape(appointment.get("cliente_telefono") or "Sin registrar")}</p>'
             f'<small>Cita #{appointment["numero_dia"]} · Cabina {appointment["c_n"]}{status}</small>'
             '</div></article>'
         )

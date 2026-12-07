@@ -33,3 +33,6 @@ a.bloque:hover { filter: brightness(.92); }
   .timeline-scroll { max-height: 560px; }
 }
 @media (prefers-reduced-motion: reduce) { a.bloque { transition: none; } }
+
+.cita-recepcion[id] { scroll-margin-top: 5rem; }
+.cita-recepcion:target { outline: 2px solid var(--primary, #2855c5); outline-offset: 2px; }

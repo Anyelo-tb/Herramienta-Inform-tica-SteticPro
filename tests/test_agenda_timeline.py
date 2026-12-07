@@ -4,8 +4,8 @@ import pytest
 from components.agenda.linea_tiempo import render_agenda_timeline
 
 
-@pytest.mark.parametrize("duration,end,links", [(45, "09:45", 2), (5, "09:05", 0)])
-def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch, duration, end, links):
+@pytest.mark.parametrize("duration,end", [(45, "09:45"), (5, "09:05")])
+def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch, duration, end):
     from components.agenda import linea_tiempo, rejilla
 
     html = []
@@ -29,7 +29,7 @@ def test_timeline_displays_saved_appointments_buffers_and_machine(monkeypatch, d
     }
     render_agenda_timeline(requested_day=date(2026, 12, 5), agenda=agenda)
     grid = html[0]
-    assert grid.count('href="#cita-1"') == links
+    assert grid.count('href="#cita-1"') == 2
     assert 'href="#cita-2"' not in grid
     assert f"09:00–{end} · Tratamiento láser" in grid
     assert grid.count('class="bloque pausa"') == 3
